@@ -125,3 +125,7 @@ A confirmed replyReview now follows comment-write completion: it does not mark t
 ## Rejected-write refresh gate
 
 Native PROVIDER_WRITE_REJECTED (405/409/412/422) and PROVIDER_SNAPSHOT_CHANGED now set the existing stale state, requiring an explicit refresh before resubmission. Auth/access/rate-limit/not-found errors have readable guidance and do not falsely assert an unknown applied mutation. Unknown outcomes retain the stronger panel lock. Four error-classification regressions passed alongside four receipt-projection tests; TypeScript no-emit passed. TODO: native rejection → disabled submit → refresh with dirty-draft confirmation → retry, authentication correction, and uncertain write remaining blocked. No live remote requests executed.
+
+## Creation orchestration regression evidence
+
+Five mocked-native orchestration tests passed: preserve existing metadata while adding selections, creation cancellation with no follow-ups, cancellation after a confirmed receipt, uncertain later write retaining prior completed steps without retry/recreation, and missing metadata stopping safely. These test the real createProviderItem function with mocked native responses; they do not prove actual GitHub permissions or network behavior. Creation failures now use the shared readable classification and unknown-outcome flag. Creation does not set the existing-item refresh gate because there may be no item number to refresh. Native outcome/receipt behavior still requires acceptance testing. TypeScript no-emit passed.

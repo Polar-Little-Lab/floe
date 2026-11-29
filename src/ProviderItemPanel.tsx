@@ -94,7 +94,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
     creationReceipt.current=result.number;setCreatedNumber(result.number);setUrl(result.url);needsListRefresh.current=true;setFinished(true);
    },step=>setAppliedMetadata(previous=>[...previous,step]));
    setMessage(completed?`${kind} #${creationReceipt.current}: creation and selected metadata confirmed by GitHub.`:creationReceipt.current?`${kind} #${creationReceipt.current} was created. Metadata application stopped; unapplied selections are listed below.`:'Cancelled. No item created.');
-  }catch(e){const text=String(e);setError(text);if(creationReceipt.current)setMessage(`${kind} #${creationReceipt.current} was created. Metadata application stopped; inspect the item before applying remaining selections.`);if(text.includes('PROVIDER_WRITE_OUTCOME_UNKNOWN')){needsListRefresh.current=true;setUnknown(true);}}
+  }catch(e){const failure=providerWriteFailure(e);setError(failure.message);if(creationReceipt.current)setMessage(`${kind} #${creationReceipt.current} was created. Metadata application stopped; inspect the item before applying remaining selections.`);if(failure.outcomeUnknown){needsListRefresh.current=true;setUnknown(true);}}
   finally{inFlight.current=false;setBusy(false);}
  }
  async function write(action:ProviderAction){
