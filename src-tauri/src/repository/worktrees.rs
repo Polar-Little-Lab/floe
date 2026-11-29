@@ -293,6 +293,22 @@ mod checkout_tests {
         assert!(Repository::open(&root).unwrap().find_reference("refs/heads/linked").is_ok());
         assert!(session.worktrees(&receipt.snapshot.revision).unwrap().entries.is_empty());
     }
+    #[test]
+    fn removal_refuses_changed_or_locked_checkout_after_inspection() {
+        for locked in [false,true] {
+            let (_temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();
+            let snap=session.snapshot().unwrap();let snap=session.mutate(&snap.revision,create_action(&target)).unwrap();
+            let preview=session.worktree_removal_preview(&snap.revision,"linked").unwrap();
+            let token=preview.token.unwrap();let metadata=root.join(".git/worktrees/linked");
+            if locked {fs::write(metadata.join("locked"),"external lock").unwrap();}
+            else {fs::write(target.join("file"),"unsaved work\n").unwrap();}
+            let main_before=preserved(&root);let checkout_before=fs::read(target.join("file")).unwrap();
+            assert!(session.remove_worktree_archived(&snap.revision,"linked",&token).is_err());
+            assert_eq!(preserved(&root),main_before);assert_eq!(fs::read(target.join("file")).unwrap(),checkout_before);
+            assert!(metadata.join("HEAD").exists());assert!(target.join(".git").exists());
+            if locked {assert_eq!(fs::read(metadata.join("locked")).unwrap(),b"external lock");}
+        }
+    }
     fn prepare_missing()->(tempfile::TempDir,PathBuf,PathBuf,Session,String){
         let (temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();let snap=session.snapshot().unwrap();
         let snap=session.mutate(&snap.revision,create_action(&target)).unwrap();assert!(session.worktrees(&snap.revision).unwrap().entries[0].prune_token.is_none());
