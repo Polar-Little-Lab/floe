@@ -17,6 +17,17 @@ fn main() {
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
+            "acknowledge_lfs_lock_write",
+            "checkout_lfs_object",
+            "configure_git_signing",
+            "inspect_lfs_lock_write",
+            "list_lfs_locks",
+            "read_lfs_lock_write",
+            "read_lfs_stage_candidates",
+            "read_lfs_tracking",
+            "read_signing_settings",
+            "signed_git_write",
+            "write_lfs_lock",
             "open_worktree_terminal",
             "reveal_worktree_path",
             "preview_gitflow_finish",

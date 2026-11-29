@@ -33,3 +33,10 @@ Record source SHA, platform, test/interaction evidence, normal result, cancellat
 ## Next implementation priority after current PR integration
 
 Return to the remaining feature groups above instead of extending settings polish indefinitely. Start with an audit of PR/Issue end-to-end action coverage, then worktree recovery gaps, advanced Git/signing, and LFS transactional checkout/locks. Keep implementation batches reviewable and run grouped checks rather than restarting CI after every small change.
+
+## Grouped frontend integration check — 2026-11-30
+
+- Baseline source: 1b4749e. `npx tsc --noEmit` passed; this emits no application build. Existing Vitest suite initially reported 216/217 passing; the API-permissions check identified missing native command registration.
+- Fixed explicit app-manifest and main-window capability registration for 8 LFS commands and 3 signing commands, plus the missing signed_git_write invoke handler. No wildcard permission, remote origin or extra window access was added. Generated permission files remain CI build outputs.
+- After registration edits, `npm test` passed all 217 tests in 62 files. This is existing frontend/source-contract coverage, not Rust compilation or native mutation acceptance. The initially filtered run selected only 2 existing test files (9 tests); no CommitContextMenu/FileGroup behavioral tests were present.
+- Still pending: real submenu interaction/focus/viewport checks; native branch rename/ignore/untrack and LFS/signing normal/failure/recovery tests on macOS/Windows; CI compilation/package and installed-app verification. New implementation is not released.

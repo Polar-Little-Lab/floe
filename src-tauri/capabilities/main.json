@@ -100,6 +100,17 @@
     "allow-set-graph-page-size",
     "allow-extend-graph",
     "allow-preview-worktree-removal",
-    "allow-remove-worktree-archived"
+    "allow-remove-worktree-archived",
+    "allow-acknowledge-lfs-lock-write",
+    "allow-checkout-lfs-object",
+    "allow-configure-git-signing",
+    "allow-inspect-lfs-lock-write",
+    "allow-list-lfs-locks",
+    "allow-read-lfs-lock-write",
+    "allow-read-lfs-stage-candidates",
+    "allow-read-lfs-tracking",
+    "allow-read-signing-settings",
+    "allow-signed-git-write",
+    "allow-write-lfs-lock"
   ]
 }

@@ -2022,6 +2022,7 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            signed_git_write,
             open_worktree_terminal,
             reveal_worktree_path,
             preview_gitflow_finish,
