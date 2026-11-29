@@ -19,3 +19,14 @@ Validation: TypeScript no-emit check and diff whitespace check passed. No local 
 - Busy/disabled transition closes the panel and prevents reopening until available.
 - Storage failure shows the existing warning and retains the prior applied layout.
 - Check narrow window, zoom, long text, light/dark themes and a docked detail panel for clipping and toolbar wrapping on macOS/Windows.
+
+## Shared search entry
+
+Task and repository views now use `LaunchpadSearchField`, keeping the reference toolbar's search icon/input/clear entry consistent. Cmd/Ctrl+F focuses and selects the visible search only. Modal dialogs and focused non-modal dialogs retain their shortcut context. Escape clears the current search before blurring an empty search, and does not bubble to the global Launchpad close handler. Clearing with the button restores input focus. Query storage and filtering remain with each caller.
+
+TypeScript no-emit and diff checks passed after this change. Native acceptance TODO:
+- Cmd+F on macOS / Ctrl+F on Windows selects the search in the active task/repository view; hidden views do not steal focus.
+- Search, switch views, and return: each view's existing query scope is preserved.
+- Escape clears a nonempty query without closing Launchpad; a second Escape in the empty input blurs it.
+- A modal or focused View Settings popover does not redirect its Find shortcut to the background search.
+- IME composition and modified shortcuts (Alt/Shift+Find) are not intercepted.
