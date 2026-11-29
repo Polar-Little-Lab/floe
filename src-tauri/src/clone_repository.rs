@@ -263,54 +263,12 @@ fn sync_tree(path: &Path) -> Result<()> {
     Ok(())
 }
 fn publish(source: &Path, target: &Path) -> Result<()> {
-    #[cfg(target_os = "macos")]
-    {
-        use std::{ffi::CString, os::unix::ffi::OsStrExt};
-        unsafe extern "C" {
-            fn renamex_np(
-                from: *const std::ffi::c_char,
-                to: *const std::ffi::c_char,
-                flags: u32,
-            ) -> i32;
-        }
-        let source = CString::new(source.as_os_str().as_bytes()).map_err(error)?;
-        let target = CString::new(target.as_os_str().as_bytes()).map_err(error)?;
-        if unsafe { renamex_np(source.as_ptr(), target.as_ptr(), 0x4) } != 0 {
-            return Err("CLONE_PUBLISH_REFUSED".into());
-        }
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::ffi::OsStrExt;
-        let source = source
-            .as_os_str()
-            .encode_wide()
-            .chain(Some(0))
-            .collect::<Vec<_>>();
-        let target = target
-            .as_os_str()
-            .encode_wide()
-            .chain(Some(0))
-            .collect::<Vec<_>>();
-        if unsafe {
-            windows_sys::Win32::Storage::FileSystem::MoveFileExW(
-                source.as_ptr(),
-                target.as_ptr(),
-                0,
-            )
-        } == 0
-        {
-            return Err("CLONE_PUBLISH_REFUSED".into());
-        }
-    }
-    #[cfg(not(any(target_os = "macos", windows)))]
-    {
-        let _ = (source, target);
-        return Err("CLONE_PLATFORM_UNSUPPORTED".into());
-    }
-    #[allow(unreachable_code)]
-    Ok(())
+    crate::exclusive_rename::rename(source, target).map_err(|error| {
+        if error == "EXCLUSIVE_RENAME_PLATFORM_UNSUPPORTED" { "CLONE_PLATFORM_UNSUPPORTED".into() }
+        else { "CLONE_PUBLISH_REFUSED".into() }
+    })
 }
+
 pub fn create(store: &Store, path: &Path, download: &Downloaded, branch: &str) -> Result<Snapshot> {
     let target = destination(path.to_str().ok_or("INVALID_PATH")?)?;
     validate_branch(branch)?;

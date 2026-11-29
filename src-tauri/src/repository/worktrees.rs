@@ -94,11 +94,11 @@ impl Session {
         let mut link=fs::OpenOptions::new().write(true).create_new(true).open(backup.join("metadata-backup.txt")).map_err(err)?;
         link.write_all(metadata_backup.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes()).map_err(err)?;link.sync_all().map_err(err)?;drop(link);
         checkout::sync_dir(&metadata_backup)?;checkout::sync_dir(&self.root.join(".git"))?;checkout::sync_dir(&backup)?;
-        fs::rename(&source,backup.join("checkout")).map_err(err)?;
+        crate::exclusive_rename::rename(&source,&backup.join("checkout"))?;
         checkout::sync_dir(parent).and_then(|_|checkout::sync_dir(&backup)).map_err(|error|format!("WORKTREE_REMOVAL_PARTIAL: checkout moved; inspect {}; {error}",manifest.display()))?;
-        if let Err(error)=fs::rename(&metadata,metadata_backup.join("metadata")){
+        if let Err(error)=crate::exclusive_rename::rename(&metadata,&metadata_backup.join("metadata")){
             // Do not overwrite a path recreated by another process.
-            let restored=matches!(fs::symlink_metadata(&source),Err(ref e) if e.kind()==std::io::ErrorKind::NotFound)&&fs::rename(backup.join("checkout"),&source).is_ok();
+            let restored=matches!(fs::symlink_metadata(&source),Err(ref e) if e.kind()==std::io::ErrorKind::NotFound)&&crate::exclusive_rename::rename(&backup.join("checkout"),&source).is_ok();
             return Err(format!("WORKTREE_REMOVAL_PARTIAL: metadata move failed; checkout restored={restored}; inspect {}; {error}",manifest.display()));
         }
         checkout::sync_dir(metadata.parent().ok_or("INVALID_WORKTREE_LINK")?).and_then(|_|checkout::sync_dir(&metadata_backup)).map_err(|error|format!("WORKTREE_REMOVAL_APPLIED_SYNC_FAILED: inspect {}; {error}",manifest.display()))?;
