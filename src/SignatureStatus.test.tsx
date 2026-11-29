@@ -16,3 +16,11 @@ test('unsigned objects expose no verification action',()=>{
  const html=renderToStaticMarkup(<SignatureStatus present={false} onVerify={()=>{}}/>);
  expect(html).toContain('No signature data detected');expect(html).not.toContain('<button');
 });
+
+test('verification exposes cancellation while disabling duplicate requests',()=>{
+ const html=renderToStaticMarkup(<SignatureStatus present busy onVerify={()=>{}} onCancel={()=>{}}/>);
+ expect(html).toContain('Verifying OpenPGP signature');
+ expect(html).toContain('<button>Cancel verification</button>');
+ expect(html).toContain('disabled="">Verify OpenPGP signature');
+ expect(html).not.toContain('signature verified ·');
+});

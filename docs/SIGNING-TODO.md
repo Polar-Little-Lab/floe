@@ -82,3 +82,8 @@
 - Verification now retains bounded machine-readable GPG status even on nonzero exit, distinguishes absent local public key, revoked/expired key, expired/bad/unreadable signature and other verification errors. Signing still rejects failed subprocesses. Verification requires both one valid status and successful process exit; failed-exit output cannot authorize a valid result.
 - Added native parser/process-result scenarios (not executed). Added rendered SignatureStatus assertions for unverified presence, explicit action, unsigned action absence, key fingerprints and identity/trust limitation. `npm test -- src/SignatureStatus.test.tsx src/api-permissions.test.ts`: 4 tests passed in 2 files. These do not exercise real GPG or browser interactions.
 - CI 46316489376 remains in progress on the older 59ff501 source. This classification and commit/tag UI integration are not covered by that run.
+
+## Verification cancellation UI (2026-11-30)
+
+- Connected the active verification request to commit/tag SignatureStatus: progress text, enabled Cancel verification and disabled duplicate Verify action. Separate verification request state avoids routing status to the commit-signing form. Cancellation targets the shared native request registry; approval dismissal and worker cancellation remain distinct.
+- `npx tsc --noEmit` passed; SignatureStatus/API permission tests passed (5 tests, 2 files), including enabled cancellation during busy state. These are render/source checks, not actual subprocess cancellation or interactive UI acceptance. Native cancellation, timeout, repository switching and modal interactions remain TODO.
