@@ -152,3 +152,11 @@ No local build or tests were run. Native inspection is later than the active pre
 - Before any Batch request or network credential prompt, streaming-verify an existing standard-cache object at full size/SHA-256. Return already-present only after repository revision and cancellation are checked again. This makes explicit batch restarts reuse successfully downloaded objects without contacting the server.
 - Missing cache paths proceed to the existing download flow; corrupt objects, unsupported directory/file kinds and unreadable paths fail without overwriting them or contacting the remote.
 - TODO: offline cached fetch, mixed cached/missing batch, large object cancellation, zero-byte objects, corrupted bytes/size, symlink paths and revision changes during hashing. No runtime tests executed.
+
+## Checkout transaction implementation (2026-11-29, not exposed or verified)
+
+- Added durable publication/rollback implementation on top of streamed cache preparation. It persists a record before any worktree change, preserves pointer bytes and mode, rechecks index identity and working bytes, moves the original to the record, and publishes hydrated bytes without replacing an existing path.
+- Recovery restores the pointer or original absence only when the current bytes match the known state; local edits and unsupported files are refused. Completed/rolled-back records remain archived for inspection. Cache data, index and refs are not rewritten.
+- Corrected pointer-backup mode preservation in preparation.
+- This is native transaction code, not a finished checkout feature: command/native confirmation, repository pending-operation gates, recovery UI, cancellation integration and history cleanup are still required before exposing execution. The existing preview remains the only checkout action in the app.
+- Tests/builds not executed. TODO: compilation, pointer/missing file, executable/read-only mode, changed index, changed original, concurrent destination, cross-volume hardlink refusal, staged-file tampering, local edits after hydration, disk full, termination at each move/link/sync/archive boundary, recovery repeat, linked-worktree policy and unsupported LFS filter policy. Preserve existing read-only checks; do not enable the feature by bypassing filter policy.

@@ -39,7 +39,10 @@ pub(super) fn prepare<F:Fn()->bool>(session:&mut Session,revision:&str,path:&str
  let layout=layout::Layout::read(&session.root)?;lease.require_repository(&layout)?;
  let directory=tempfile::Builder::new().prefix("branchdesk-lfs-prepare-").tempdir_in(&layout.private).map_err(err)?;
  let manifest=Manifest{version:1,path:path.into(),index_oid:before.index_oid.clone(),oid:oid.into(),size:size.into(),before_present,before_digest:before_bytes.as_ref().map(|bytes|checkout::digest(bytes)),before_mode,after_mode:if before.executable{0o755}else{0o644}};
- if let Some(bytes)=before_bytes.as_ref(){checkout::save(&directory.path().join("before"),bytes)?;}
+ if let Some(bytes)=before_bytes.as_ref(){
+  let backup=directory.path().join("before");checkout::save(&backup,bytes)?;
+  #[cfg(unix)]{use std::os::unix::fs::PermissionsExt;fs::set_permissions(&backup,fs::Permissions::from_mode(before_mode.ok_or("MISSING_LFS_POINTER_MODE")?)).map_err(err)?;fs::File::open(&backup).map_err(err)?.sync_all().map_err(err)?;}
+ }
  let object=super::protocol::Object{oid:oid.into(),size:size.parse().map_err(|_|"INVALID_LFS_OBJECT_SIZE")?};
  let staged_path=directory.path().join("after");
  let mut staged=fs::OpenOptions::new().write(true).create_new(true).open(&staged_path).map_err(err)?;

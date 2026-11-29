@@ -5,6 +5,7 @@ pub mod cache;
 pub mod upload_state;
 pub mod checkout_preview;
 mod checkout_prepare;
+pub(crate) mod checkout_transaction;
 pub(crate) mod transport;
 use super::*;
 #[derive(Debug,Serialize)]
