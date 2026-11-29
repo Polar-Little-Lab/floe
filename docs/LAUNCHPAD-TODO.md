@@ -121,3 +121,7 @@ Comment, metadata, reply and review success no longer closes the description edi
 ## Reply completion keeps discussion usable
 
 A confirmed replyReview now follows comment-write completion: it does not mark the whole item finished/locked. ReplyEditor still clears only its confirmed draft and asks for explicit code-comment refresh; other reply/description/metadata drafts remain mounted. Unknown outcomes and stale failures retain their existing lock and review requirements. TODO: send a reply then refresh that thread without a full item reload; send a second reply; preserve another unsent reply; cancellation/failure retains text; unknown outcome blocks retry. TypeScript no-emit passed. Live provider interactions were not executed.
+
+## Rejected-write refresh gate
+
+Native PROVIDER_WRITE_REJECTED (405/409/412/422) and PROVIDER_SNAPSHOT_CHANGED now set the existing stale state, requiring an explicit refresh before resubmission. Auth/access/rate-limit/not-found errors have readable guidance and do not falsely assert an unknown applied mutation. Unknown outcomes retain the stronger panel lock. Four error-classification regressions passed alongside four receipt-projection tests; TypeScript no-emit passed. TODO: native rejection → disabled submit → refresh with dirty-draft confirmation → retry, authentication correction, and uncertain write remaining blocked. No live remote requests executed.

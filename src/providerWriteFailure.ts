@@ -1,4 +1,6 @@
 const refreshMessages:Record<string,string>={
+ PROVIDER_SNAPSHOT_CHANGED:'The pull request head or base changed. Refresh and review the latest changes before continuing.',
+ PROVIDER_WRITE_REJECTED:'GitHub rejected this change. Refresh the item and check repository rules and permissions before retrying.',
  PROVIDER_PULL_NOT_OPEN:'This pull request is no longer open. Refresh the item before continuing.',
  PROVIDER_PULL_DRAFT_OR_UNKNOWN:'This pull request is a draft or its draft status could not be confirmed. Refresh the item before merging.',
  PROVIDER_PULL_CHANGED:'The pull request head changed. Refresh and review the latest commits before merging.',
@@ -13,8 +15,14 @@ const refreshMessages:Record<string,string>={
  PROVIDER_ITEM_TARGET_MISMATCH:'The returned item does not match this operation. Refresh before continuing.',
  PROVIDER_COMMENT_TARGET_MISMATCH:'The returned comment does not match this item. Refresh before continuing.',
 };
+const messages:Record<string,string>={
+ PROVIDER_AUTH_REQUIRED:'GitHub authentication failed. Check the credential used for this repository before retrying.',
+ PROVIDER_ACCESS_OR_RATE_LIMIT:'GitHub denied access or rate-limited this request. Check permissions and rate limits before retrying.',
+ PROVIDER_NOT_FOUND_OR_PRIVATE:'The item was not found or the credential cannot access this private repository.',
+ PROVIDER_WRITE_OUTCOME_UNKNOWN:'The change may have reached GitHub, but its outcome could not be confirmed. Inspect the item before starting another operation.',
+};
 export function providerWriteFailure(error:unknown){
  const text=String(error);
  const code=text.match(/\bPROVIDER_[A-Z_]+\b/)?.[0]??'';
- return {message:refreshMessages[code]??text,refreshRequired:Object.hasOwn(refreshMessages,code),outcomeUnknown:code==='PROVIDER_WRITE_OUTCOME_UNKNOWN'};
+ return {message:refreshMessages[code]??messages[code]??text,refreshRequired:Object.hasOwn(refreshMessages,code),outcomeUnknown:code==='PROVIDER_WRITE_OUTCOME_UNKNOWN'};
 }
