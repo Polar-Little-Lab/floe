@@ -14,3 +14,12 @@
 - GPG primitive rehashes the selected executable before signing and refuses changed binaries. This is change detection, not OS executable trust verification or a sandbox against concurrent substitution.
 - Preferences → Commit Signing exposes shared GPG Program/Browse and fingerprint fields, clear/reload and draft protection. Reference: design/reference/screenshots/official/89ea7e3679a2-gpg-browse-button.png. Explicitly states that commit/tag actions are not connected yet.
 - Tests/builds/GPG execution not run. TODO: picker cancel, invalid fingerprint, binary upgrade/removal, stale settings, corrupt file, atomic save failures, missing executable permission, Windows path/reparse handling, native action integration.
+
+## Commit/amend command integration (2026-11-29, unverified)
+
+- Commit options now select explicit GPG signing and open signing settings. Native command accepts only commit/amend actions, freezes saved executable/fingerprint, confirms them, rechecks configuration and uses request-scoped cancellation. No fallback to an unsigned commit.
+- Signed and unsigned commit paths share existing mutation policy, operation/index/ref locks and commit journal. The signer checks cancellation through signing/verification; after publication begins, repository state must be refreshed to determine completion.
+- UI retains the draft on signing failure/cancel and exposes Cancel signing while GPG/pinentry runs. No actual GPG execution, tests or builds were performed.
+- Reference inspected: design/reference/screenshots/official/664663bac725-gpg-icon-2025_2x.png plus existing commit options composition. Signature indicator/verification detail UI is still pending; no icon is shown merely because signing was requested.
+- TODO: compile both targets/frontend, root/normal/amend/detached/linked commits, native prompt cancellation, pinentry timeout, wrong key or changed executable, stale index/HEAD/config, cancellation versus publication, signed commit journal recovery and Git signature verification.
+- Remaining: signed tags, policies for repositories already configured to require signing, merge/replay/rebase signing, signature detail UI, key discovery and Windows/macOS acceptance.

@@ -34,6 +34,7 @@ export const api = {
  acknowledgeLfsLockWrite:(snapshot:Snapshot,recordId:string)=>invoke<boolean>('acknowledge_lfs_lock_write',{repoId:snapshot.repoId,revision:snapshot.revision,recordId}),
  writeLfsLock:(snapshot:Snapshot,endpoint:string,path:string,lockId:string|null=null,lockedAt:string|null=null)=>invoke<{id:string;path:string;locked_at:string}|null>('write_lfs_lock',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,path,lockId,lockedAt}),
  lfsLocks:(snapshot:Snapshot,endpoint:string,cursor:string|null,verify=false)=>invoke<{locks:{id:string;path:string;locked_at:string;owner:{name:string}|null;ownership:'ours'|'theirs'|null}[];next_cursor:string|null}|null>('list_lfs_locks',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,cursor,verify}),
+ signedCommit:(snapshot:Snapshot,action:Extract<Action,{kind:'commit'|'amendCommit'}>,requestId:string)=>invoke<Snapshot>('signed_commit',{repoId:snapshot.repoId,revision:snapshot.revision,action,requestId}),
  signingSettings:()=>invoke<{configuration:{program:string;program_digest:string;fingerprint:string}|null;revision:string;warning:string|null}>('read_signing_settings'),
  configureSigning:(revision:string,fingerprint:string,clear=false)=>invoke<{configuration:{program:string;program_digest:string;fingerprint:string}|null;revision:string;warning:string|null}|null>('configure_git_signing',{revision,fingerprint,clear}),
  lfsTracking:(snapshot:Snapshot)=>invoke<{patterns:string[];digest:string;text:string}>('read_lfs_tracking',{repoId:snapshot.repoId,revision:snapshot.revision}),

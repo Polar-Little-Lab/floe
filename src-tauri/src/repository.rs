@@ -1502,6 +1502,13 @@ impl Session {
         })
     }
     pub fn mutate(&mut self, revision: &str, action: Action) -> Result<Snapshot> {
+        self.mutate_with_signer(revision,action,None)
+    }
+    pub fn signed_commit(&mut self,revision:&str,action:Action,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
+        if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}){return Err("INVALID_SIGNED_COMMIT_ACTION".into());}
+        self.mutate_with_signer(revision,action,Some(signer))
+    }
+    fn mutate_with_signer(&mut self,revision:&str,action:Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>)->Result<Snapshot>{
         let snap = self.fresh(revision)?;
         if self.layout.linked&&!self.layout.submodule {
             if !linked_writes::supports(&action){return Err("UNSUPPORTED_LINKED_OPERATION".into());}
@@ -2261,7 +2268,7 @@ impl Session {
                 author,
                 email,
             } => {
-                commit_write::execute(self, &repo, revision, &message, &author, &email, true)?;
+                commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, true,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;
                 return self.snapshot();
@@ -2271,7 +2278,7 @@ impl Session {
                 author,
                 email,
             } => {
-                commit_write::execute(self, &repo, revision, &message, &author, &email, false)?;
+                commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, false,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;
                 return self.snapshot();
