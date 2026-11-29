@@ -9,7 +9,7 @@ Reference composition: design/reference/screenshots/live/012-preferences-general
 - Opening the repository chooser (including its initialize/clone modes) and closing an existing repository tab now pass through the coordinator before leaving Preferences. Native shutdown requests also pass through it before existing draft/workspace flush. Keep editing sends a negative shutdown acknowledgement so a later quit can be retried. A second request while confirmation is already pending is rejected rather than left waiting.
 - Audit remaining indirect repository activations (worktree/submodule/open-path callbacks) and OS-forced termination separately; force quit cannot be intercepted.
 - Gitflow now registers dirty state alongside author identity. Their native save/load operations also block leaving until finished; rejected shutdown is acknowledged as cancelled. Identity reload/reset and explicit template reset retain their current behavior. Other settings panels require separate review.
-- UI preferences refreshed externally still reset the local draft; conflict handling is not implemented.
+- UI preferences now merge incoming saved values into untouched fields while preserving local edits. Same-field conflicts retain the local value and show a warning; Save chooses local values and Discard unsaved changes restores the latest saved values. Successful saves clear the dirty baseline immediately.
 
 ## Acceptance TODO
 - Edit each registered panel; Exit opens confirmation; Keep editing retains values and focus; Discard closes.
@@ -38,3 +38,7 @@ Vite preview without a local app build: changed Default Branch Name from main to
 ## Busy and nested-dialog protection
 
 Gitflow reload confirmation has settings-specific text. Shared discard dialogs consume Escape and cancel themselves, preventing accidental propagation to the entire Preferences screen. The coordinator rejects leaving while registered identity/Gitflow operations run and displays a status notice. If work begins after a confirmation opens, Discard cancels the pending departure rather than unmounting an active operation. Two additional regression tests passed (7 coordinator tests total); TypeScript no-emit passed. Native race scenarios and the displayed busy notice remain acceptance TODO.
+
+## UI draft synchronization
+
+Four focused merge tests passed: clean refresh, unrelated changes, same-field conflict preservation and own-save synchronization. Together with seven coordinator tests, all 11 passed; TypeScript no-emit passed. Corrected the date/time help to describe preview versus Save behavior. TODO: two app windows changing different/same fields, repeated storage events preserving conflict notices, failed Save retaining the draft, discard loading the newest saved settings, and default restoration. Browser/native interaction for this follow-up remains unverified.
