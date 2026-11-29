@@ -120,3 +120,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Enabled deletion of merged branches in linked worktrees via the existing branch context menu and ref transaction. Before removal, checks the main HEAD and every registered linked-worktree HEAD; branches occupied by any worktree are rejected. Existing current-branch and merged-into-current-HEAD checks remain.
 - Shared branch-availability helper now resolves the common metadata root for linked callers and checks main-worktree ownership as well. Existing worktree creation callers benefit from the same check. Unsupported submodule layouts remain rejected.
 - TODO: deleting merged unused branch, main/sibling/current branch refusal, detached HEAD, unmerged branch refusal, missing/malformed registration, foreign locks, concurrent external checkout/worktree creation, unchanged private index/files, main and linked callers, macOS/Windows. External Git processes can race metadata scans; this is not a cross-process atomic worktree ownership guarantee. No tests/builds executed. Existing branch context menu styling retained.
+
+## Branch ownership policy integration fix (2026-11-29, unverified)
+
+- Split “unoccupied everywhere” (delete/new-worktree/restore) from “unused by other worktrees” (checkout/rename). The preceding main-HEAD ownership check otherwise rejected renaming the current main-worktree branch.
+- Current worktree may be excluded only for checkout/rename; main and all sibling registrations are still checked. Rename repeats the ownership check in its plan preparation before and after acquiring locks.
+- Linked rename is still not enabled: its metadata journal assumes the main .git layout and requires a separate implementation.
+- TODO: rename current main branch, rename branch occupied by sibling, same-branch checkout, delete current branch refusal, detached main/linked ownership, restoration ownership and malformed metadata; concurrent external checkout remains unproven. No tests/builds executed.

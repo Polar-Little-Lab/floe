@@ -156,6 +156,7 @@ pub(super) fn prepare(root: &Path, repo: &Repository, old: &str, new: &str) -> R
     if repo.state() != git2::RepositoryState::Clean {
         return Err("UNSUPPORTED_STATE".into());
     }
+    worktrees::require_branch_unused_elsewhere(root,repo,old)?;
     let from = branch_name(old)?;
     let to = branch_name(new)?;
     if from == to {

@@ -1770,7 +1770,8 @@ impl Session {
         }
         let mut lock = IndexLock::acquire(&self.root)?;
         match &action {
-            Action::Checkout { name } | Action::DeleteBranch { name } | Action::RenameBranch { name, .. } => worktrees::require_branch_available(&self.root, &repo, name)?,
+            Action::Checkout { name } | Action::RenameBranch { name, .. } => worktrees::require_branch_unused_elsewhere(&self.root, &repo, name)?,
+            Action::DeleteBranch { name } => worktrees::require_branch_available(&self.root, &repo, name)?,
             _ => {},
         }
         // Re-check after taking Git's interoperable index lock.
