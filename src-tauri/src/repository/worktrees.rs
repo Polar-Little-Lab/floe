@@ -31,6 +31,22 @@ pub struct RemovalPreview {
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct RemovalReceipt {pub snapshot:Snapshot,pub backup_path:String,pub manifest_path:String}
+fn verify_removal_archive(checkout_backup:&Path,metadata_backup:&Path,expected_digest:&str)->Result<()> {
+    for directory in [checkout_backup.to_path_buf(),metadata_backup.to_path_buf(),checkout_backup.join("checkout"),metadata_backup.join("metadata")] {
+        let meta=fs::symlink_metadata(&directory).map_err(err)?;
+        if !meta.is_dir()||is_link(&meta){return Err("UNSUPPORTED_WORKTREE_BACKUP".into());}
+    }
+    let checkout_link=bounded(&metadata_backup.join("checkout-backup.txt"),4096)?;
+    let metadata_link=bounded(&checkout_backup.join("metadata-backup.txt"),4096)?;
+    if checkout_link!=checkout_backup.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes()
+        ||metadata_link!=metadata_backup.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes(){
+        return Err("WORKTREE_BACKUP_LINK_CHANGED".into());
+    }
+    if metadata_digest(&metadata_backup.join("metadata"))?!=expected_digest{
+        return Err("WORKTREE_BACKUP_METADATA_CHANGED".into());
+    }
+    Ok(())
+}
 impl Session {
     pub fn worktree_removal_preview(&mut self,revision:&str,name:&str)->Result<RemovalPreview>{
         self.fresh(revision)?;
@@ -102,6 +118,8 @@ impl Session {
             return Err(format!("WORKTREE_REMOVAL_PARTIAL: metadata move failed; checkout restored={restored}; inspect {}; {error}",manifest.display()));
         }
         checkout::sync_dir(metadata.parent().ok_or("INVALID_WORKTREE_LINK")?).and_then(|_|checkout::sync_dir(&metadata_backup)).map_err(|error|format!("WORKTREE_REMOVAL_APPLIED_SYNC_FAILED: inspect {}; {error}",manifest.display()))?;
+        verify_removal_archive(&backup,&metadata_backup,&metadata_hash)
+            .map_err(|error|format!("WORKTREE_REMOVAL_APPLIED_VERIFICATION_FAILED: inspect {}; {error}",manifest.display()))?;
         let snapshot=self.snapshot().map_err(|error|format!("WORKTREE_REMOVAL_APPLIED_REFRESH_FAILED: inspect {}; {error}",manifest.display()))?;
         Ok(RemovalReceipt{snapshot,backup_path:backup.to_str().ok_or("UNSUPPORTED_PATH")?.into(),manifest_path:manifest.to_str().ok_or("UNSUPPORTED_PATH")?.into()})
     }
@@ -308,6 +326,23 @@ mod checkout_tests {
             assert!(metadata.join("HEAD").exists());assert!(target.join(".git").exists());
             if locked {assert_eq!(fs::read(metadata.join("locked")).unwrap(),b"external lock");}
         }
+    }
+    #[test]
+    fn archive_verification_rejects_changed_links_and_metadata_without_writes() {
+        let temp=tempfile::tempdir().unwrap();let checkout=temp.path().join("checkout-backup");let metadata=temp.path().join("metadata-backup");
+        fs::create_dir_all(checkout.join("checkout")).unwrap();fs::create_dir_all(metadata.join("metadata")).unwrap();
+        fs::write(metadata.join("metadata/HEAD"),"ref: refs/heads/linked\n").unwrap();
+        fs::write(metadata.join("checkout-backup.txt"),checkout.to_str().unwrap()).unwrap();
+        fs::write(checkout.join("metadata-backup.txt"),metadata.to_str().unwrap()).unwrap();
+        let digest=metadata_digest(&metadata.join("metadata")).unwrap();
+        verify_removal_archive(&checkout,&metadata,&digest).unwrap();
+        fs::write(checkout.join("metadata-backup.txt"),"different archive").unwrap();
+        assert!(verify_removal_archive(&checkout,&metadata,&digest).unwrap_err().contains("LINK_CHANGED"));
+        assert_eq!(fs::read(checkout.join("metadata-backup.txt")).unwrap(),b"different archive");
+        fs::write(checkout.join("metadata-backup.txt"),metadata.to_str().unwrap()).unwrap();
+        fs::write(metadata.join("metadata/HEAD"),"ref: refs/heads/changed\n").unwrap();
+        assert!(verify_removal_archive(&checkout,&metadata,&digest).unwrap_err().contains("METADATA_CHANGED"));
+        assert_eq!(fs::read(metadata.join("metadata/HEAD")).unwrap(),b"ref: refs/heads/changed\n");
     }
     fn prepare_missing()->(tempfile::TempDir,PathBuf,PathBuf,Session,String){
         let (temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();let snap=session.snapshot().unwrap();

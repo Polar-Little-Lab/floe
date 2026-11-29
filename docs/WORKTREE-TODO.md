@@ -57,3 +57,7 @@ Added a second native removal regression: inspect a clean worktree, then modify 
 ## Exclusive archive moves
 
 Extracted the existing clone publication primitive into exclusive_rename. Clone retains its previous error codes. Worktree checkout archival, registration archival and rollback now use the same platform-specific exclusive rename (macOS RENAME_EXCL / Windows MoveFileExW without replace flags), rather than relying solely on a prior existence check. This closes the empty-destination replacement window during rollback. Added native tests for successful movement and refusal of empty/nonempty recreated destinations. Rust compile/runtime checks remain for CI; no local build was run. This is infrastructure for safe restoration, not a completed restore flow.
+
+## Post-move archive validation
+
+Removal now verifies both archive roots/contained directories are real directories, reciprocal link files still name the exact paired archives, and archived registration metadata matches the recorded digest before returning success. Verification failure after movement reports WORKTREE_REMOVAL_APPLIED_VERIFICATION_FAILED with the manifest path; it never retries or deletes evidence. Added a read-only verification regression for altered links and metadata. Native CI remains required; this does not authenticate hostile filesystem contents or implement restoration.
