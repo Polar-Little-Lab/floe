@@ -1,0 +1,6 @@
+.settings-popover{position:relative;display:inline-flex;flex-shrink:0}
+.settings-popover-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:320px;max-width:calc(100vw - 64px);max-height:min(520px,calc(100vh - 210px));overflow:auto;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px #0006;color:var(--text)}
+.settings-popover-panel .launchpad-view-settings{border:0;margin:0;padding:16px}
+.settings-popover-panel .launchpad-column-choice{display:flex;margin:0;padding:7px 0;gap:10px}
+.settings-popover-panel .launchpad-view-settings .settings-field{display:block}
+.settings-popover-panel .settings-field-label{margin-bottom:8px;text-align:left}

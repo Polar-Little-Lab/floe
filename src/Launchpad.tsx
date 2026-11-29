@@ -1,3 +1,4 @@
+import {LaunchpadSearchField} from './ui/LaunchpadSearchField';
 import {TaskGroupProvider,TaskGroupControls} from './ui/TaskGroup';
 import {ProviderNavigation,useProviderNavigation} from './ProviderNavigation';
 import {LaunchpadRepositoryScope,type RepositorySuggestion} from './launchpadRepositoryScope';
@@ -41,7 +42,7 @@ function LaunchpadContent({suggestions=[],initialRepository,tabs,recent,busy,war
  const matches=(value:string)=>terms.every(term=>value.toLocaleLowerCase().includes(term));
  const repositories=({onNewWorkspace,workspaceDisabled}:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=><TaskGroupProvider>
   <div className="launchpad-repository-actions"><button disabled={busy} onClick={()=>leave(()=>onStart('open'))}><Folder size={16}/>Browse</button><button disabled={busy} onClick={()=>leave(()=>onStart('clone'))}><GitBranch size={16}/>Clone</button><button disabled={busy} onClick={()=>leave(()=>onStart('create'))}><Plus size={16}/>Init</button><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button></div>
-  <div className="setting-row"><TaskGroupControls/><input className="wide-input" aria-label="Filter repositories" placeholder="Search repository name or path" maxLength={4096} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery('')}>Clear search</button>}</div>
+  <div className="setting-row"><TaskGroupControls/><LaunchpadSearchField label="Filter repositories" placeholder="Search repository name or path" value={query} onChange={setQuery}/></div>
   <RepositoryListSection title="Open repositories" busy={busy} empty={tabs.length?'No open repositories match your search.':'No repositories are open.'} items={tabs.filter(t=>matches(t.name+' '+(pathFor(t.repoId)??''))).sort((a,b)=>alphabetical?a.name.localeCompare(b.name):0).map(t=>{const path=pathFor(t.repoId);return {id:t.repoId,name:t.name,path,pinned:path?pins.includes(path):false,onOpen:()=>selectRepository(t.repoId),onPin:path?()=>togglePin(path):undefined,onClose:onCloseRepository?()=>leave(()=>onCloseRepository(t.repoId)):undefined};})}/>
   {pathWarning&&<p role="status">{pathWarning}</p>}
   <div className="launchpad-list-heading"><h2><GitBranch size={22}/>Saved repositories</h2><button aria-pressed={alphabetical} onClick={()=>setAlphabetical(!alphabetical)}>{alphabetical?'Sort: name':'Sort: recent'}</button></div>

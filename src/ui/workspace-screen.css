@@ -25,9 +25,10 @@
 .launchpad-screen .setting-row{justify-content:flex-start}.launchpad-screen .setting-row select{margin-left:0}.launchpad-screen .provider-table td[data-column="item"]{width:35%}
 /* Launchpad hierarchy: task tabs and account scope above the workspace filter. */
 .launchpad-navigation-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1}
+.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1 1 480px;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto}
+.launchpad-navigation-bar>.screen-navigation>button{flex-shrink:0;white-space:nowrap}
 .launchpad-scope{display:flex;align-items:center;gap:5px;flex-shrink:0;padding-bottom:8px}
-.launchpad-scope>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
+.launchpad-scope>button,.launchpad-scope>.settings-popover>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
 .launchpad-scope>button[aria-pressed=true]{background:var(--selected)}
 .launchpad-view-settings{border:1px solid var(--line);background:var(--panel);padding:16px 20px;margin-bottom:18px}
 .launchpad-view-settings h3{margin-top:0}.launchpad-view-settings p{color:var(--muted)}
@@ -131,7 +132,7 @@
 .launchpad-refresh-slot{display:flex;align-items:center;gap:6px}.launchpad-refresh-slot>button:first-child{font-size:21px}
 .launchpad-refresh-slot:empty{display:none}
 .launchpad-storage-info{font-size:11px;color:var(--muted);margin:8px 0}.launchpad-storage-info>summary{cursor:pointer;width:fit-content}
-.launchpad-save-view-slot{min-width:0;flex:1 1 auto;flex-wrap:wrap;gap:3px}
+.launchpad-save-view-slot{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;gap:3px}
 .saved-view-tabs{display:flex;min-width:0;max-width:100%;overflow-x:auto}
 .launchpad-screen .saved-view-tabs>button{padding:12px 16px;border-bottom:2px solid transparent;text-transform:uppercase;font-size:11px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;display:block}
 .launchpad-screen .saved-view-tabs>button[aria-pressed=true]{border-bottom-color:var(--text)}
@@ -157,3 +158,5 @@
 .provider-repository-summary>small{color:var(--muted)}
 .provider-people{display:flex;gap:6px;flex-wrap:wrap}.provider-person{display:inline-flex;align-items:center;gap:5px;font-size:11px;overflow-wrap:anywhere}
 .provider-person-initial{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--toolbar);color:var(--accent);font-size:10px}.provider-people-empty{color:var(--muted);font-size:11px}
+
+@media(max-width:1100px){.launchpad-navigation-bar>.screen-navigation{flex:0 1 auto}}

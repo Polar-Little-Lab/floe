@@ -1,5 +1,5 @@
 import {createContext,useContext,useState,type ReactNode} from 'react';
-import {Search,X} from '../OriginalIcons';
+import {LaunchpadSearchField} from './LaunchpadSearchField';
 import {TaskGroupControls} from './TaskGroup';
 type SearchState={query:string;setQuery:(value:string)=>void};
 const Context=createContext<SearchState|null>(null);
@@ -16,5 +16,5 @@ export function useTaskSearch():[string,(value:string)=>void]{
 export function LaunchpadTaskToolbar({onRefreshHost}:{onRefreshHost?:(element:HTMLSpanElement|null)=>void}){
  const search=useLaunchpadSearch();
  if(!search)return null;
- return <div className="launchpad-task-toolbar"><TaskGroupControls/><span className="launchpad-refresh-slot" ref={onRefreshHost}/><label className="provider-search"><Search size={16}/><input aria-label="Search loaded Launchpad tasks" placeholder="Search" title="Filter loaded pull requests, issues and WIPs" maxLength={4096} value={search.query} onChange={event=>search.setQuery(event.target.value)}/>{search.query&&<button aria-label="Clear Launchpad search" onClick={()=>search.setQuery('')}><X size={14}/></button>}</label></div>;
+ return <div className="launchpad-task-toolbar"><TaskGroupControls/><span className="launchpad-refresh-slot" ref={onRefreshHost}/><LaunchpadSearchField label="Search loaded Launchpad tasks" value={search.query} onChange={search.setQuery} title="Filter loaded pull requests, issues and WIPs"/></div>;
 }
