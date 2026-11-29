@@ -1,5 +1,6 @@
 //! Git LFS cache inspection and explicit-transfer foundations; no automatic filters or tool installation.
 mod expiry;
+pub(super) mod clean;
 pub mod protocol;
 pub mod cache;
 pub mod upload_state;
