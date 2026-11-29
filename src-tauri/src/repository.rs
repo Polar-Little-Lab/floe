@@ -2189,10 +2189,11 @@ impl Session {
                 let branch=external_merge::head_lock_target(&repo)?;
                 let _refs=checkout::locks(&repo,&branch,&branch)?;
                 self.fresh(revision)?;
+                let lfs_attributes=lfs::clean::Attributes::new(&self.root)?;
                 let ids=match action {Action::StageLfsFile{file_id}=>vec![file_id],Action::StageLfsFiles{file_ids}=>selected_file_ids(&snap,file_ids,false)?,_=>unreachable!()};
                 for file_id in ids {
                 let path=self.files.get(&file_id).ok_or("INVALID_FILE_ID")?;
-                match lfs::clean::entry(&self.root,&repo,&index,path)? {
+                match lfs::clean::entry(&self.root,&repo,&index,path,&lfs_attributes)? {
                     Some(entry)=>index.add(&entry).map_err(err)?,
                     None=>index.remove_path(path).map_err(err)?,
                 }
@@ -2217,15 +2218,18 @@ impl Session {
                         .map(|c| c.id.clone())
                         .collect(),
                 };
+                let lfs_attributes=if snap.lfs_checkout_block.is_none(){Some(lfs::clean::Attributes::new(&self.root)?)}else{None};
                 for id in ids {
                     let path = self.files.get(&id).ok_or("INVALID_FILE_ID")?;
                     let full = rel(&self.root, path)?;
-                    if snap.lfs_checkout_block.is_none()&&lfs::clean::candidate(&self.root,&repo,&index,path)? {
-                        match lfs::clean::entry(&self.root,&repo,&index,path)? {
+                    if let Some(attributes)=&lfs_attributes {
+                    if lfs::clean::candidate(&repo,&index,path,attributes)? {
+                        match lfs::clean::entry(&self.root,&repo,&index,path,attributes)? {
                             Some(entry)=>index.add(&entry).map_err(err)?,
                             None=>index.remove_path(path).map_err(err)?,
                         }
                         continue;
+                    }
                     }
                     if full.exists() {
                         let data = bounded(&full, FILE_LIMIT)?;

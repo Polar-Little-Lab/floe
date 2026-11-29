@@ -326,3 +326,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Unstaged FileGroup, context menu and reviewed selection use a whole-file capability. Hunk/line controls retain the stricter policy; they are not enabled for LFS repositories.
 - Limits: active hooks/combined signing config/linked LFS still blocked. Existing indexed pointers remain LFS even if working attributes are removed; conversion back to ordinary Git content requires a separate explicit implementation.
 - TODO: tracking settings→stage attributes plus new file→commit; mixed ordinary/LFS batch; Stage All later-file failure without partial index; cache/disk/stale failures; working files unchanged; hunk restrictions; large-source/per-file resolver performance; compile and macOS/Windows. No tests/builds executed.
+
+## Batch attribute resolver reuse (2026-11-30, unverified)
+
+- Candidate discovery, explicit LFS batches and ordinary Stage All now create one isolated attribute resolver per operation instead of reopening config/empty-attribute temporary files for every candidate and cleaning pass. Paths that do not qualify for the LFS policy do not allocate this resolver.
+- Eligibility checks remain in the actual clean path and snapshot freshness is checked before index publication. Resolver lifetime ends with the operation; no cross-repository/global cache was added.
+- TODO: mixed/nested-rule batch equivalence, changed attributes during operation, index fallback, temporary-file lifetime on failures, large repository timing, compile and macOS/Windows. Tests/builds not executed; no measured performance claim.
