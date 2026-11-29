@@ -1297,6 +1297,44 @@ async fn checkout_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:S
  }).await.map_err(|_|"LFS_CHECKOUT_WORKER_FAILED: refresh repository before retrying".to_string())?
 }
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn write_lfs_lock(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,endpoint:String,path:String,lock_id:Option<String>,locked_at:Option<String>)->Result<Option<repository::lfs::locks::Lock>,String>{
+ window_check(&window)?;let endpoint=repository::remote_endpoint::https(&endpoint)?.to_string();repository::lfs::locks::validate_path(&path)?;
+ if lock_id.is_some()!=locked_at.is_some(){return Err("INVALID_LFS_LOCK_REQUEST".into());}
+ let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _guard=guard;
+  let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  if repository::lfs::lock_write_state::read(&root)?.is_some(){return Err("LFS_LOCK_REVIEW_REQUIRED".into());}
+  let operation=if lock_id.is_some(){"Release LFS lock"}else{"Create LFS lock"};
+  let Some(choice)=network_access::confirm(&window,&app,&endpoint,operation,format!("{operation} for {path}. This changes remote lock state. Release rechecks ownership and never forces another user's lock."))? else{return Ok(None)};
+  let credential=choice.resolve(&endpoint)?.ok_or("LFS_LOCK_AUTH_REQUIRED")?;
+  let unlock=lock_id.as_deref().zip(locked_at.as_deref());
+  if let Some((id,time))=unlock{repository::lfs::locks::require_owned(&endpoint,id,&path,time,&credential)?;}
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let record=repository::lfs::lock_write_state::Pending::begin(&root,&endpoint,&path,unlock)?;
+  let receipt=repository::lfs::locks::write(&endpoint,&path,unlock,&credential)?;
+  record.finish(&receipt)?;Ok(Some(receipt))
+ }).await.map_err(|_|"LFS_LOCK_WRITE_OUTCOME_UNKNOWN: inspect the pending record and remote state".to_string())?
+}
+#[tauri::command]
+async fn read_lfs_lock_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String)->Result<Option<repository::lfs::lock_write_state::Record>,String>{
+ window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{let _guard=guard;let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;repository::lfs::lock_write_state::read(&root)}).await.map_err(|_|"LFS_LOCK_RECORD_READ_FAILED".to_string())?
+}
+#[tauri::command]
+async fn acknowledge_lfs_lock_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,record_id:String)->Result<bool,String>{
+ window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _guard=guard;let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let record=repository::lfs::lock_write_state::read(&root)?.ok_or("NO_LFS_LOCK_RECORD")?;
+  if record.id!=record_id{return Err("STALE_LFS_LOCK_RECORD".into());}
+  if !app.dialog().message(format!("Acknowledge the uncertain lock request for {} at {}? Confirm only after inspecting the remote state. This archives the local record and permits a new request; it does not retry, create or release a lock.",record.path,record.endpoint)).parent(&window).title("Review LFS lock request").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Ok(false);}
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  repository::lfs::lock_write_state::acknowledge(&root,&record_id)?;Ok(true)
+ }).await.map_err(|_|"LFS_LOCK_REVIEW_FAILED".to_string())?
+}
+#[tauri::command]
 async fn list_lfs_locks(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,endpoint:String,cursor:Option<String>,verify:Option<bool>)->Result<Option<repository::lfs::locks::Page>,String>{
  window_check(&window)?;let endpoint=repository::remote_endpoint::https(&endpoint)?.to_string();
  let guard=OperationGuard::acquire(&app)?;
@@ -1941,6 +1979,9 @@ fn main() {
             preview_lfs_checkout,
             read_lfs_tracking,
             list_lfs_locks,
+            write_lfs_lock,
+            read_lfs_lock_write,
+            acknowledge_lfs_lock_write,
             checkout_lfs_object,
             inspect_lfs_cache,
             cancel_lfs_download,

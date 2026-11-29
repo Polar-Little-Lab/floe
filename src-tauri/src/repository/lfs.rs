@@ -7,6 +7,7 @@ pub mod checkout_preview;
 mod checkout_prepare;
 pub mod tracking;
 pub mod locks;
+pub mod lock_write_state;
 pub(super) mod checkout_policy;
 pub(crate) mod checkout_transaction;
 pub(crate) mod transport;

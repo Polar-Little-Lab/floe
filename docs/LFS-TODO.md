@@ -222,3 +222,11 @@ No local build or tests were run. Native inspection is later than the active pre
 - Native approval is per request/page and may select different credentials; each page is explicitly a separate snapshot. No lock mutation or Git-push enforcement is enabled by these badges.
 - Tests/builds/remote requests not run. TODO: ours/theirs/empty arrays, missing credential, duplicate/conflicting IDs, unexpected ownership extension, pagination loops, changed credentials between pages, 404/403/timeout and native cancel, both platforms.
 - Remaining: durable uncertain-write tracking and creation/release commands, pre-write ownership revalidation, push lock enforcement.
+
+## Lock create/release and uncertain outcomes (2026-11-29, unverified)
+
+- Added native-approved lock creation and non-force release, using the official Create/Delete Lock API sections at https://github.com/git-lfs/git-lfs/blob/main/docs/api/locking.md. Release traverses bounded verification pages using the same selected credential and rechecks ID/path/timestamp/ours before writing. IDs are encoded as URL path segments.
+- A common-repository lease and durable pending request precede each remote write. Matching successful receipts archive the record. Network/read/status/receipt uncertainty leaves the record pending, preventing subsequent lock writes after restart. No automatic retry.
+- UI adds repository-relative path creation, Release lock for server-verified ours entries, and explicit acknowledgement of uncertain outcomes after remote inspection. Native review confirmation archives local evidence without replaying any request. Force release is not enabled.
+- Tests/builds/remote writes not run. TODO: create/conflict/release, changed owner/ID/path/time, pagination cap/cycle, credential changes, invalid paths/IDs, server errors and malformed receipts, timeout after remote apply, disk-full before/after send/receipt, restart pending gate, stale acknowledgement, cancellation and both platforms.
+- Remaining: automatic remote observation reconciliation, force-unlock workflow if required, push lock enforcement, Windows credential support, runtime acceptance. Native writes conservatively block when no credential is selected.
