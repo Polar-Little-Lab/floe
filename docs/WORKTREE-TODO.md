@@ -127,3 +127,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Current worktree may be excluded only for checkout/rename; main and all sibling registrations are still checked. Rename repeats the ownership check in its plan preparation before and after acquiring locks.
 - Linked rename is still not enabled: its metadata journal assumes the main .git layout and requires a separate implementation.
 - TODO: rename current main branch, rename branch occupied by sibling, same-branch checkout, delete current branch refusal, detached main/linked ownership, restoration ownership and malformed metadata; concurrent external checkout remains unproven. No tests/builds executed.
+
+## Linked branch rename (2026-11-30, implemented; unverified)
+
+- Enabled Rename branch from the existing branch context menu for supported linked worktrees. Reuses the existing dialog and journaled operation; no new button styles. Reference inspected: official/75077748e910-create-new-branch-2025.png (branch context-menu composition only).
+- Branch refs, branch reflogs, config and packed-refs resolve to shared metadata. HEAD, HEAD reflog and rename journal resolve to the current checkout’s private metadata. Journal owner must match the checkout; older main-worktree journals remain readable.
+- Recovery discovery includes rename journals and rejects multiple pending linked write journals. Publication/recovery checks both old and new names against other worktree HEADs. Existing index/ref/config locks and guarded metadata publication are retained.
+- TODO after implementation batch: native/frontend compile; current/noncurrent/unborn/detached rename; tracking config and packed refs; main/sibling HEAD/index preservation; occupied source/destination and duplicate branch ownership; copied journal owner rejection; legacy main journal; recovery after every publication boundary; disk-full/permissions; macOS and Windows. Existing external-process race limits still apply. No tests/builds run; not released.

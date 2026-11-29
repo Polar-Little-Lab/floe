@@ -13,6 +13,8 @@ pub(super) struct Change {
 #[serde(deny_unknown_fields)]
 pub(super) struct Plan {
     pub version: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<PathBuf>,
     pub old: String,
     pub new: String,
     pub oid: String,
@@ -35,8 +37,20 @@ fn branch_name(name: &str) -> Result<String> {
     }
     Ok(full)
 }
+// Branch refs/config are shared; HEAD and its reflog belong to this checkout.
+fn metadata_base(layout: &layout::Layout, path: &str) -> PathBuf {
+    if matches!(path, "config" | "packed-refs") || path.starts_with("refs/") || path.starts_with("logs/refs/") {
+        layout.common.clone()
+    } else {
+        layout.private.clone()
+    }
+}
+fn journal(root: &Path) -> Result<PathBuf> {
+    layout::private_file(root, "branchdesk-branch-rename")
+}
 pub(super) fn read_optional(root: &Path, path: &str) -> Result<Option<Vec<u8>>> {
-    let mut checked = root.join(".git");
+    let layout = layout::Layout::read(root)?;
+    let mut checked = metadata_base(&layout, path);
     for component in Path::new(path).components() {
         let Component::Normal(part) = component else {
             return Err("INVALID_METADATA_PATH".into());
@@ -150,7 +164,9 @@ pub(super) fn without_packed_ref(bytes: &[u8], old: &str) -> Result<Vec<u8>> {
     Ok(out.into_bytes())
 }
 pub(super) fn prepare(root: &Path, repo: &Repository, old: &str, new: &str) -> Result<Plan> {
-    if let Some(reason) = validate(root)? {
+    let layout = layout::Layout::read(root)?;
+    let policy = if layout.linked { linked_writes::policy(root)? } else { validate(root)? };
+    if let Some(reason) = policy {
         return Err(format!("READ_ONLY: {reason}"));
     }
     if repo.state() != git2::RepositoryState::Clean {
@@ -280,6 +296,7 @@ pub(super) fn prepare(root: &Path, repo: &Repository, old: &str, new: &str) -> R
     }
     Ok(Plan {
         version: 1,
+        owner: layout::journal_owner(root)?,
         event_time: (!unborn).then_some(event_time),
         unborn,
         old: old.into(),
@@ -290,9 +307,10 @@ pub(super) fn prepare(root: &Path, repo: &Repository, old: &str, new: &str) -> R
     })
 }
 
+#[cfg(test)]
 const JOURNAL: &str = ".git/branchdesk-branch-rename";
 pub(super) fn pending(root: &Path) -> bool {
-    root.join(JOURNAL).exists()
+    journal(root).is_ok_and(|path| path.exists())
 }
 struct MetadataLocks(Vec<(PathBuf, String)>);
 impl Drop for MetadataLocks {
@@ -309,7 +327,7 @@ impl Drop for MetadataLocks {
 fn metadata_locks(root: &Path) -> Result<MetadataLocks> {
     let mut locks = MetadataLocks(vec![]);
     for name in ["config.lock", "packed-refs.lock"] {
-        let path = root.join(".git").join(name);
+        let path = layout::Layout::read(root)?.common.join(name);
         fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -448,6 +466,11 @@ fn verify_plan(plan: &Plan) -> Result<()> {
 }
 fn apply(root: &Path, repo: &Repository, plan: &Plan) -> Result<()> {
     verify_plan(plan)?;
+    if plan.owner != layout::journal_owner(root)? {
+        return Err("INVALID_RENAME_JOURNAL_OWNER".into());
+    }
+    worktrees::require_branch_unused_elsewhere(root, repo, &plan.old)?;
+    worktrees::require_branch_unused_elsewhere(root, repo, &plan.new)?;
     if repo.state() != git2::RepositoryState::Clean {
         return Err("RECOVERY_CONFLICT: repository state changed".into());
     }
@@ -479,7 +502,7 @@ fn apply(root: &Path, repo: &Repository, plan: &Plan) -> Result<()> {
             if now != change.before {
                 return Err(format!("RECOVERY_CONFLICT: {} changed", change.path));
             }
-            let path = root.join(".git").join(&change.path);
+            let path = metadata_base(&layout::Layout::read(root)?, &change.path).join(&change.path);
             if let Some(bytes) = &change.after {
                 let parent = path.parent().ok_or("INVALID_METADATA_PATH")?;
                 fs::create_dir_all(parent).map_err(err)?;
@@ -513,18 +536,18 @@ pub(super) fn execute(
         return Err("STALE_STATE".into());
     }
     verify_plan(&plan)?;
-    let dir = session.root.join(JOURNAL);
+    let dir = journal(&session.root)?;
     fs::create_dir(&dir).map_err(err)?;
     checkout::save(
         &dir.join("record.json"),
         &serde_json::to_vec(&plan).map_err(err)?,
     )?;
     record_locks(&session.root, &dir, &plan)?;
-    checkout::sync_dir(&session.root.join(".git"))?;
+    checkout::sync_dir(&layout::Layout::read(&session.root)?.private)?;
     apply(&session.root, repo, &plan)
 }
 pub(super) fn recover(root: &Path, repo: &Repository) -> Result<()> {
-    let dir = root.join(JOURNAL);
+    let dir = journal(root)?;
     let metadata = fs::symlink_metadata(&dir).map_err(err)?;
     if !metadata.is_dir() || is_link(&metadata) {
         return Err("INVALID_RENAME_JOURNAL_DIRECTORY".into());
@@ -532,18 +555,20 @@ pub(super) fn recover(root: &Path, repo: &Repository) -> Result<()> {
     let plan: Plan = serde_json::from_slice(&bounded(&dir.join("record.json"), 64 * 1024 * 1024)?)
         .map_err(err)?;
     verify_plan(&plan)?;
+    if plan.owner != layout::journal_owner(root)? {return Err("INVALID_RENAME_JOURNAL_OWNER".into());}
     let _refs = checkout::locks(repo, &branch_name(&plan.old)?, &branch_name(&plan.new)?)?;
     let _metadata = metadata_locks(root)?;
     record_locks(root, &dir, &plan)?;
     apply(root, repo, &plan)
 }
 pub(super) fn finish(root: &Path) -> Result<()> {
+    let dir = journal(root)?;
     fs::rename(
-        root.join(JOURNAL),
-        root.join(format!("{JOURNAL}-completed-{}", Uuid::new_v4())),
+        &dir,
+        dir.with_file_name(format!("branchdesk-branch-rename-completed-{}", Uuid::new_v4())),
     )
     .map_err(err)?;
-    checkout::sync_dir(&root.join(".git"))
+    checkout::sync_dir(&layout::Layout::read(root)?.private)
 }
 fn checkpoint(root: &Path, step: usize) {
     #[cfg(test)]

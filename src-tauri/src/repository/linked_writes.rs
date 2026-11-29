@@ -1,6 +1,6 @@
 use super::*;
-pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::DeleteBranch{..}|Action::CreateTag{..}|Action::CreateAnnotatedTag{..}|Action::DeleteTag{..}|Action::RecoverCheckout)}
-pub(super) fn pending(root:&Path)->bool {commit_write::pending(root)||external_merge::pending(root)}
+pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::DeleteBranch{..}|Action::RenameBranch{..}|Action::CreateTag{..}|Action::CreateAnnotatedTag{..}|Action::DeleteTag{..}|Action::RecoverCheckout)}
+pub(super) fn pending(root:&Path)->bool {commit_write::pending(root)||external_merge::pending(root)||branch_rename::pending(root)}
 pub(super) fn policy(root:&Path)->Result<Option<String>> {policy_for(root,false)}
 pub(super) fn signing_policy(root:&Path)->Result<Option<String>> {policy_for(root,true)}
 fn policy_for(root:&Path,signed:bool)->Result<Option<String>> {
@@ -16,7 +16,7 @@ fn policy_for(root:&Path,signed:bool)->Result<Option<String>> {
     }
     let repo=open(root)?;
     if repo.state()!=git2::RepositoryState::Clean {return Ok(Some("Linked merge/rebase operations are not supported yet.".into()));}
-    if commit_write::pending(root)&&external_merge::pending(root){return Ok(Some("Multiple linked recovery journals require manual inspection.".into()));}
+    if [commit_write::pending(root),external_merge::pending(root),branch_rename::pending(root)].into_iter().filter(|pending|*pending).count()>1{return Ok(Some("Multiple linked recovery journals require manual inspection.".into()));}
     // A forced shared checkout would make committing here move another checkout's HEAD.
     let head=external_merge::head_lock_target(&repo)?;
     if head!="HEAD" {
