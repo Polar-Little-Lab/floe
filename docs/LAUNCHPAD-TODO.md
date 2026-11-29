@@ -129,3 +129,7 @@ Native PROVIDER_WRITE_REJECTED (405/409/412/422) and PROVIDER_SNAPSHOT_CHANGED n
 ## Creation orchestration regression evidence
 
 Five mocked-native orchestration tests passed: preserve existing metadata while adding selections, creation cancellation with no follow-ups, cancellation after a confirmed receipt, uncertain later write retaining prior completed steps without retry/recreation, and missing metadata stopping safely. These test the real createProviderItem function with mocked native responses; they do not prove actual GitHub permissions or network behavior. Creation failures now use the shared readable classification and unknown-outcome flag. Creation does not set the existing-item refresh gate because there may be no item number to refresh. Native outcome/receipt behavior still requires acceptance testing. TypeScript no-emit passed.
+
+## Grouped provider regression, 2026-11-29
+
+After reply-unlock, rejection classification and creation-orchestration coverage, the complete frontend suite passed 62 files / 217 tests. Native macOS/Windows checks and real provider mutation acceptance are separate; no local application build or remote test mutation was performed.
