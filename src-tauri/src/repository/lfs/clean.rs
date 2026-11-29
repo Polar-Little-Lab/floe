@@ -47,7 +47,7 @@ impl Attributes {
  }
 }
 
-pub(super) fn candidate(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<bool>{
+pub(crate) fn candidate(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<bool>{
  let previous=index.get_path(path,0);
  if previous.as_ref().is_some_and(|entry|!matches!(entry.mode,0o100644|0o100755)){return Ok(false);}
  let indexed_pointer=if let Some(entry)=&previous {

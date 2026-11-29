@@ -319,3 +319,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - Preflight reuses one isolated attribute resolver across the index. Commit recovery now accepts compatible LFS policy and restores the journal’s exact commit OID. UI uses the existing commit form.
 - Limits: active standard LFS hooks remain unsupported; combined repository signing configuration plus LFS filters still needs policy integration, as do linked LFS writes. Remote push lock enforcement/automatic object upload remains separate.
 - TODO: stage→commit/amend, initial/detached commits, invalid pointer/cache, staged attributes differing from working files, native signing failure/cancel, stale index, commit journal interruption/recovery, compile and macOS/Windows. Tests/builds/signing not executed.
+
+## Standard Stage / Stage All LFS integration (2026-11-29, unverified)
+
+- Ordinary full-file Stage, selection Stage and Stage All now accept compatible LFS repositories. Matching/new LFS files and existing pointer entries use verified clean/cache preparation; ordinary files (including .gitattributes) retain their bounded raw staging path. Deleted entries are removed. All entries publish through one index journal after revision recheck.
+- Unstaged FileGroup, context menu and reviewed selection use a whole-file capability. Hunk/line controls retain the stricter policy; they are not enabled for LFS repositories.
+- Limits: active hooks/combined signing config/linked LFS still blocked. Existing indexed pointers remain LFS even if working attributes are removed; conversion back to ordinary Git content requires a separate explicit implementation.
+- TODO: tracking settings→stage attributes plus new file→commit; mixed ordinary/LFS batch; Stage All later-file failure without partial index; cache/disk/stale failures; working files unchanged; hunk restrictions; large-source/per-file resolver performance; compile and macOS/Windows. No tests/builds executed.

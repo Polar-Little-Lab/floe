@@ -1538,7 +1538,7 @@ impl Session {
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
         } else if matches!(action,Action::Commit{..}|Action::AmendCommit{..})&&snap.lfs_checkout_block.is_none() {
             // Commit-time staged-tree preflight runs below, under operation/index guards.
-        } else if matches!(action,Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
+        } else if matches!(action,Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
             if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_creation_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
@@ -2220,6 +2220,13 @@ impl Session {
                 for id in ids {
                     let path = self.files.get(&id).ok_or("INVALID_FILE_ID")?;
                     let full = rel(&self.root, path)?;
+                    if snap.lfs_checkout_block.is_none()&&lfs::clean::candidate(&self.root,&repo,&index,path)? {
+                        match lfs::clean::entry(&self.root,&repo,&index,path)? {
+                            Some(entry)=>index.add(&entry).map_err(err)?,
+                            None=>index.remove_path(path).map_err(err)?,
+                        }
+                        continue;
+                    }
                     if full.exists() {
                         let data = bounded(&full, FILE_LIMIT)?;
                         let bytes = path.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes().to_vec();
