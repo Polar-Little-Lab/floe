@@ -1813,20 +1813,20 @@ async fn read_stash(
     .map_err(|_| "WORKER_ERROR".to_string())?
 }
 #[tauri::command]
-async fn signed_commit(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,action:Action,request_id:String)->Result<Snapshot,String>{
+async fn signed_git_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,action:Action,request_id:String)->Result<Snapshot,String>{
  window_check(&window)?;
- if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}){return Err("INVALID_SIGNED_COMMIT_ACTION".into());}
+ if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
  let guard=OperationGuard::acquire(&app)?;let cancellation=app.state::<lfs_transfer::Transfers>().begin(request_id)?;
  tauri::async_runtime::spawn_blocking(move||{
   let _guard=guard;let dir=app.path().app_data_dir().map_err(|_|"SIGNING_PATH_FAILED")?;
   let configuration=signing_settings::read(&dir)?.configuration.ok_or("SIGNING_NOT_CONFIGURED: open Preferences → Commit Signing")?;
   let label=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.mutation_label(&action)?;
-  if !app.dialog().message(format!("{label}\n\nSign with GPG key {} using {}? GPG may open its native pinentry. Failure or cancellation will not create an unsigned commit.",configuration.fingerprint,configuration.program)).parent(&window).title("Signed Git commit").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Err("CANCELLED: signed commit cancelled".into());}
+  if !app.dialog().message(format!("{label}\n\nSign with GPG key {} using {}? GPG may open its native pinentry. Failure or cancellation will not create an unsigned commit or tag.",configuration.fingerprint,configuration.program)).parent(&window).title("Signed Git operation").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Err("CANCELLED: signed Git operation cancelled".into());}
   if cancellation.cancelled(){return Err("SIGNING_CANCELLED".into());}
   if signing_settings::read(&dir)?.configuration.as_ref()!=Some(&configuration){return Err("SIGNING_CONFIGURATION_CHANGED".into());}
   let gpg=git_signing::Gpg{program:configuration.program.into(),fingerprint:configuration.fingerprint,program_digest:configuration.program_digest};
   let mut signer=|payload:&[u8]|gpg.sign(payload,||cancellation.cancelled());
-  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.signed_commit(&revision,action,&mut signer)
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.signed_git_write(&revision,action,&mut signer)
  }).await.map_err(|_|"SIGNING_WORKER_FAILED: refresh repository and inspect recovery state".to_string())?
 }
 #[tauri::command]

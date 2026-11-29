@@ -23,3 +23,11 @@
 - Reference inspected: design/reference/screenshots/official/664663bac725-gpg-icon-2025_2x.png plus existing commit options composition. Signature indicator/verification detail UI is still pending; no icon is shown merely because signing was requested.
 - TODO: compile both targets/frontend, root/normal/amend/detached/linked commits, native prompt cancellation, pinentry timeout, wrong key or changed executable, stale index/HEAD/config, cancellation versus publication, signed commit journal recovery and Git signature verification.
 - Remaining: signed tags, policies for repositories already configured to require signing, merge/replay/rebase signing, signature detail UI, key discovery and Windows/macOS acceptance.
+
+## Annotated tag signing (2026-11-29, unverified)
+
+- Extended native signed operation to annotated tags and added Sign tag with GPG to the existing tag dialog. Lightweight tags cannot be signed. Native configuration freeze, approval, executable digest, key verification and cancellation are reused.
+- Builds the unsigned tag annotation, signs the exact newline-terminated object payload, appends verified armor, writes the signed object, then publishes the existing locked tag ref. Rechecks repository revision after signing; no unsigned fallback. Failure before ref publication may leave an unreachable object.
+- Existing tag-name/commit/input checks and exclusive ref creation remain in use. Signing failures preserve entered tag fields. Tests/builds/GPG execution not run.
+- TODO: Git verification of resulting tag payload, blank/final-newline messages, unicode identity/message, signing subkey, duplicate/external tag creation during pinentry, wrong program/key, cancel before/after signing, ref update failure and crash, macOS/Windows.
+- Remaining: signature inspection UI, configured-signing repository policy, signing merged/replayed commits, broader key selection and platform acceptance.

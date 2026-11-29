@@ -1504,8 +1504,8 @@ impl Session {
     pub fn mutate(&mut self, revision: &str, action: Action) -> Result<Snapshot> {
         self.mutate_with_signer(revision,action,None)
     }
-    pub fn signed_commit(&mut self,revision:&str,action:Action,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
-        if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}){return Err("INVALID_SIGNED_COMMIT_ACTION".into());}
+    pub fn signed_git_write(&mut self,revision:&str,action:Action,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
+        if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
         self.mutate_with_signer(revision,action,Some(signer))
     }
     fn mutate_with_signer(&mut self,revision:&str,action:Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>)->Result<Snapshot>{
@@ -2289,13 +2289,13 @@ impl Session {
             | Action::CreateRecoveryBranch { .. }
             | Action::CreateAnnotatedTag { .. }
             | Action::CreateTag { .. }
-            | Action::DeleteTag { .. } => self.mutate_ref(&repo, revision, action)?,
+            | Action::DeleteTag { .. } => self.mutate_ref(&repo, revision, action,signer)?,
         }
         drop(lock);
         stash_apply::finish(&self.root)?;
         self.snapshot()
     }
-    fn mutate_ref(&mut self, repo: &Repository, revision: &str, action: Action) -> Result<()> {
+    fn mutate_ref(&mut self, repo: &Repository, revision: &str, action: Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>) -> Result<()> {
         let (name, namespace) = match &action {
             Action::CreateBranch { name }
             | Action::CreateRecoveryBranch { name, .. }
@@ -2421,6 +2421,16 @@ impl Session {
                 let annotation = repo
                     .tag_annotation_create(&name, target.as_object(), &tagger, &message)
                     .map_err(err)?;
+                let annotation=if let Some(sign)=signer{
+                    let odb=repo.odb().map_err(err)?;
+                    let object=odb.read(annotation).map_err(err)?;
+                    let mut payload=object.data().to_vec();
+                    if !payload.ends_with(b"\n"){payload.push(b'\n');}
+                    let signature=sign(&payload)?;
+                    self.fresh(revision)?;
+                    payload.extend_from_slice(signature.as_bytes());
+                    odb.write(git2::ObjectType::Tag,&payload).map_err(err)?
+                }else{annotation};
                 tx.set_target(
                     &full,
                     annotation,
