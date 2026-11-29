@@ -1528,7 +1528,7 @@ impl Session {
             if let Some(reason)=linked_writes::policy(&self.root)? {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
-        } else if signer.is_some() {
+        } else if signer.is_some() || config_policy::staging_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if matches!(action,Action::SetLfsTracking{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}

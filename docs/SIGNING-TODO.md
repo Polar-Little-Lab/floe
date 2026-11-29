@@ -44,3 +44,11 @@
 - Arbitrary GPG executable overrides, SSH/X509 format, short key selectors, hooks, attributes/filters, recovery journals and in-progress operations remain blocked. Ordinary unsigned writes retain their existing policy. No repository configuration is changed.
 - Commit/amend and tag UI use the separate capability only when signing is explicitly selected. Signed-only repositories still need pre-staged content: staging/configuration policy integration remains pending. Linked-worktree policy remains unchanged.
 - TODO: compile/frontend/native checks; true/false/empty/invalid booleans; duplicate/conflicting keys; key mismatch; selected configuration changes; recovery and merge/rebase state; staged commit/amend/tag; unsigned refusal; hooks/filters and unsupported formats; macOS/Windows. No tests, build or signing executed.
+
+## Staging in signing-configured repositories (2026-11-29, unverified)
+
+- Index-only stage/unstage actions now share the explicit OpenPGP-compatible policy: individual file, all files, reviewed selection, hunk and selected lines. They do not create commit/tag objects or execute signing tools.
+- Added Stage/Unstage file to the file context menu with repository/revision guards. Existing FileGroup, DiffView and selection review entry points use a separate staging capability; unsigned commit/amend remain governed by their original capability. Commit panel explains how to choose explicit signing when ordinary writes are blocked.
+- Hooks, attributes/filters, incompatible formats/tool overrides, pending recovery and merge/replay/rebase restrictions remain unchanged. Linked worktree policy is unchanged.
+- Reference inspected: official/42772526d94f-stage-file-2025_2x.png; shared controls retained.
+- TODO: full staged→signed commit workflow, selected hunks/lines, additions/deletions/renames, unstage root commit, stale selection/index/HEAD/config, key mismatch after staging, unsigned rejection, recovery/operation guards, macOS/Windows. No tests/builds executed.

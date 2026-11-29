@@ -39,7 +39,14 @@ pub(super) fn requires_read_only(entries: &[(String, String)]) -> bool {
     })
 }
 
-// Only an explicit verified OpenPGP signing operation may relax signing settings.
+/// Index-only actions neither create commits nor bypass a signature requirement.
+pub(super) fn staging_action(action:&Action)->bool {
+    matches!(action, Action::Stage{..}|Action::StageAll|Action::StageFiles{..}
+        |Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}
+        |Action::StageHunk{..}|Action::StageLines{..})
+}
+
+// Explicit verified OpenPGP writes and index-only preparation may use signing settings.
 // Executable overrides, unsupported formats and short/ambiguous key selectors stay blocked.
 pub(super) fn signed_requires_read_only(entries: &[(String, String)]) -> bool {
     entries.iter().any(|(key,value)| match key.as_str() {
