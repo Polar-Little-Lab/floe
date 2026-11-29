@@ -155,3 +155,10 @@ After reply-unlock, rejection classification and creation-orchestration coverage
 - Draft state lives in the parent item panel, survives tab changes, participates in navigation/refresh protection and clears only after a confirmed write or approved successful detail reload. Existing HEAD/mergeability preflight and unknown-outcome handling are unchanged.
 - Existing PR detail composition and field styling reused; reference: previously inspected official/463e42032b25-github-pr-view-2025_2x.png. API source: https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request .
 - TODO: merge/squash default/custom message, Unicode/size/newline input, rebase omission and draft restoration, stale HEAD, native cancellation, permissions/rules, uncertain response, tab/navigation/refresh protection, frontend/native compile, macOS/Windows. No test/build or real merge executed.
+
+## Creation milestone integration (2026-11-29, unverified)
+
+- New PR/Issue forms reuse MilestoneEditor and repository picker. Saved milestone selection participates in parent draft detection; an unsaved metadata edit must be saved or cancelled before Create.
+- After confirmed creation, the existing sequential metadata flow reads current item metadata and applies the selected milestone with its expected prior number. Matching milestones are acknowledged without a redundant write. Cancellation/error/uncertain outcome preserves the created item number and does not repeat creation.
+- Created-item summary distinguishes milestone Applied versus Not confirmed; opening the created item allows inspection before further edits. Existing reviewer/assignee/label steps retain their order and behavior.
+- TODO: create PR/Issue with milestone alone and combined metadata; empty selection; unchanged number; missing detail field; native cancellation per step; stale milestone/rate-limit/permissions/unknown response; unsaved editor guard; navigation after partial completion; compile and macOS/Windows. No tests/builds/provider writes executed. Existing PR metadata reference and shared controls reused.

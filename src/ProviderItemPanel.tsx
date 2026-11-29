@@ -1,3 +1,4 @@
+import {MilestoneEditor} from './ui/MilestoneEditor';
 import {providerConfirmedDetail} from './providerConfirmedDetail';
 import {providerWriteFailure} from './providerWriteFailure';
 import {ChangeStats} from './ui/ChangeStats';
@@ -48,7 +49,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const pendingNavigation=useRef<((refresh:boolean)=>void)|null>(null);
  const dirtyChildren=useRef<Record<string,boolean>>({});
  const onDirty=useCallback((id:string,dirty:boolean)=>{dirtyChildren.current[id]=dirty;},[]);
- const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||!!mergeTitle||!!mergeMessage||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||Object.values(creationMetadata).some(values=>values.length>0)));
+ const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||!!mergeTitle||!!mergeMessage||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||(['reviewers','assignees','labels'] as const).some(key=>creationMetadata[key].length>0)||creationMetadata.milestone!=null));
  const inFlight=useRef(false);
  const needsListRefresh=useRef(false);
  const close=()=>{if(inFlight.current)return;if(hasDraft()){setDiscard('close');return;}onClose(needsListRefresh.current);};
@@ -89,6 +90,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  }
  async function create(){
   if(inFlight.current||locked||creationReceipt.current)return;
+  if(Object.values(dirtyChildren.current).some(Boolean)){setError('Save or cancel the metadata edit before creating this item.');return;}
   inFlight.current=true;setBusy(true);setError('');setMessage('');
   try{
    const completed=await createProviderItem(...repositoryScope(repository),pull?{kind:'createPull',title,body,head,base,draft}:{kind:'createIssue',title,body},creationMetadata,result=>{
@@ -120,7 +122,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   {stale&&!unknown&&<p role="status">Refresh this item to load current GitHub state before submitting another change. Your drafts remain until you confirm a refresh.</p>}
   {unknown&&<p role="alert">GitHub may have applied this change. Submission is disabled in this panel. Inspect the item on GitHub before starting another operation.</p>}
   {needsListRefresh.current&&<p className="history-base">Closing this panel refreshes the list from GitHub. No write is retried.</p>}
-  {createdNumber&&<section aria-label="Created item"><p>{kind} #{createdNumber} exists. Creation will not be repeated.</p>{(['reviewers','assignees','labels'] as const).filter(key=>creationMetadata[key].length>0).map(key=><p key={key}>{appliedMetadata.includes(key)?'Applied':'Not confirmed'} {key}: {creationMetadata[key].join(', ')}</p>)}<button disabled={busy} onClick={()=>setOpenCreated(true)}>Open created {kind}</button></section>}
+  {createdNumber&&<section aria-label="Created item"><p>{kind} #{createdNumber} exists. Creation will not be repeated.</p>{(['reviewers','assignees','labels'] as const).filter(key=>creationMetadata[key].length>0).map(key=><p key={key}>{appliedMetadata.includes(key)?'Applied':'Not confirmed'} {key}: {creationMetadata[key].join(', ')}</p>)}{creationMetadata.milestone!=null&&<p>{appliedMetadata.includes('milestone')?'Applied':'Not confirmed'} milestone: #{creationMetadata.milestone}</p>}<button disabled={busy} onClick={()=>setOpenCreated(true)}>Open created {kind}</button></section>}
   {url&&<CopyTextButton text={url} label="Copy GitHub item URL" disabled={busy}/>}
    {number&&detail&&<header className="provider-summary"><small>#{detail.number}</small><h2>{detail.title}</h2><span className={`provider-state ${detail.state}`}>{detail.merged?'Merged':detail.state==='closed'?'Closed':detail.draft?'Draft':'Open'}</span><p className="provider-branch-summary">{detail.author??'Unknown author'}{pull&&detail.headBranch&&detail.baseBranch?<>{' · '}<code>{detail.headBranch}</code> → <code>{detail.baseBranch}</code></>:null}</p><details className="provider-more-actions"><summary aria-label="Item actions">Actions</summary><button disabled={locked||editing||detail.merged===true} onClick={()=>void write({kind:'setItemState',number,pull,expectedState:detail.state,state:detail.state==='open'?'closed':'open'})}>{detail.state==='open'?`Close ${kind}`:`Reopen ${kind}`}</button><CopyTextButton text={detail.url} label="Copy item URL"/></details>{section!=='overview'&&<button disabled={busy} onClick={()=>setSection('overview')}>Back to overview</button>}</header>}
   {(!number||detail)&&<div className={number?"provider-detail-columns":undefined}><div className="provider-detail-main">
@@ -132,7 +134,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
      <div className="provider-branch-pair"><ProviderBranchPicker label="Source branch" value={head} onChange={setHead} disabled={locked} onLoad={page=>loadMetadataOptions('branches',page)}/><ProviderBranchPicker label="Target branch" value={base} onChange={value=>{baseEdited.current=true;setBase(value);}} disabled={locked} onLoad={page=>loadMetadataOptions('branches',page)}/></div><p className="history-base">Push the source branch to GitHub before creating a pull request.</p></>}
     <label>Title<input className="wide-input" aria-label="Item title" value={title} maxLength={256} required onChange={e=>setTitle(e.target.value)}/></label>
     <MarkdownEditor label="Item description" value={body} onChange={setBody} disabled={locked}/>
-    {!number&&<div className="provider-create-metadata">{(['reviewers','assignees','labels'] as const).filter(key=>pull||key!=='reviewers').map(key=><MetadataSelection key={key} title={key==='reviewers'?'Reviewers':key==='assignees'?'Assignees':'Labels'} values={creationMetadata[key]} disabled={locked} onChange={values=>setCreationMetadata(previous=>({...previous,[key]:values}))} onLoad={page=>loadMetadataOptions(key,page)}/>)}</div>}
+    {!number&&<div className="provider-create-metadata">{(['reviewers','assignees','labels'] as const).filter(key=>pull||key!=='reviewers').map(key=><MetadataSelection key={key} title={key==='reviewers'?'Reviewers':key==='assignees'?'Assignees':'Labels'} values={creationMetadata[key]} disabled={locked} onChange={values=>setCreationMetadata(previous=>({...previous,[key]:values}))} onLoad={page=>loadMetadataOptions(key,page)}/>)}<MilestoneEditor number={creationMetadata.milestone??null} title={null} disabled={locked} onLoadOptions={page=>loadMetadataOptions('milestones',page)} onDirty={onDirty} onSave={async(_previous,milestone)=>{setCreationMetadata(previous=>({...previous,milestone}));return true;}}/></div>}
     {!number&&pull&&<label><input type="checkbox" checked={draft} onChange={e=>setDraft(e.target.checked)}/>Submit as draft</label>}
     {number&&<label>State<select aria-label="Item state" value={state} onChange={e=>setState(e.target.value as ProviderState)}><option value="open">Open</option><option value="closed">Closed</option></select></label>}
     <div className="setting-row"><button type="button" onClick={()=>{if(number&&detail){setTitle(detail.title);setBody(detail.body);setState(detail.state);setEditing(false);}else close();}}>Cancel</button><button type="submit" disabled={!validTitle||(!number&&pull&&(!head||!base||head===base))}>{number?'Save changes':`Create ${kind}`}</button></div>
