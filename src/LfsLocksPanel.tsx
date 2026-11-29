@@ -3,8 +3,8 @@ import {FilterSelect} from './ui/FilterSelect';
 import {useInitialVisibleRead} from './useInitialVisibleRead';
 import {api} from './api';
 import type {Snapshot} from './types';
-export function LfsLocksPanel({snapshot,disabled,onRun,ready}:{snapshot:Snapshot;disabled:boolean;ready:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>}){
- const [path,setPath]=useState(''),[record,setRecord]=useState<Awaited<ReturnType<typeof api.lfsLockWriteRecord>>>(null),[reviewed,setReviewed]=useState(false);
+export function LfsLocksPanel({snapshot,disabled,onRun,ready,initialPath}:{initialPath?:string;snapshot:Snapshot;disabled:boolean;ready:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>}){
+ const [path,setPath]=useState(initialPath??''),[record,setRecord]=useState<Awaited<ReturnType<typeof api.lfsLockWriteRecord>>>(null),[reviewed,setReviewed]=useState(false);
  const [recordLoaded,setRecordLoaded]=useState(false),[recordError,setRecordError]=useState('');
  const [mode,setMode]=useState<'all'|'ownership'>('all');
  const [endpoint,setEndpoint]=useState(''),[page,setPage]=useState<Awaited<ReturnType<typeof api.lfsLocks>>>(null),[pageNumber,setPageNumber]=useState(0),[pending,setPending]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');

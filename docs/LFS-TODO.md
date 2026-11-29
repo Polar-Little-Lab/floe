@@ -243,3 +243,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Remote lock panel reads the local pending request after the parent panel's initial read completes, without network access or requiring an endpoint field. Explicit Reload local lock request works independently of server listing.
 - Lock creation/release stays disabled until local status is successfully read. Read errors have a separate persistent explanation; changing server-list modes no longer clears that protection. Every write/inspection/review refreshes local status through the same reader.
 - Tests/builds not run. TODO: restart with pending request and empty endpoint, corrupted/permission-denied local record, explicit retry, initial read ordering alongside index scan, native cancel and no-record state, both platforms.
+
+## File-menu lock entry (2026-11-29, unverified)
+
+- Working-file context menu opens the existing LFS panel with the repository-relative path prefilled in its shared lock editor. Repository/revision mismatch disables the menu action; no remote request or lock write occurs merely by opening it.
+- Existing native endpoint approval, pending-write recovery check and explicit Create lock action remain. Toolbar/command-palette LFS entry clears the file-specific initial path. Other LFS transfer/checkout paths are unchanged.
+- TODO: file menu path prefill, unicode/space path, stale menu, changed repository, ordinary toolbar entry after file entry, cancelled lock creation, pending lock record, unsupported endpoint/path, macOS/Windows. Tests/builds and actual server operations not executed. Existing shared file menu and LFS panel reused.
