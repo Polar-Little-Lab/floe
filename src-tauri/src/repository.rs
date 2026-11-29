@@ -354,6 +354,7 @@ pub enum Action {
     RecoverCheckout,
     SoftReset { oid: String },
     IgnoreFile { file_id: String },
+    IgnoreMatching { file_id: String, scope: ignore::Scope },
     UntrackFile { file_id: String },
     CreateRecoveryBranch { reference: String, oid: String, name: String },
     CreateWorktree { name: String, path: String, branch: Option<String> },
@@ -1480,6 +1481,7 @@ impl Session {
             Action::RecoverCheckout => "Recover interrupted Git operation".into(),
             Action::SoftReset { oid } => format!("Move current branch to {oid}; keep staged changes and working files. Published history may diverge. Previous tip is retained as a recovery checkpoint."),
             Action::UntrackFile { file_id } => format!("Stop tracking {}: stage its removal from Git, keep the working file. Commit this removal to stop tracking; ignore rules are unchanged.",self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
+            Action::IgnoreMatching {file_id,scope} => format!("Add ignore rule {} to root .gitignore. This affects matching untracked files; existing tracked files and disk contents are unchanged.",ignore::pattern(self.files.get(file_id).ok_or("INVALID_FILE_ID")?,*scope)?),
             Action::IgnoreFile { file_id } => format!("Add exact path to repository .gitignore (keep file on disk): {}", self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::CreateRecoveryBranch { reference, oid, name } => format!("Create recovery branch {name} from {reference} at {oid}. Current branch, files and index stay unchanged."),
             Action::CreateWorktree { name, path, branch } => format!("Create worktree {name} at {path}; branch: {}. Current worktree stays unchanged. Supported linked worktrees allow staging, commit/amend, branch creation/rename/deletion and tags; checkout and other unsupported writes still require an external Git client.", branch.as_deref().unwrap_or(name)),
@@ -1807,6 +1809,7 @@ impl Session {
                 return self.snapshot();
             }
             Action::SoftReset { oid } => soft_reset::execute(self, &repo, revision, &oid)?,
+            Action::IgnoreMatching {file_id,scope} => ignore::execute_scope(self,&repo,revision,&file_id,scope)?,
             Action::IgnoreFile { file_id } => ignore::execute(self, &repo, revision, &file_id)?,
             Action::CreateWorktree { name, path, branch } => worktrees::create(self, &repo, revision, &name, &path, branch.as_deref())?,
             Action::SetWorktreeLock { name, expected_locked, locked } => worktrees::set_lock(self, revision, &name, expected_locked, locked)?,

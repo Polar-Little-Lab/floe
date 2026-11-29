@@ -9,7 +9,36 @@ fn contents(path: &Path) -> Result<Option<Vec<u8>>> {
     }
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Scope { File, Directory, Extension }
+fn literal(value: &str) -> String {
+    let mut escaped = String::new();
+    for ch in value.chars() {
+        if matches!(ch, '*' | '?' | '[' | ']' | '\\' | '#' | '!' | ' ') { escaped.push('\\'); }
+        escaped.push(ch);
+    }
+    escaped
+}
+pub(super) fn pattern(path: &Path, scope: Scope) -> Result<String> {
+    let name = path.to_str().ok_or("UNSUPPORTED_PATH")?;
+    if name == ".gitignore" || name.chars().any(char::is_control) {return Err("UNSUPPORTED_IGNORE_PATH".into());}
+    match scope {
+        Scope::File => Ok(format!("/{}", literal(name))),
+        Scope::Directory => {
+            let parent = path.parent().and_then(Path::to_str).filter(|s|!s.is_empty()).ok_or("IGNORE_REQUIRES_SUBDIRECTORY")?;
+            Ok(format!("/{}/",literal(parent)))
+        }
+        Scope::Extension => {
+            let extension = path.extension().and_then(|s|s.to_str()).filter(|s|!s.is_empty()).ok_or("IGNORE_REQUIRES_EXTENSION")?;
+            Ok(format!("*.{}",literal(extension)))
+        }
+    }
+}
 pub(super) fn execute(session: &mut Session, repo: &Repository, revision: &str, id: &str) -> Result<()> {
+    execute_scope(session, repo, revision, id, Scope::File)
+}
+pub(super) fn execute_scope(session: &mut Session, repo: &Repository, revision: &str, id: &str, scope: Scope) -> Result<()> {
     session.fresh(revision)?;
     let path = session.files.get(id).ok_or("INVALID_FILE_ID")?.clone();
     let name = path.to_str().ok_or("UNSUPPORTED_PATH")?;
@@ -24,11 +53,7 @@ pub(super) fn execute(session: &mut Session, repo: &Repository, revision: &str, 
     let before = contents(&destination)?;
     let mut output = before.clone().unwrap_or_default();
     if output.contains(&0) { return Err("INVALID_GITIGNORE".into()); }
-    let mut pattern = String::from("/");
-    for ch in name.chars() {
-        if matches!(ch, '*' | '?' | '[' | ']' | '\\' | '#' | '!' | ' ') { pattern.push('\\'); }
-        pattern.push(ch);
-    }
+    let pattern = pattern(&path, scope)?;
     if !output.is_empty() && !output.ends_with(b"\n") { output.push(b'\n'); }
     output.extend_from_slice(pattern.as_bytes()); output.push(b'\n');
     if output.len() > 1024 * 1024 { return Err("GITIGNORE_LIMIT".into()); }
