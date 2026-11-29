@@ -71,3 +71,12 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - No local build or tests run for this batch at the user's request. The main commit skips automatic CI; grouped validation remains pending.
 - TODO: compile both native targets and frontend; normal prune/restore/re-prune; malformed manifest/UUID, symlink and lock rejection; competing destination creation; branch already checked out; changed digest; cancellation; read-only and linked session gates; disk-full, interruption before/after the exclusive move and sync failures; UI reload/error preservation.
 - Remaining: full checkout-removal backup restoration and resumable partial removal recovery. Registration recovery does not recreate missing checkout files.
+
+## Removed checkout restoration implementation (2026-11-29, unverified)
+
+- Added discovery of paired removal archives and `Restore this worktree` to the shared ReferenceRow menu. Existing official Worktree actions capture remains the composition reference.
+- Restoration preserves checkout contents and Git registration, rejects occupied destinations, changed metadata, noncanonical parent paths, broken reciprocal links and branches checked out elsewhere or moved since removal. Detached HEAD objects must still exist.
+- Writes a durable attempt record before moving either directory, flushes each move, validates restored registration, then retains a completion receipt. On partial failure, reports exact recovery locations; no blind retry or automatic movement of a possibly externally modified restored checkout.
+- Fixed the new prune archive row's required selection callback while connecting the removed archive controls.
+- TODO (not run): native/frontend compilation; remove→restore with same/cross-volume checkout; detached HEAD; changed/deleted/occupied branch; occupied target and symbolic-link ancestor; malformed/older manifests; changed reciprocal links; cancel native confirmation; repeated restore; backup edits; permissions/disk-full; process termination at each rename/flush/receipt boundary; partial state display and recovery.
+- Remaining implementation: resumable partial restoration/removal and recovery of older archives without metadata digests. Current partial-state failures retain data for manual recovery; do not claim full crash recovery.

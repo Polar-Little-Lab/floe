@@ -5,7 +5,7 @@ Updated 2026-11-29 from the current source and feature-specific TODOs. This is a
 ## Current integration work
 
 - Launchpad, settings draft protection, provider write-state fixes and worktree archival changes are integrated directly into main. PRs #4–6 are superseded by direct integration; future implementation uses main per user instruction.
-- Pruned worktree registration recovery is implemented but unverified. Full checkout-removal restoration remains incomplete.
+- Pruned worktree registration recovery is implemented but unverified. Full checkout-removal restoration is now implemented for intact paired archives but remains unverified; partial-state resumption is incomplete.
 - Tests/builds for the new implementation batch are deferred and documented in WORKTREE-TODO.md. Source integration is not runtime acceptance.
 - Public preview v0.1.0-devtest.6 does not include these changes. No new release is implied.
 
@@ -14,7 +14,7 @@ Updated 2026-11-29 from the current source and feature-specific TODOs. This is a
 | Group | Current source evidence | Completion gate and remaining scope |
 | --- | --- | --- |
 | PR / Issue create, edit, review, approve, merge | ProviderItemPanel, ProviderConversation, ProviderDiscussion, ProviderMetadata, ProviderMergePanel, ProviderChecks | GitHub flows are present; verify each action against a disposable remote, including permission failures, stale heads, cancelled native approval, draft retention and partial/uncertain outcomes. Other provider integrations are explicitly unavailable. See LAUNCHPAD-TODO.md. |
-| Worktree writes, remove, prune | repository/worktrees.rs, WorktreesDialog, WorktreeRemovalDialog | Linked-worktree operations and removal backups have source implementations. Verify independent worktree/index ownership, lock/prune preflight and recovery after each mutation boundary on both platforms. Automatic restoration of removal backups is not implemented. See WORKTREE-TODO.md. |
+| Worktree writes, remove, prune | repository/worktrees.rs, WorktreesDialog, WorktreeRemovalDialog | Linked-worktree operations and removal backups have source implementations. Verify independent worktree/index ownership, lock/prune preflight and recovery after each mutation boundary on both platforms. Restoration of intact removal backups and pruned registrations is implemented but unverified; interrupted partial-state resumption remains incomplete. See WORKTREE-TODO.md. |
 | Advanced Git | RebaseDialog, ReplaySequenceDialog, GitflowPanel and repository/rebase modules | Rebase/replay/Gitflow paths exist, with partial-flow recovery constraints. Commit/tag signing is not implemented; Commit Signing preferences remain disabled. Verify conflict, continue/skip/abort, stale refs and interrupted operations; Gitflow completion is not an atomic transaction. See GITFLOW-TODO.md. |
 | LFS object transfer, checkout, locks | LfsBatchTransferPanel, LfsCheckoutPreview, repository/lfs/* | Transfer/cache/upload-record flows exist. Checkout preview and an internal preparation primitive exist, but no worktree publication/IPC execution is exposed. Implement transactional checkout and recovery before enabling its button. Remote LFS lock operations and track/untrack remain required. See LFS-TODO.md. |
 

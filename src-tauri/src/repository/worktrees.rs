@@ -2,18 +2,18 @@ use super::*;
 #[derive(Serialize)]
 pub struct Entry { pub name: String, pub path: String, pub branch: String, pub valid: bool, pub locked: bool, #[serde(rename="pruneToken")] pub prune_token: Option<String> }
 #[derive(Serialize)]
-pub struct Listing { pub entries: Vec<Entry>, pub truncated: bool, pub archives: Vec<PrunedArchive>, #[serde(rename="archivesTruncated")] pub archives_truncated: bool }
+pub struct Listing { pub entries: Vec<Entry>, pub truncated: bool, pub archives: Vec<PrunedArchive>, #[serde(rename="archivesTruncated")] pub archives_truncated: bool, #[serde(rename="removedArchives")] pub removed_archives:Vec<super::worktrees_recovery::Archive>, #[serde(rename="removedArchivesTruncated")] pub removed_archives_truncated:bool }
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct PrunedArchive { pub id:String, pub name:String, pub path:String, pub token:Option<String>, pub blocker:Option<String> }
 #[derive(Deserialize)]
 #[serde(rename_all="camelCase",deny_unknown_fields)]
 struct PruneManifest { version:u32, name:String, path:String, metadata_digest:String }
-fn real_directory(path:&Path)->Result<()> {
+pub(super) fn real_directory(path:&Path)->Result<()> {
     let meta=fs::symlink_metadata(path).map_err(err)?;
     if !meta.is_dir()||is_link(&meta){return Err("UNSUPPORTED_WORKTREE_ARCHIVE".into());} Ok(())
 }
-fn absent(path:&Path)->Result<()> {
+pub(super) fn absent(path:&Path)->Result<()> {
     match fs::symlink_metadata(path){Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()),Err(e)=>Err(err(e)),Ok(_)=>Err("WORKTREE_RESTORE_DESTINATION_EXISTS".into())}
 }
 fn prune_archive(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
@@ -81,7 +81,7 @@ pub(super) fn restore_pruned(session:&mut Session,revision:&str,id:&str,expected
     if metadata_digest(&target)?!=expected{return Err("WORKTREE_RESTORE_APPLIED_METADATA_CHANGED".into());}
     Ok(())
 }
-fn metadata_dir(root: &Path, name: &str) -> Result<PathBuf> {
+pub(super) fn metadata_dir(root: &Path, name: &str) -> Result<PathBuf> {
     if name.is_empty() || name.len() > 200 || Path::new(name).components().count() != 1 || !matches!(Path::new(name).components().next(), Some(Component::Normal(_))) {
         return Err("INVALID_WORKTREE_NAME".into());
     }
@@ -109,7 +109,7 @@ pub struct RemovalPreview {
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct RemovalReceipt {pub snapshot:Snapshot,pub backup_path:String,pub manifest_path:String}
-fn verify_removal_archive(checkout_backup:&Path,metadata_backup:&Path,expected_digest:&str)->Result<()> {
+pub(super) fn verify_removal_archive(checkout_backup:&Path,metadata_backup:&Path,expected_digest:&str)->Result<()> {
     for directory in [checkout_backup.to_path_buf(),metadata_backup.to_path_buf(),checkout_backup.join("checkout"),metadata_backup.join("metadata")] {
         let meta=fs::symlink_metadata(&directory).map_err(err)?;
         if !meta.is_dir()||is_link(&meta){return Err("UNSUPPORTED_WORKTREE_BACKUP".into());}
@@ -230,7 +230,8 @@ impl Session {
         let repo = open(&self.root)?;
         let names = repo.worktrees().map_err(err)?;
         let (archives,archives_truncated)=pruned_archives(&self.root)?;
-        let mut result = Listing { entries: Vec::new(), truncated: names.len() > 200, archives, archives_truncated };
+        let (removed_archives,removed_archives_truncated)=super::worktrees_recovery::list(&self.root)?;
+        let mut result = Listing { entries: Vec::new(), truncated: names.len() > 200, archives, archives_truncated,removed_archives,removed_archives_truncated };
         for name in names.iter().take(200) {
             let name = name.map_err(err)?.ok_or("UNSUPPORTED_WORKTREE_NAME")?;
             let metadata = metadata_dir(&self.root, name)?;
