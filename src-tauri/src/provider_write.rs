@@ -14,6 +14,7 @@ pub enum Action {
         body: String,
     },
     SetAssignees { number:u64, pull:bool, assignees:Vec<String>, #[serde(rename="expectedAssignees")] expected_assignees:Vec<String> },
+    SetMilestone { number:u64, pull:bool, milestone:Option<u64>, #[serde(rename="expectedMilestone")] expected_milestone:Option<u64> },
     SetLabels { number:u64, pull:bool, labels:Vec<String>, #[serde(rename="expectedLabels")] expected_labels:Vec<String> },
     SetItemState { number:u64, pull:bool, state:State, #[serde(rename="expectedState")] expected_state:State },
     UpdateIssue {
@@ -92,6 +93,7 @@ pub struct Detail {
     pub assignees: Option<Vec<String>>,
     pub labels: Option<Vec<String>>,
     pub milestone: Option<String>,
+    pub milestone_number: Option<u64>,
     pub draft: Option<bool>,
     pub merged: Option<bool>,
     pub mergeable: Option<bool>,
@@ -142,6 +144,13 @@ fn account_set(accounts:&[String])->Result<std::collections::BTreeSet<String>,St
     let set=accounts.iter().map(|name|name.to_ascii_lowercase()).collect::<std::collections::BTreeSet<_>>();
     if set.len()!=accounts.len(){return Err("INVALID_PROVIDER_ASSIGNEES".into());}Ok(set)
 }
+fn milestone_number(value:&Value)->Result<Option<u64>,String>{
+    match value.get("milestone") {
+        Some(Value::Null)=>Ok(None),
+        Some(milestone)=>milestone["number"].as_u64().filter(|n|number(*n)).map(Some).ok_or("INVALID_PROVIDER_MILESTONE".into()),
+        None=>Err("INVALID_PROVIDER_MILESTONE".into()),
+    }
+}
 fn request(action: &Action) -> Result<Request, String> {
     let (method, path, body, n, pull, review, merge) = match action {
         Action::CreateIssue { title, body } => (
@@ -161,6 +170,10 @@ fn request(action: &Action) -> Result<Request, String> {
         Action::SetAssignees {number,pull,assignees,expected_assignees} => {
             account_set(assignees)?;account_set(expected_assignees)?;
             (reqwest::Method::PATCH,format!("issues/{number}"),json!({"assignees":assignees}),Some(*number),*pull,false,false)
+        },
+        Action::SetMilestone {number:n,pull,milestone,expected_milestone} => {
+            if milestone.iter().chain(expected_milestone.iter()).any(|n|!number(*n))||milestone==expected_milestone{return Err("INVALID_PROVIDER_MILESTONE".into());}
+            (reqwest::Method::PATCH,format!("issues/{n}"),json!({"milestone":milestone}),Some(*n),*pull,false,false)
         },
         Action::SetLabels {number,pull,labels,expected_labels} => {
             label_set(labels)?;label_set(expected_labels)?;
@@ -465,6 +478,7 @@ fn detail(v: Value, owner: &str, repo: &str, n: u64, pull: bool) -> Result<Detai
         reviewers: if pull { detail_names(&v["requested_reviewers"],"login")? } else { None },
         assignees: detail_names(&v["assignees"],"login")?,
         labels: detail_names(&v["labels"],"name")?,
+        milestone_number: milestone_number(&v)?,
         milestone: detail_text(&v["milestone"]["title"],256)?,
         draft: if pull { detail_bool(&v["draft"])? } else { None },
         merged: if pull { detail_bool(&v["merged"])? } else { None },
@@ -586,6 +600,11 @@ fn execute_with(
         let assignees=detail_names(&previous["assignees"],"login")?.ok_or("INVALID_PROVIDER_ASSIGNEES")?;
         if account_set(&assignees)?!=account_set(expected_assignees)?{return Err("PROVIDER_ASSIGNEES_CHANGED: refresh item before editing assignees".into());}
     }
+    if let Action::SetMilestone {number:n,pull,expected_milestone,..}=action {
+        let previous=send(client,&format!("{endpoint}/issues/{n}"),reqwest::Method::GET,None,false)?;
+        if previous["number"].as_u64()!=Some(*n)||previous.get("pull_request").is_some()!=*pull{return Err("PROVIDER_ITEM_TARGET_MISMATCH".into());}
+        if milestone_number(&previous)?!=*expected_milestone{return Err("PROVIDER_MILESTONE_CHANGED: refresh before editing milestone".into());}
+    }
     if let Action::SetLabels {number:n,pull,expected_labels,..}=action {
         let previous=send(client,&format!("{endpoint}/issues/{n}"),reqwest::Method::GET,None,false)?;
         if previous["number"].as_u64()!=Some(*n)||previous.get("pull_request").is_some()!=*pull{return Err("PROVIDER_ITEM_TARGET_MISMATCH".into());}
@@ -626,6 +645,10 @@ fn execute_with(
         if value["number"].as_u64()!=Some(*n)||value.get("pull_request").is_some()!=*pull{return Err(unknown.into());}
         let returned=detail_names(&value["assignees"],"login").map_err(|_|unknown)?.ok_or(unknown)?;
         if account_set(&returned).map_err(|_|unknown)?!=account_set(assignees).map_err(|_|unknown)?{return Err(unknown.into());}
+        return Ok(Receipt{number:*n,url:item_url(owner,repo,*n,*pull),merged:false});
+    }
+    if let Action::SetMilestone {number:n,pull,milestone,..}=action {
+        if value["number"].as_u64()!=Some(*n)||value.get("pull_request").is_some()!=*pull||milestone_number(&value).map_err(|_|unknown)?!=*milestone{return Err(unknown.into());}
         return Ok(Receipt{number:*n,url:item_url(owner,repo,*n,*pull),merged:false});
     }
     if let Action::SetLabels {number:n,pull,labels,..}=action {

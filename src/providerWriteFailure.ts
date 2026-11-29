@@ -1,4 +1,5 @@
 const refreshMessages:Record<string,string>={
+ PROVIDER_MILESTONE_CHANGED:'The milestone changed remotely. Refresh the item before editing it.',
  PROVIDER_SNAPSHOT_CHANGED:'The pull request head or base changed. Refresh and review the latest changes before continuing.',
  PROVIDER_WRITE_REJECTED:'GitHub rejected this change. Refresh the item and check repository rules and permissions before retrying.',
  PROVIDER_PULL_NOT_OPEN:'This pull request is no longer open. Refresh the item before continuing.',

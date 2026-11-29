@@ -133,3 +133,11 @@ Five mocked-native orchestration tests passed: preserve existing metadata while 
 ## Grouped provider regression, 2026-11-29
 
 After reply-unlock, rejection classification and creation-orchestration coverage, the complete frontend suite passed 62 files / 217 tests. Native macOS/Windows checks and real provider mutation acceptance are separate; no local application build or remote test mutation was performed.
+
+## PR / Issue milestone writes (2026-11-29, unverified)
+
+- Shared metadata panel now supports setting a repository milestone number or clearing it. Editor preserves drafts on cancellation/failure and participates in parent navigation protection. Repository milestone discovery/picker remains pending; this first path uses the explicit number.
+- Native request preflight rereads the exact issue/PR and compares the prior milestone. PATCH response must acknowledge the requested milestone and target; otherwise the existing uncertain-outcome flow blocks blind retry. GitHub does not provide atomic compare-and-swap here, so another writer can race between preflight and PATCH.
+- Confirmed details update only milestone number and show a refresh hint for the title; unrelated metadata is retained. No actual GitHub writes were performed.
+- Reference inspected: official/463e42032b25-github-pr-view-2025_2x.png (right metadata column / Milestone edit). API: https://docs.github.com/en/rest/issues/issues#update-an-issue .
+- TODO: set/change/clear for issue and PR; invalid/nonexistent number; permissions; remote edits; missing/malformed/ignored response; uncertain write recovery; draft navigation and cancel; repeated submit; frontend/native compile and macOS/Windows. Tests/builds deferred.
