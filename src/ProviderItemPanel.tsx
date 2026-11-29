@@ -47,7 +47,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const pendingNavigation=useRef<((refresh:boolean)=>void)|null>(null);
  const dirtyChildren=useRef<Record<string,boolean>>({});
  const onDirty=useCallback((id:string,dirty:boolean)=>{dirtyChildren.current[id]=dirty;},[]);
- const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||(!finished&&(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!!title||!!body||!!head||baseEdited.current||draft||Object.values(creationMetadata).some(values=>values.length>0)));
+ const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||Object.values(creationMetadata).some(values=>values.length>0)));
  const inFlight=useRef(false);
  const needsListRefresh=useRef(false);
  const close=()=>{if(inFlight.current)return;if(hasDraft()){setDiscard('close');return;}onClose(needsListRefresh.current);};
@@ -101,7 +101,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   if(inFlight.current||locked)return false;
   inFlight.current=true;setBusy(true);setError('');setMessage('');
   try{const result=await api.githubWrite(...repositoryScope(repository),action);
-   if(result){setDetail(previous=>providerConfirmedDetail(previous,action,result));if(action.kind==='setItemState')setState(action.state);if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;setEditing(false);setFinished(action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
+   if(result){setDetail(previous=>providerConfirmedDetail(previous,action,result));if(action.kind==='setItemState')setState(action.state);if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;if(action.kind==='updateIssue'||action.kind==='updatePull')setEditing(false);setFinished(action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
    else {setMessage('Cancelled. No change submitted.');return false;}
   }catch(e){const failure=providerWriteFailure(e);setError(failure.message);if(failure.refreshRequired){setStale(true);needsListRefresh.current=true;}if(failure.outcomeUnknown){needsListRefresh.current=true;setUnknown(true);}return false;}
   finally{inFlight.current=false;setBusy(false);}
