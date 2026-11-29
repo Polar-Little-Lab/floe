@@ -61,3 +61,5 @@ Extracted the existing clone publication primitive into exclusive_rename. Clone 
 ## Post-move archive validation
 
 Removal now verifies both archive roots/contained directories are real directories, reciprocal link files still name the exact paired archives, and archived registration metadata matches the recorded digest before returning success. Verification failure after movement reports WORKTREE_REMOVAL_APPLIED_VERIFICATION_FAILED with the manifest path; it never retries or deletes evidence. Added a read-only verification regression for altered links and metadata. Native CI remains required; this does not authenticate hostile filesystem contents or implement restoration.
+
+Rollback durability follow-up: if registration movement fails and checkout is exclusively moved back, sync both affected parent directories before reporting rollback durability. The error distinguishes checkout restored from rollback synced, and retains manifest/archives for inspection. TODO: injected metadata rename failure plus parent sync failure; no successful removal receipt may be reported in either case. This path remains unexecuted locally.

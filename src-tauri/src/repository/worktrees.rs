@@ -115,7 +115,9 @@ impl Session {
         if let Err(error)=crate::exclusive_rename::rename(&metadata,&metadata_backup.join("metadata")){
             // Do not overwrite a path recreated by another process.
             let restored=matches!(fs::symlink_metadata(&source),Err(ref e) if e.kind()==std::io::ErrorKind::NotFound)&&crate::exclusive_rename::rename(&backup.join("checkout"),&source).is_ok();
-            return Err(format!("WORKTREE_REMOVAL_PARTIAL: metadata move failed; checkout restored={restored}; inspect {}; {error}",manifest.display()));
+            // A restored directory entry must also be flushed before claiming durable rollback.
+            let rollback_synced=restored&&checkout::sync_dir(parent).and_then(|_|checkout::sync_dir(&backup)).is_ok();
+            return Err(format!("WORKTREE_REMOVAL_PARTIAL: metadata move failed; checkout restored={restored}; rollback synced={rollback_synced}; inspect {}; {error}",manifest.display()));
         }
         checkout::sync_dir(metadata.parent().ok_or("INVALID_WORKTREE_LINK")?).and_then(|_|checkout::sync_dir(&metadata_backup)).map_err(|error|format!("WORKTREE_REMOVAL_APPLIED_SYNC_FAILED: inspect {}; {error}",manifest.display()))?;
         verify_removal_archive(&backup,&metadata_backup,&metadata_hash)
