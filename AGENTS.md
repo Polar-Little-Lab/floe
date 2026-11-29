@@ -1,6 +1,7 @@
 # FLOE development
 
 ## Priorities
+- User workflow: implement feature batches directly on main without opening PRs. Defer test execution until the implementation batch is complete; keep outstanding validation in TODO documents. Do not trigger repeated builds for small edits.
 - Match observed GitKraken screen composition, navigation and entry points, including Settings and Launchpad. Reuse shared components and existing button styling. AI features are excluded.
 - Inspect a relevant original capture before changing a screen; do not claim visual fidelity without comparison. Keep reference provenance.
 - Implement in complete screen/feature batches. Record unexecuted validation as TODO; never present implementation or historical tests as current acceptance.

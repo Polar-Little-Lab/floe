@@ -4,9 +4,10 @@ Updated 2026-11-29 from the current source and feature-specific TODOs. This is a
 
 ## Current integration work
 
-- PR #3: Launchpad controls/search/navigation and saved-view condition preservation. Browser layout and frontend regressions recorded in LAUNCHPAD-VIEW-SETTINGS-TODO.md; native CI must pass before merge.
-- PR #4: settings draft protection across navigation/shutdown, busy guards and external UI preference reconciliation. See PREFERENCES-DRAFTS-TODO.md for supported panels and remaining native/indirect-navigation coverage.
-- Public preview v0.1.0-devtest.6 does not contain these unmerged changes. No new release is implied by source commits.
+- Launchpad, settings draft protection, provider write-state fixes and worktree archival changes are integrated directly into main. PRs #4–6 are superseded by direct integration; future implementation uses main per user instruction.
+- Pruned worktree registration recovery is implemented but unverified. Full checkout-removal restoration remains incomplete.
+- Tests/builds for the new implementation batch are deferred and documented in WORKTREE-TODO.md. Source integration is not runtime acceptance.
+- Public preview v0.1.0-devtest.6 does not include these changes. No new release is implied.
 
 ## Required feature groups, in user priority order
 

@@ -2,7 +2,85 @@ use super::*;
 #[derive(Serialize)]
 pub struct Entry { pub name: String, pub path: String, pub branch: String, pub valid: bool, pub locked: bool, #[serde(rename="pruneToken")] pub prune_token: Option<String> }
 #[derive(Serialize)]
-pub struct Listing { pub entries: Vec<Entry>, pub truncated: bool }
+pub struct Listing { pub entries: Vec<Entry>, pub truncated: bool, pub archives: Vec<PrunedArchive>, #[serde(rename="archivesTruncated")] pub archives_truncated: bool }
+#[derive(Serialize)]
+#[serde(rename_all="camelCase")]
+pub struct PrunedArchive { pub id:String, pub name:String, pub path:String, pub token:Option<String>, pub blocker:Option<String> }
+#[derive(Deserialize)]
+#[serde(rename_all="camelCase",deny_unknown_fields)]
+struct PruneManifest { version:u32, name:String, path:String, metadata_digest:String }
+fn real_directory(path:&Path)->Result<()> {
+    let meta=fs::symlink_metadata(path).map_err(err)?;
+    if !meta.is_dir()||is_link(&meta){return Err("UNSUPPORTED_WORKTREE_ARCHIVE".into());} Ok(())
+}
+fn absent(path:&Path)->Result<()> {
+    match fs::symlink_metadata(path){Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()),Err(e)=>Err(err(e)),Ok(_)=>Err("WORKTREE_RESTORE_DESTINATION_EXISTS".into())}
+}
+fn prune_archive(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
+    if Uuid::parse_str(id).map_err(err)?.to_string()!=id{return Err("INVALID_WORKTREE_ARCHIVE".into());}
+    let parent=root.join(".git/branchdesk-pruned-worktrees"); real_directory(&parent)?;
+    let archive=parent.join(id); real_directory(&archive)?;
+    let manifest:PruneManifest=serde_json::from_slice(&bounded(&archive.join("manifest.json"),16384)?).map_err(err)?;
+    if manifest.version!=1||manifest.metadata_digest.len()!=64||!manifest.metadata_digest.bytes().all(|c|c.is_ascii_hexdigit()) {return Err("UNSUPPORTED_WORKTREE_ARCHIVE".into());}
+    metadata_dir(root,&manifest.name)?;
+    if !Path::new(&manifest.path).is_absolute(){return Err("INVALID_WORKTREE_PATH".into());}
+    Ok((archive,manifest))
+}
+fn restore_prune_candidate(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
+    let (archive,manifest)=prune_archive(root,id)?;
+    let metadata=archive.join("metadata");real_directory(&metadata)?;
+    if metadata_digest(&metadata)?!=manifest.metadata_digest{return Err("WORKTREE_BACKUP_METADATA_CHANGED".into());}
+    absent(&metadata_dir(root,&manifest.name)?)?;
+    // Restore only registration for a still-missing checkout; never adopt arbitrary files.
+    absent(Path::new(&manifest.path))?;
+    let gitdir=bounded(&metadata.join("gitdir"),8192)?;
+    if Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim())!=Path::new(&manifest.path).join(".git") {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    let common=bounded(&metadata.join("commondir"),2048)?;
+    if std::str::from_utf8(&common).map_err(err)?.trim()!="../.." {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    let head=bounded(&metadata.join("HEAD"),2048)?;
+    let head=std::str::from_utf8(&head).map_err(err)?.trim();
+    let repo=open(root)?;
+    if let Some(branch)=head.strip_prefix("ref: refs/heads/") {
+        if repo.head().ok().and_then(|h|h.name().map(str::to_owned)).as_deref()==Some(head.strip_prefix("ref: ").unwrap_or(head)){return Err("BRANCH_IN_MAIN_WORKTREE".into());}
+        require_branch_available(root,&repo,branch)?;
+    } else {repo.find_commit(Oid::from_str(head).map_err(err)?).map_err(err)?;}
+    Ok((archive,manifest))
+}
+fn pruned_archives(root:&Path)->Result<(Vec<PrunedArchive>,bool)> {
+    let parent=root.join(".git/branchdesk-pruned-worktrees");
+    if matches!(fs::symlink_metadata(&parent),Err(ref e) if e.kind()==std::io::ErrorKind::NotFound){return Ok((Vec::new(),false));}
+    real_directory(&parent)?;
+    let mut entries=fs::read_dir(&parent).map_err(err)?.take(201).collect::<std::io::Result<Vec<_>>>().map_err(err)?;
+    let truncated=entries.len()>200;entries.truncate(200);entries.sort_by_key(|e|e.file_name());
+    let mut result=Vec::new();
+    for entry in entries {
+        let id=entry.file_name().to_string_lossy().into_owned();
+        match prune_archive(root,&id) {
+            Ok((archive,manifest))=>{
+                // A restored archive retains its manifest but no longer holds metadata.
+                if matches!(fs::symlink_metadata(archive.join("metadata")),Err(ref e) if e.kind()==std::io::ErrorKind::NotFound){continue;}
+                let blocker=restore_prune_candidate(root,&id).err();
+                let token=if blocker.is_none(){Some(manifest.metadata_digest)}else{None};
+                result.push(PrunedArchive{id,name:manifest.name,path:manifest.path,token,blocker});
+            },
+            Err(error)=>result.push(PrunedArchive{id,name:"Unreadable recovery record".into(),path:String::new(),token:None,blocker:Some(error)}),
+        }
+    }
+    Ok((result,truncated))
+}
+pub(super) fn restore_pruned(session:&mut Session,revision:&str,id:&str,expected:&str)->Result<()> {
+    session.fresh(revision)?;
+    let (archive,manifest)=restore_prune_candidate(&session.root,id)?;
+    if manifest.metadata_digest!=expected{return Err("STALE_WORKTREE_METADATA".into());}
+    let target=metadata_dir(&session.root,&manifest.name)?;
+    real_directory(target.parent().ok_or("INVALID_WORKTREE_LINK")?)?;
+    // Single exclusive move is the commit point. The original archive record remains.
+    crate::exclusive_rename::rename(&archive.join("metadata"),&target)?;
+    checkout::sync_dir(&archive).and_then(|_|checkout::sync_dir(target.parent().ok_or("INVALID_WORKTREE_LINK")?))
+        .map_err(|e|format!("WORKTREE_RESTORE_APPLIED_SYNC_FAILED: registration restored at {}; {e}",target.display()))?;
+    if metadata_digest(&target)?!=expected{return Err("WORKTREE_RESTORE_APPLIED_METADATA_CHANGED".into());}
+    Ok(())
+}
 fn metadata_dir(root: &Path, name: &str) -> Result<PathBuf> {
     if name.is_empty() || name.len() > 200 || Path::new(name).components().count() != 1 || !matches!(Path::new(name).components().next(), Some(Component::Normal(_))) {
         return Err("INVALID_WORKTREE_NAME".into());
@@ -151,7 +229,8 @@ impl Session {
         self.fresh(revision)?;
         let repo = open(&self.root)?;
         let names = repo.worktrees().map_err(err)?;
-        let mut result = Listing { entries: Vec::new(), truncated: names.len() > 200 };
+        let (archives,archives_truncated)=pruned_archives(&self.root)?;
+        let mut result = Listing { entries: Vec::new(), truncated: names.len() > 200, archives, archives_truncated };
         for name in names.iter().take(200) {
             let name = name.map_err(err)?.ok_or("UNSUPPORTED_WORKTREE_NAME")?;
             let metadata = metadata_dir(&self.root, name)?;
@@ -212,7 +291,7 @@ pub(super) fn prune(session:&mut Session,revision:&str,name:&str,expected:&str)-
     checkout::sync_dir(&archive)?;checkout::sync_dir(&archives)?;
     // No metadata is removed if the checkout, lock or metadata changed during preparation.
     if prune_candidate(&session.root,name)?!=expected{return Err("STALE_WORKTREE_METADATA: reload worktrees".into());}
-    fs::rename(&directory,archive.join("metadata")).map_err(err)?;
+    crate::exclusive_rename::rename(&directory,&archive.join("metadata"))?;
     // The single rename is the commit point. A crash leaves either the registration
     // or its complete archive. Branch refs and checkout files are untouched.
     checkout::sync_dir(directory.parent().ok_or("INVALID_WORKTREE_LINK")?).and_then(|_|checkout::sync_dir(&archive)).map_err(|e|format!("WORKTREE_PRUNE_APPLIED_SYNC_FAILED: metadata archived at {}; {e}",archive.display()))?;

@@ -352,6 +352,7 @@ pub enum Action {
     CreateRecoveryBranch { reference: String, oid: String, name: String },
     CreateWorktree { name: String, path: String, branch: Option<String> },
     SetWorktreeLock { name: String, expected_locked: bool, locked: bool },
+    RestorePrunedWorktree { archive_id:String, expected_metadata:String },
     PruneWorktree { name: String, expected_metadata: String },
     SaveStashKeepingIndex { message:String, include_untracked:bool },
     SaveStash {
@@ -1454,6 +1455,7 @@ impl Session {
             Action::IgnoreFile { file_id } => format!("Add exact path to repository .gitignore (keep file on disk): {}", self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::CreateRecoveryBranch { reference, oid, name } => format!("Create recovery branch {name} from {reference} at {oid}. Current branch, files and index stay unchanged."),
             Action::CreateWorktree { name, path, branch } => format!("Create worktree {name} at {path}; branch: {}. Current worktree stays unchanged. Supported linked worktrees allow Stage, Unstage and Commit; other writes require an external Git client.", branch.as_deref().unwrap_or(name)),
+            Action::RestorePrunedWorktree { archive_id, .. } => format!("Restore archived worktree registration {archive_id}. This restores registration metadata only. Missing checkout files are not recreated. Existing registrations and paths are never overwritten."),
             Action::PruneWorktree { name, .. } => format!("Prune missing worktree {name}. Only its registration is removed; branch refs and checkout files are untouched. Metadata is retained under .git/branchdesk-pruned-worktrees for manual recovery. Locked or existing checkouts cannot be pruned."),
             Action::SetWorktreeLock { name, locked, .. } => format!("{} worktree {name}. This protects against pruning/removal; it does not prevent file editing.", if *locked {"Lock"} else {"Unlock"}),
             Action::StageFiles { file_ids } | Action::UnstageFiles { file_ids } => {
@@ -1707,6 +1709,10 @@ impl Session {
         }
         // Prune never writes the index. Avoid an unrelated index.lock which could
         // survive a crash without a journal, while retaining the process lease.
+        if let Action::RestorePrunedWorktree {archive_id,expected_metadata}=&action {
+            worktrees::restore_pruned(self,revision,archive_id,expected_metadata)?;
+            return self.snapshot();
+        }
         if let Action::PruneWorktree {name,expected_metadata}=&action {
             worktrees::prune(self,revision,name,expected_metadata)?;
             return self.snapshot();
@@ -1740,7 +1746,7 @@ impl Session {
             Action::IgnoreFile { file_id } => ignore::execute(self, &repo, revision, &file_id)?,
             Action::CreateWorktree { name, path, branch } => worktrees::create(self, &repo, revision, &name, &path, branch.as_deref())?,
             Action::SetWorktreeLock { name, expected_locked, locked } => worktrees::set_lock(self, revision, &name, expected_locked, locked)?,
-            Action::PruneWorktree { .. } => unreachable!(),
+            Action::PruneWorktree { .. } | Action::RestorePrunedWorktree { .. } => unreachable!(),
             Action::RemoveRemote { name } => {
                 remote_remove::execute(self, &repo, revision, &name)?;
                 drop(lock);
