@@ -31,3 +31,9 @@
 - Existing tag-name/commit/input checks and exclusive ref creation remain in use. Signing failures preserve entered tag fields. Tests/builds/GPG execution not run.
 - TODO: Git verification of resulting tag payload, blank/final-newline messages, unicode identity/message, signing subkey, duplicate/external tag creation during pinentry, wrong program/key, cancel before/after signing, ref update failure and crash, macOS/Windows.
 - Remaining: signature inspection UI, configured-signing repository policy, signing merged/replayed commits, broader key selection and platform acceptance.
+
+## Signature presence in details (2026-11-29, unverified)
+
+- Commit details read the gpgsig header; annotated tag details detect signature armor candidates in the complete bounded annotation before preview truncation. Shared SignatureStatus renders presence separately from verification/trust. No green verified badge is inferred from data presence.
+- Reference inspected: official/664663bac725-gpg-icon-2025_2x.png. Existing detail layout and shared styling retained.
+- TODO: unsigned/signed/malformed objects, forged armor in tag prose, SSH signatures, truncated annotation, stale selection, backend/frontend compilation, actual cryptographic verification and trust UI. Tests/builds not executed. SHA-256 alternate signature headers are not supported by this detection.

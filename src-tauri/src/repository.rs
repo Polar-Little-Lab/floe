@@ -197,6 +197,7 @@ pub struct CommitDetail {
     pub oid: String,
     pub message: String,
     pub parent_oid: Option<String>,
+    pub signature_present: bool,
     pub files: Vec<Change>,
     pub diff: Option<DiffResult>,
 }
@@ -1176,7 +1177,13 @@ impl Session {
         } else {
             None
         };
+        let signature_present = match commit.header_field_bytes("gpgsig") {
+            Ok(_) => true,
+            Err(error) if error.code() == git2::ErrorCode::NotFound => false,
+            Err(error) => return Err(err(error)),
+        };
         Ok(CommitDetail {
+            signature_present,
             oid: oid.into(),
             message: String::from_utf8_lossy(commit.message_bytes())
                 .chars()
