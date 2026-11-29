@@ -45,3 +45,9 @@ No local compilation or tests performed.
 - Source inspection confirmed `read_worktrees` and `read_gitflow_settings` acquire the same native OperationGuard as writes. Replaced direct sidebar API calls with useSidebarRead through App's existing run gate.
 - Reads wait while another app operation is busy, retain successful data across unrelated busy changes, and ignore results for replaced repository revisions/unmounted views. Failure requires explicit reload; no mutation retries are introduced.
 - TODO: expand both groups together, switch repositories while reading, mutate while groups are open, collapsed/unmounted completion, read failure then reload. Verify no repeated requests for an unchanged revision and no read/write BUSY collision from these sidebars.
+
+## Removal archive verification evidence
+
+New removal.json records include metadataDigest, captured before movement and bounded by the existing metadata inspector. The second removal preview still verifies the original token before moving checkout/registration. This additive field does not enable restoration; older records lack it and a future restore must not invent verification evidence.
+
+Added a native synthetic regression covering clean checkout archival, exact .git marker and file bytes, matching archived metadata hash, retained branch ref, unchanged main index/HEAD/files and disappeared registration. It has not been compiled or executed locally; CI execution remains required. Next restoration work must validate both reciprocal archive links, original path vacancy, common-repository identity and metadata hash under the operation lease before any no-clobber publication, with durable partial-state recovery. No restore button is enabled by this change.

@@ -78,7 +78,8 @@ impl Session {
         let backup=parent.join(format!(".branchdesk-removed-worktree-{}",Uuid::new_v4()));
         fs::create_dir(&backup).map_err(err)?;
         let manifest=backup.join("removal.json");
-        let bytes=serde_json::to_vec(&serde_json::json!({"version":1,"repository":self.root.to_str().ok_or("UNSUPPORTED_PATH")?,"name":name,"originalPath":preview.path,"metadataPath":metadata.to_str().ok_or("UNSUPPORTED_PATH")?,"token":expected,"headOid":preview.head_oid,"branch":preview.branch})).map_err(err)?;
+        let metadata_hash=metadata_digest(&metadata)?;
+        let bytes=serde_json::to_vec(&serde_json::json!({"version":1,"repository":self.root.to_str().ok_or("UNSUPPORTED_PATH")?,"name":name,"originalPath":preview.path,"metadataPath":metadata.to_str().ok_or("UNSUPPORTED_PATH")?,"metadataDigest":metadata_hash,"token":expected,"headOid":preview.head_oid,"branch":preview.branch})).map_err(err)?;
         let mut record=fs::OpenOptions::new().write(true).create_new(true).open(&manifest).map_err(err)?;
         record.write_all(&bytes).map_err(err)?;record.sync_all().map_err(err)?;drop(record);
         checkout::sync_dir(&backup)?;checkout::sync_dir(parent)?;
@@ -272,6 +273,26 @@ mod checkout_tests {
     }
     fn preserved(root:&Path)->Vec<Vec<u8>>{[".git/index",".git/HEAD","file","untracked"].iter().map(|p|fs::read(root.join(p)).unwrap()).collect()}
     fn create_action(target:&Path)->Action{Action::CreateWorktree{name:"linked".into(),path:target.to_str().unwrap().into(),branch:None}}
+    #[test]
+    fn removal_archives_checkout_and_verifiable_metadata_without_changing_main() {
+        let (_temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();
+        let snap=session.snapshot().unwrap();let snap=session.mutate(&snap.revision,create_action(&target)).unwrap();
+        let before=preserved(&root);let metadata=root.join(".git/worktrees/linked");
+        let digest=metadata_digest(&metadata).unwrap();let marker=fs::read(target.join(".git")).unwrap();
+        let preview=session.worktree_removal_preview(&snap.revision,"linked").unwrap();
+        assert!(preview.blockers.is_empty(),"{:?}",preview.blockers);
+        let receipt=session.remove_worktree_archived(&snap.revision,"linked",preview.token.as_deref().unwrap()).unwrap();
+        assert!(!target.exists());assert!(!metadata.exists());assert_eq!(preserved(&root),before);
+        let backup=PathBuf::from(&receipt.backup_path);
+        assert_eq!(fs::read(backup.join("checkout/file")).unwrap(),b"committed\n");
+        assert_eq!(fs::read(backup.join("checkout/.git")).unwrap(),marker);
+        let record:serde_json::Value=serde_json::from_slice(&fs::read(&receipt.manifest_path).unwrap()).unwrap();
+        assert_eq!(record["metadataDigest"].as_str(),Some(digest.as_str()));
+        let metadata_backup=PathBuf::from(fs::read_to_string(backup.join("metadata-backup.txt")).unwrap());
+        assert_eq!(metadata_digest(&metadata_backup.join("metadata")).unwrap(),digest);
+        assert!(Repository::open(&root).unwrap().find_reference("refs/heads/linked").is_ok());
+        assert!(session.worktrees(&receipt.snapshot.revision).unwrap().entries.is_empty());
+    }
     fn prepare_missing()->(tempfile::TempDir,PathBuf,PathBuf,Session,String){
         let (temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();let snap=session.snapshot().unwrap();
         let snap=session.mutate(&snap.revision,create_action(&target)).unwrap();assert!(session.worktrees(&snap.revision).unwrap().entries[0].prune_token.is_none());
