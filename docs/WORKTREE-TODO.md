@@ -108,3 +108,9 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Toolbar, command palette, commit details/context menu and branch dialog use a separate creation capability. Checkout, rename, deletion and upstream configuration remain under their existing policies. Signing-configured linked repositories still require the ordinary policy for unsigned branch creation.
 - Reference inspected: official/75077748e910-create-new-branch-2025.png. Existing shared dialog and menu structure retained.
 - TODO: HEAD/selected commit/detached creation, duplicate or invalid name, foreign ref lock, main/sibling visibility with unchanged HEAD/index/files, stale selection, pending recovery, unborn HEAD, ref-write failure/interruption, macOS/Windows. No tests/builds executed.
+
+## Checkpoint branch recovery and signing policy (2026-11-29, unverified)
+
+- Linked worktrees can create recovery branches from retained checkpoints using the existing source-ref/OID validation and locked destination creation. Recovery dialog now uses the branch-creation capability. Existing HEAD/index/worktree remain unchanged; checkpoint source is retained.
+- Branch creation from HEAD, selected commit or checkpoint accepts compatible signing-only configuration in both ordinary and linked repositories. These operations reference existing commits and create no unsigned replacement commit. Hooks/filters/layout/recovery restrictions remain.
+- TODO: signed-amend checkpoint→recovery branch, main/sibling checkpoint visibility, stale source OID, duplicate destination, foreign locks, missing checkpoint, original HEAD/index unchanged, signing-only settings versus unsupported filters/hooks, macOS/Windows. No tests/builds executed. Existing branch-creation reference and shared RecoveryCheckpointsDialog retained.

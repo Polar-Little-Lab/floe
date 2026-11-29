@@ -1528,11 +1528,11 @@ impl Session {
         let snap = self.fresh(revision)?;
         if self.layout.linked&&!self.layout.submodule {
             if !linked_writes::supports(&action){return Err("UNSUPPORTED_LINKED_OPERATION".into());}
-            let policy=if signer.is_some()||config_policy::staging_action(&action)||matches!(action,Action::RecoverCheckout){linked_writes::signing_policy(&self.root)?}else{linked_writes::policy(&self.root)?};
+            let policy=if signer.is_some()||config_policy::staging_action(&action)||config_policy::branch_creation_action(&action)||matches!(action,Action::RecoverCheckout){linked_writes::signing_policy(&self.root)?}else{linked_writes::policy(&self.root)?};
             if let Some(reason)=policy {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
-        } else if signer.is_some() || config_policy::staging_action(&action) {
+        } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_creation_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if matches!(action,Action::SetLfsTracking{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}

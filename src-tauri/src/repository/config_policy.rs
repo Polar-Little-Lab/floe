@@ -39,6 +39,11 @@ pub(super) fn requires_read_only(entries: &[(String, String)]) -> bool {
     })
 }
 
+/// Creating a branch preserves an existing commit object; it never creates an unsigned commit.
+pub(super) fn branch_creation_action(action:&Action)->bool {
+    matches!(action,Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..})
+}
+
 /// Index-only actions neither create commits nor bypass a signature requirement.
 pub(super) fn staging_action(action:&Action)->bool {
     matches!(action, Action::Stage{..}|Action::StageAll|Action::StageFiles{..}
