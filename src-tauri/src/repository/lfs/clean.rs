@@ -30,7 +30,7 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->
 /// Use a separate isolated repository handle: no inherited/global attributes or
 /// external filter program is loaded/executed. Repository policy validates the
 /// working attribute files before this helper is called.
-fn tracked(root:&Path,path:&Path)->Result<bool>{
+pub(super) fn tracked(root:&Path,path:&Path)->Result<bool>{
  let repo=open(root)?;
  let config_file=tempfile::NamedTempFile::new().map_err(err)?;
  let attributes_file=tempfile::NamedTempFile::new().map_err(err)?;
