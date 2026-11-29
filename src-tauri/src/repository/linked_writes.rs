@@ -1,5 +1,5 @@
 use super::*;
-pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::DeleteBranch{..}|Action::RenameBranch{..}|Action::CreateTag{..}|Action::CreateAnnotatedTag{..}|Action::DeleteTag{..}|Action::RecoverCheckout)}
+pub(super) fn supports(action:&Action)->bool {matches!(action,Action::IgnoreFile{..}|Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::DeleteBranch{..}|Action::RenameBranch{..}|Action::CreateTag{..}|Action::CreateAnnotatedTag{..}|Action::DeleteTag{..}|Action::RecoverCheckout)}
 pub(super) fn pending(root:&Path)->bool {commit_write::pending(root)||external_merge::pending(root)||branch_rename::pending(root)}
 pub(super) fn policy(root:&Path)->Result<Option<String>> {policy_for(root,false)}
 pub(super) fn signing_policy(root:&Path)->Result<Option<String>> {policy_for(root,true)}

@@ -32,15 +32,19 @@ pub(super) fn execute(session: &mut Session, repo: &Repository, revision: &str, 
     if !output.is_empty() && !output.ends_with(b"\n") { output.push(b'\n'); }
     output.extend_from_slice(pattern.as_bytes()); output.push(b'\n');
     if output.len() > 1024 * 1024 { return Err("GITIGNORE_LIMIT".into()); }
-    // Keep the temporary file out of status so revision revalidation does not
-    // observe our own preparation as a new untracked working file.
-    let mut temporary = tempfile::NamedTempFile::new_in(session.root.join(".git")).map_err(err)?;
+    // Revalidate before creating the publication file, which would otherwise
+    // appear in our own untracked snapshot. Keep it on the destination volume:
+    // linked worktree metadata may live on a different filesystem.
+    session.fresh(revision)?;
+    if contents(&destination)? != before { return Err("STALE_GITIGNORE".into()); }
+    let mut temporary = tempfile::Builder::new()
+        .prefix(".floe-ignore-")
+        .tempfile_in(&session.root).map_err(err)?;
     if before.is_some() {
         temporary.as_file().set_permissions(fs::metadata(&destination).map_err(err)?.permissions()).map_err(err)?;
     }
     temporary.write_all(&output).map_err(err)?;
     temporary.as_file().sync_all().map_err(err)?;
-    session.fresh(revision)?;
     if contents(&destination)? != before { return Err("STALE_GITIGNORE".into()); }
     if before.is_none() { temporary.persist_noclobber(&destination).map_err(err)?; }
     else { temporary.persist(&destination).map_err(err)?; }
