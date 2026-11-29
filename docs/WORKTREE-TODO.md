@@ -94,3 +94,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Renderer applies this capability only to staging/commit/amend. It does not enable tag creation or other unsupported linked actions. Native signed write still compares the selected full fingerprint with shared user.signingkey.
 - Recovery may use the compatible signing policy to complete an existing exact-OID journal; it does not invoke a signer or create an unsigned replacement. Journals retain private owner/index checks.
 - TODO: shared configured key, mismatched key, hooks/filters/per-worktree config refusal, unsigned refusal, private-index isolation, signed amend, cancellation, partial-journal recovery, main/sibling branch ownership, settings changes, macOS/Windows. No tests/builds executed.
+
+## Linked worktree tags (2026-11-29, unverified)
+
+- Enabled lightweight/annotated tag creation and deletion through the linked action allowlist. Explicit signed annotated tags reuse linked signing policy and selected-key checks. Existing shared-reference transactions lock HEAD/current branch/tag, revalidate snapshot and reject duplicate creation. Working tree/index contents are not rewritten by these actions.
+- Tag entries in commit context menus, commit details and sidebar plus tag form submission use dedicated tag capabilities; unrelated checkout/branch writes remain disabled. Tags belong to the shared repository and are visible from all linked worktrees.
+- Reference inspected: official/b246bbb574a9-delete-tag-context-menu-2025_2x.png. Existing shared menu/dialog styling retained.
+- TODO: create/delete in linked and detached worktrees; visibility in main/siblings; no index/worktree changes; signed tags and key mismatch/cancellation; duplicate/stale/external ref change; foreign ref locks; recovery-pending refusal; process termination/ref-write failures; macOS/Windows. No tests/builds executed. Single-ref writes retain the existing transaction behavior; no new crash-recovery journal was added for tag operations.
