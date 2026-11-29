@@ -212,8 +212,8 @@ async fn configure_git_signing(window:WebviewWindow,app:tauri::AppHandle,revisio
   let _guard=guard;let dir=app.path().app_data_dir().map_err(|_|"SIGNING_PATH_FAILED")?;
   if signing_settings::read(&dir)?.revision!=revision{return Err("STALE_SIGNING: reload settings".into());}
   if clear{return signing_settings::save(&dir,&revision,None).map(Some);}
-  if !matches!(fingerprint.len(),40|64)||!fingerprint.bytes().all(|b|b.is_ascii_hexdigit()){return Err("INVALID_SIGNING_FINGERPRINT".into());}
-  let Some(file)=app.dialog().file().set_parent(&window).set_title("Select installed GPG executable for commit signing").blocking_pick_file()else{return Ok(None)};
+  if !fingerprint.is_empty()&&(!matches!(fingerprint.len(),40|64)||!fingerprint.bytes().all(|b|b.is_ascii_hexdigit())){return Err("INVALID_SIGNING_FINGERPRINT".into());}
+  let Some(file)=app.dialog().file().set_parent(&window).set_title("Select installed GPG executable for signing and verification").blocking_pick_file()else{return Ok(None)};
   let path=file.into_path().map_err(|_|"INVALID_SIGNING_PROGRAM")?.canonicalize().map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?;
   let configuration=signing_settings::Configuration{program:path.to_str().ok_or("UNSUPPORTED_PATH")?.into(),program_digest:signing_settings::program_digest(&path)?,fingerprint:fingerprint.to_uppercase()};
   signing_settings::save(&dir,&revision,Some(configuration)).map(Some)
@@ -1843,6 +1843,7 @@ async fn signed_git_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:Stri
  tauri::async_runtime::spawn_blocking(move||{
   let _guard=guard;let dir=app.path().app_data_dir().map_err(|_|"SIGNING_PATH_FAILED")?;
   let configuration=signing_settings::read(&dir)?.configuration.ok_or("SIGNING_NOT_CONFIGURED: open Preferences → Commit Signing")?;
+  if configuration.fingerprint.is_empty(){return Err("SIGNING_KEY_REQUIRED: configure a full signing key fingerprint in Preferences".into());}
   let label=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.mutation_label(&action)?;
   if !app.dialog().message(format!("{label}\n\nSign with GPG key {} using {}? GPG may open its native pinentry. Failure or cancellation will not create an unsigned commit or tag.",configuration.fingerprint,configuration.program)).parent(&window).title("Signed Git operation").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Err("CANCELLED: signed Git operation cancelled".into());}
   if cancellation.cancelled(){return Err("SIGNING_CANCELLED".into());}

@@ -28,7 +28,7 @@ pub struct State {
     pub warning: Option<String>,
 }
 pub(crate) fn validate(value:&Configuration)->Result<(),String>{
- if !Path::new(&value.program).is_absolute()||value.program.len()>4096||value.program.chars().any(char::is_control)||value.program_digest.len()!=64||!value.program_digest.bytes().all(|b|b.is_ascii_hexdigit())||!matches!(value.fingerprint.len(),40|64)||!value.fingerprint.bytes().all(|b|b.is_ascii_hexdigit()){return Err("INVALID_SIGNING_CONFIGURATION".into());}Ok(())
+ if !Path::new(&value.program).is_absolute()||value.program.len()>4096||value.program.chars().any(char::is_control)||value.program_digest.len()!=64||!value.program_digest.bytes().all(|b|b.is_ascii_hexdigit())||(!value.fingerprint.is_empty()&&(!matches!(value.fingerprint.len(),40|64)||!value.fingerprint.bytes().all(|b|b.is_ascii_hexdigit()))){return Err("INVALID_SIGNING_CONFIGURATION".into());}Ok(())
 }
 pub(crate) fn program_digest(path:&Path)->Result<String,String>{
  let metadata=fs::metadata(path).map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?;
@@ -151,4 +151,16 @@ pub fn save(dir: &Path, expected: &str, configuration: Option<Configuration>) ->
         .and_then(|f| f.sync_all())
         .map_err(|_| "SIGNING_SYNC_FAILED")?;
     read(dir)
+}
+
+#[cfg(test)]
+mod tests {
+ use super::*;
+ #[test]
+ fn verification_only_configuration_accepts_no_key_but_not_short_keys(){
+  let mut config=Configuration{program:std::env::current_exe().unwrap().to_str().unwrap().into(),program_digest:"A".repeat(64),fingerprint:String::new()};
+  assert!(validate(&config).is_ok());
+  config.fingerprint="12345678".into();assert!(validate(&config).is_err());
+  config.fingerprint="B".repeat(40);assert!(validate(&config).is_ok());
+ }
 }

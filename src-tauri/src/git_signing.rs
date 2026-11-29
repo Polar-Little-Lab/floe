@@ -9,7 +9,7 @@ pub(crate) struct Verification {pub fingerprint:String,pub primary_fingerprint:O
 pub(crate) struct Gpg {pub program:PathBuf,pub fingerprint:String,pub program_digest:String}
 impl Gpg {
  fn validate(&self)->Result<PathBuf>{
-  if !self.program.is_absolute()||!matches!(self.fingerprint.len(),40|64)||!self.fingerprint.bytes().all(|b|b.is_ascii_hexdigit()){return Err("INVALID_SIGNING_CONFIGURATION".into());}
+  if !self.program.is_absolute(){return Err("INVALID_SIGNING_CONFIGURATION".into());}
   let path=self.program.canonicalize().map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?;
   if !fs::metadata(&path).map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?.is_file(){return Err("INVALID_SIGNING_PROGRAM".into());}if crate::signing_settings::program_digest(&path)?!=self.program_digest{return Err("SIGNING_PROGRAM_CHANGED: select the GPG executable again".into());}Ok(path)
  }
@@ -20,6 +20,7 @@ impl Gpg {
   command
  }
  pub(crate) fn sign(&self,payload:&[u8],cancelled:impl Fn()->bool)->Result<String>{
+  if !matches!(self.fingerprint.len(),40|64)||!self.fingerprint.bytes().all(|b|b.is_ascii_hexdigit()){return Err("SIGNING_KEY_REQUIRED: configure a full signing key fingerprint in Preferences".into());}
   if payload.is_empty()||payload.len()>1024*1024||payload.contains(&0){return Err("SIGNING_PAYLOAD_LIMIT".into());}
   let program=self.validate()?;
   let directory=tempfile::Builder::new().prefix("floe-sign-").tempdir().map_err(|_|"SIGNING_TEMP_FAILED")?;
@@ -105,6 +106,12 @@ fn run_output(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->R
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test]
+ fn verification_only_tool_cannot_create_a_signature(){
+  let gpg=Gpg{program:PathBuf::from("not-executed"),program_digest:String::new(),fingerprint:String::new()};
+  assert!(gpg.sign(b"payload",||false).unwrap_err().starts_with("SIGNING_KEY_REQUIRED:"));
+ }
+
  #[test]
  fn failed_process_never_becomes_verified_and_missing_key_is_actionable(){
   let bytes=format!("[GNUPG:] VALIDSIG {} 2026-11-30 1795996800 0 4 0 1 8 00\n","A".repeat(40)).into_bytes();

@@ -87,3 +87,9 @@
 
 - Connected the active verification request to commit/tag SignatureStatus: progress text, enabled Cancel verification and disabled duplicate Verify action. Separate verification request state avoids routing status to the commit-signing form. Cancellation targets the shared native request registry; approval dismissal and worker cancellation remain distinct.
 - `npx tsc --noEmit` passed; SignatureStatus/API permission tests passed (5 tests, 2 files), including enabled cancellation during busy state. These are render/source checks, not actual subprocess cancellation or interactive UI acceptance. Native cancellation, timeout, repository switching and modal interactions remain TODO.
+
+## Verification-only GPG setup (2026-11-30)
+
+- GPG preferences now accept an empty fingerprint to configure only the executable for local-public-key verification. Nonempty fingerprints still require full 40/64-digit hex. Existing settings format is retained; no keys/tools are installed.
+- Signing rejects missing fingerprints both before native approval and inside the GPG signing primitive; no fallback/default signing key is selected. Verification still validates the executable path/digest and accepts the signature’s local public key independently of the signing-key preference.
+- Updated existing settings text/placeholders using shared fields; inspected official/89ea7e3679a2-gpg-browse-button.png. `npx tsc --noEmit` passed. Added native empty/full/short key policy and no-key signing rejection tests, not run. Runtime settings save/reopen, verification without a secret key and signing refusal remain pending on both platforms.
