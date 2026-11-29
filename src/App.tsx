@@ -266,7 +266,7 @@ export default function App(){
  const signedTagWritable=signedLocalWritable;
  const stagingWritable=localWritable||signedLocalWritable;
  const unstageWritable=stagingWritable||(repositoryIdle&&repo.lfsCheckoutBlock===null);
- const commitWritable=signCommit?(signedLocalWritable||localWritable):localWritable;
+ const commitWritable=(signCommit?(signedLocalWritable||localWritable):localWritable)||(repositoryIdle&&repo.lfsCheckoutBlock===null);
  const undoParent=repo.commits.find(c=>c.oid===repo.headOid)?.parents[0];
  const redoAvailable=redoCommit?.repoId===repo.repoId&&redoCommit.branch===repo.branch&&redoCommit.from===repo.headOid;
  const selectedCommit=repo.commits.find(c=>c.oid===selected); const staged=repo.changes.filter(c=>c.staged);

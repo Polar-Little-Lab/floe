@@ -312,3 +312,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - Added staged-attributes validation and index-only tracking resolution, separate from working-tree matching. Every indexed LFS target must be a regular pointer blob. New/changed pointers require a hash/size-verified local cache object; unchanged HEAD pointers do not require fetching existing remote content.
 - Reuses bounded canonical attribute parsing and isolated attribute resolution without executing filters. Conflicts/unsupported attribute blobs are rejected. Commit UI/native capability integration and batched resolver performance remain pending; this is not yet usable LFS commit support.
 - TODO: staged versus unstaged attributes, new/changed/unchanged pointers, malformed/raw blobs, missing/corrupt cache, unborn/amend, large index/performance, source/index races, disk errors, compile and macOS/Windows. No tests/builds executed.
+
+## LFS Commit/Amend integration (2026-11-29, unverified)
+
+- Compatible LFS repositories can now enter Commit/Amend. Native path checks staged attributes, pointer contents and verified cache for changed objects under operation/index guards, rechecks revision, then reuses existing commit/signing journal. No ordinary raw-file fallback is permitted for indexed LFS targets.
+- Preflight reuses one isolated attribute resolver across the index. Commit recovery now accepts compatible LFS policy and restores the journal’s exact commit OID. UI uses the existing commit form.
+- Limits: active standard LFS hooks remain unsupported; combined repository signing configuration plus LFS filters still needs policy integration, as do linked LFS writes. Remote push lock enforcement/automatic object upload remains separate.
+- TODO: stage→commit/amend, initial/detached commits, invalid pointer/cache, staged attributes differing from working files, native signing failure/cancel, stale index, commit journal interruption/recovery, compile and macOS/Windows. Tests/builds/signing not executed.

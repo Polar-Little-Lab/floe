@@ -1536,6 +1536,8 @@ impl Session {
             if let Some(reason)=policy {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
+        } else if matches!(action,Action::Commit{..}|Action::AmendCommit{..})&&snap.lfs_checkout_block.is_none() {
+            // Commit-time staged-tree preflight runs below, under operation/index guards.
         } else if matches!(action,Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
             if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_creation_action(&action) {
@@ -1543,7 +1545,7 @@ impl Session {
         } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root){validate_signed_write(&self.root)?}else if external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else{validate(&self.root)?}).is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }
@@ -2312,6 +2314,7 @@ impl Session {
                 author,
                 email,
             } => {
+                if snap.lfs_checkout_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
                 commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, true,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;
@@ -2322,6 +2325,7 @@ impl Session {
                 author,
                 email,
             } => {
+                if snap.lfs_checkout_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
                 commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, false,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;

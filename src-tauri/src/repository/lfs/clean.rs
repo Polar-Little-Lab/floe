@@ -26,20 +26,25 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->
 /// Use a separate isolated repository handle: no inherited/global attributes or
 /// external filter program is loaded/executed. Repository policy validates the
 /// working attribute files before this helper is called.
-pub(super) fn tracked(root:&Path,path:&Path)->Result<bool>{tracked_with_flags(root,path,git2::AttrCheckFlags::FILE_THEN_INDEX)}
-pub(super) fn tracked_in_index(root:&Path,path:&Path)->Result<bool>{tracked_with_flags(root,path,git2::AttrCheckFlags::INDEX_ONLY)}
-fn tracked_with_flags(root:&Path,path:&Path,source:git2::AttrCheckFlags)->Result<bool>{
- let repo=open(root)?;
- let config_file=tempfile::NamedTempFile::new().map_err(err)?;
- let attributes_file=tempfile::NamedTempFile::new().map_err(err)?;
- let mut config=Config::open(config_file.path()).map_err(err)?;
- config.set_str("core.attributesfile",attributes_file.path().to_str().ok_or("UNSUPPORTED_PATH")?).map_err(err)?;
- repo.set_config(&config.snapshot().map_err(err)?).map_err(err)?;
- let flags=source|git2::AttrCheckFlags::NO_SYSTEM;
- for name in ["filter","diff","merge"] {
-  if !matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,name,flags).map_err(err)?),git2::AttrValue::String("lfs")){return Ok(false);}
+pub(super) fn tracked(root:&Path,path:&Path)->Result<bool>{Attributes::new(root)?.tracked(path,false)}
+pub(super) struct Attributes {repo:Repository,_config:tempfile::NamedTempFile,_empty:tempfile::NamedTempFile}
+impl Attributes {
+ pub(super) fn new(root:&Path)->Result<Self>{
+  let repo=open(root)?;
+  let config_file=tempfile::NamedTempFile::new().map_err(err)?;
+  let attributes_file=tempfile::NamedTempFile::new().map_err(err)?;
+  let mut config=Config::open(config_file.path()).map_err(err)?;
+  config.set_str("core.attributesfile",attributes_file.path().to_str().ok_or("UNSUPPORTED_PATH")?).map_err(err)?;
+  repo.set_config(&config.snapshot().map_err(err)?).map_err(err)?;
+  Ok(Self{repo,_config:config_file,_empty:attributes_file})
  }
- Ok(matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,"text",flags).map_err(err)?),git2::AttrValue::False))
+ pub(super) fn tracked(&self,path:&Path,index_only:bool)->Result<bool>{
+  let flags=(if index_only{git2::AttrCheckFlags::INDEX_ONLY}else{git2::AttrCheckFlags::FILE_THEN_INDEX})|git2::AttrCheckFlags::NO_SYSTEM;
+  for name in ["filter","diff","merge"] {
+   if !matches!(git2::AttrValue::from_bytes(self.repo.get_attr_bytes(path,name,flags).map_err(err)?),git2::AttrValue::String("lfs")){return Ok(false);}
+  }
+  Ok(matches!(git2::AttrValue::from_bytes(self.repo.get_attr_bytes(path,"text",flags).map_err(err)?),git2::AttrValue::False))
+ }
 }
 
 pub(super) fn candidate(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<bool>{

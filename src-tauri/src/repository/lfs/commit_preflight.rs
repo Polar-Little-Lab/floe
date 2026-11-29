@@ -1,6 +1,5 @@
-//! Validate the staged tree before granting a future LFS commit capability.
+//! Validate the staged tree before an LFS commit or amend.
 use super::super::*;
-#[allow(dead_code)]
 pub(crate) fn validate(root:&Path,repo:&Repository)->Result<()> {
  let index=repo.index().map_err(err)?;
  if index.has_conflicts(){return Err("LFS_COMMIT_CONFLICT".into());}
@@ -11,6 +10,7 @@ pub(crate) fn validate(root:&Path,repo:&Repository)->Result<()> {
   Err(e)=>return Err(err(e)),
  };
  let odb=repo.odb().map_err(err)?;
+ let attributes=super::clean::Attributes::new(root)?;
  // Validate every staged attributes file before using any staged matching rule.
  for entry in index.iter(){
   let path=Path::new(std::str::from_utf8(&entry.path).map_err(err)?);
@@ -23,7 +23,7 @@ pub(crate) fn validate(root:&Path,repo:&Repository)->Result<()> {
  }
  for entry in index.iter(){
   let path=Path::new(std::str::from_utf8(&entry.path).map_err(err)?);
-  if !super::clean::tracked_in_index(root,path)?{continue;}
+  if !attributes.tracked(path,true)?{continue;}
   let(size,kind)=odb.read_header(entry.id).map_err(err)?;
   if !matches!(entry.mode,0o100644|0o100755)||kind!=git2::ObjectType::Blob||size>=1024{return Err(format!("LFS_POINTER_REQUIRED: {}",path.display()));}
   let blob=repo.find_blob(entry.id).map_err(err)?;
