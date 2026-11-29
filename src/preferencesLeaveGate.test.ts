@@ -30,3 +30,21 @@ test('an action failure does not leave the coordinator permanently pending',()=>
  gate.request(()=>{throw Error('failed');});expect(()=>gate.discard()).toThrow('failed');
  expect(gate.request(vi.fn())).toBe(true);
 });
+
+test('in-flight settings operations reject departure and acknowledge cancellation',()=>{
+ const gate=new PreferencesLeaveGate(),action=vi.fn(),cancel=vi.fn();
+ gate.register('identity',true,true);
+ expect(gate.request(action,cancel)).toBe(false);
+ expect(cancel).toHaveBeenCalledTimes(1);expect(action).not.toHaveBeenCalled();
+ gate.register('identity',true,false);
+ expect(gate.request(action,cancel)).toBe(true);
+ gate.discard();expect(action).toHaveBeenCalledTimes(1);
+});
+test('a save starting after confirmation blocks discard without stranding shutdown',()=>{
+ const gate=new PreferencesLeaveGate(),action=vi.fn(),cancel=vi.fn();
+ gate.register('gitflow',true);gate.request(action,cancel);
+ gate.register('gitflow',true,true);gate.discard();
+ expect(action).not.toHaveBeenCalled();expect(cancel).toHaveBeenCalledTimes(1);
+ gate.register('gitflow',false,false);
+ expect(gate.request(action)).toBe(false);expect(action).toHaveBeenCalledTimes(1);
+});

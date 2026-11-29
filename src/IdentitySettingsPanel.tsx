@@ -4,7 +4,7 @@ import {api,native} from './api';
 import type {CommitIdentity,IdentitySettings} from './commitIdentity';
 export function IdentitySettingsPanel({onSaved}:{onSaved:(identity:CommitIdentity|null)=>void}){
  const [state,setState]=useState<IdentitySettings|null>(null);const [name,setName]=useState('');const [email,setEmail]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');
- usePreferencesDraft(!!state&&(name!==(state.identity?.name??'')||email!==(state.identity?.email??'')));
+ usePreferencesDraft(!!state&&(name!==(state.identity?.name??'')||email!==(state.identity?.email??'')),busy);
  const apply=(s:IdentitySettings)=>{onSaved(s.identity);setState(s);setName(s.identity?.name??'');setEmail(s.identity?.email??'');};
  useEffect(()=>{if(!native)return;let active=true;api.identitySettings().then(s=>{if(active)apply(s);}).catch(e=>{if(active)setError(String(e));});return()=>{active=false;};},[]);
  const save=async(identity:CommitIdentity|null)=>{if(!state||busy)return;setBusy(true);setError('');setNotice('');try{const s=await api.saveIdentitySettings(state.revision,identity);apply(s);onSaved(s.identity);setNotice(identity?'Default identity saved.':'Default identity cleared.');}catch(e){setError(String(e));}finally{setBusy(false);}};

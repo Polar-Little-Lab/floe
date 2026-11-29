@@ -1,3 +1,4 @@
+import {usePreferencesDraft} from './ui/PreferencesDrafts';
 import {DiscardDraftDialog} from './ui/DiscardDraftDialog';
 import {useEffect,useRef,useState} from 'react';
 import type {Snapshot,Action} from './types';
@@ -16,6 +17,7 @@ export function GitflowPreferencesPanel({repoId,available,onMutate,onOpen,onRun}
  const load=async()=>{if(!available||working.current)return;const request=++generation.current;working.current=true;setBusy(true);setError('');try{await onRun(async()=>{const snapshot=await api.refresh(repoId);if(request!==generation.current)return;const result=await api.gitflowSettings(snapshot);if(request===generation.current){setSnapshot(snapshot);applySettings(result);setMessage('');setNeedsReload(false);}});}catch(error){if(request===generation.current)setError(String(error));}finally{if(request===generation.current){working.current=false;setBusy(false);}}};
  useEffect(()=>{let active=true;setSettings(null);setSnapshot(null);queueMicrotask(()=>{if(active)void load();});return()=>{active=false;generation.current++;working.current=false;};},[repoId,available]);
  const dirty=settings&&Object.keys(defaults).some(key=>draft[key as keyof Configuration]!== (settings[key as keyof Configuration]??defaults[key as keyof Configuration]));
+ usePreferencesDraft(!!dirty,busy);
  const branchesValid=validDefaultBranch(draft.main)&&validDefaultBranch(draft.develop)&&draft.main!==draft.develop;
  const prefixes=[draft.feature,draft.release,draft.hotfix];
  const valid=branchesValid&&new Set(prefixes).size===3&&prefixes.every(prefix=>prefix.length<=180&&validDefaultBranch(prefix+'example'))&&draft.versionTag.length<=180&&validDefaultBranch(draft.versionTag+'1.0.0');
@@ -38,7 +40,7 @@ export function GitflowPreferencesPanel({repoId,available,onMutate,onOpen,onRun}
  };
  const field=(key:keyof Configuration,label:string)=><SettingField label={label}><input aria-label={`Gitflow ${label}`} disabled={!snapshot||busy} maxLength={key==='main'||key==='develop'?200:180} value={draft[key]} onChange={event=>{setDraft({...draft,[key]:event.target.value});setMessage('');}} placeholder={settings?'Not configured':'—'}/>{key==='versionTag'&&draft.versionTag===''&&<p className="history-base">Version tags have no prefix.</p>}</SettingField>;
  return <section aria-label="Gitflow preferences">
-  {confirmReload&&<DiscardDraftDialog onCancel={()=>setConfirmReload(false)} onDiscard={()=>{setConfirmReload(false);void load();}}/>}
+  {confirmReload&&<DiscardDraftDialog title="Discard unsaved Gitflow settings?" description="Reload the saved Gitflow configuration and discard changes in these fields. Completed Git operations are retained." onCancel={()=>setConfirmReload(false)} onDiscard={()=>{setConfirmReload(false);void load();}}/>}
   {!available&&<p>Open a repository to inspect Gitflow settings.</p>}
   <SettingsSection title="Branches">{field('main','Main/Master')}{field('develop','Develop')}</SettingsSection>
   <SettingsSection title="Prefixes">{field('feature','Feature')}{field('release','Release')}{field('hotfix','Hotfix')}{field('versionTag','Version Tag')}</SettingsSection>

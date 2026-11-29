@@ -8,7 +8,7 @@ Reference composition: design/reference/screenshots/live/012-preferences-general
 - App-level Launchpad and existing repository-tab navigation, settings reopening, Gitflow handoff, applying a commit template and editing repository identity now use the shared leave coordinator. The first requested transition is retained until Keep editing or Discard; later clicks cannot replace it. Global Escape from the top bar uses the coordinator too.
 - Opening the repository chooser (including its initialize/clone modes) and closing an existing repository tab now pass through the coordinator before leaving Preferences. Native shutdown requests also pass through it before existing draft/workspace flush. Keep editing sends a negative shutdown acknowledgement so a later quit can be retried. A second request while confirmation is already pending is rejected rather than left waiting.
 - Audit remaining indirect repository activations (worktree/submodule/open-path callbacks) and OS-forced termination separately; force quit cannot be intercepted.
-- Gitflow and other panels are not yet registered. Identity reload/reset and explicit template reset retain their current behavior.
+- Gitflow now registers dirty state alongside author identity. Their native save/load operations also block leaving until finished; rejected shutdown is acknowledged as cancelled. Identity reload/reset and explicit template reset retain their current behavior. Other settings panels require separate review.
 - UI preferences refreshed externally still reset the local draft; conflict handling is not implemented.
 
 ## Acceptance TODO
@@ -34,3 +34,7 @@ Five focused tests passed on 2026-11-29 for the coordinator used by PreferencesD
 ## Browser interaction evidence, 2026-11-29
 
 Vite preview without a local app build: changed Default Branch Name from main to floe-draft-check without saving; Exit showed the discard dialog and focused Keep editing. Keep editing retained the draft and restored focus to Exit. Escape reopened confirmation. Discard closed Preferences and restored the settings toolbar focus. Reopening showed main, proving the draft was not persisted. Screenshot: design/reference/reports/floe-preferences-discard-2026-11-29.png. This covers General/Exit/Escape only, not native shutdown, other panel saves or all navigation entry points.
+
+## Busy and nested-dialog protection
+
+Gitflow reload confirmation has settings-specific text. Shared discard dialogs consume Escape and cancel themselves, preventing accidental propagation to the entire Preferences screen. The coordinator rejects leaving while registered identity/Gitflow operations run and displays a status notice. If work begins after a confirmation opens, Discard cancels the pending departure rather than unmounting an active operation. Two additional regression tests passed (7 coordinator tests total); TypeScript no-emit passed. Native race scenarios and the displayed busy notice remain acceptance TODO.
