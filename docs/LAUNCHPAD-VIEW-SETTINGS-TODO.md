@@ -36,3 +36,7 @@ TypeScript no-emit and diff checks passed after this change. Native acceptance T
 Using the Vite development server (no app build), the actual UI opened View Settings and focused Last activity. Escape closed the panel, returned focus to View Settings and kept Launchpad open. Entering a task search and pressing Escape cleared the query while preserving Launchpad and search focus. Screenshot: `design/reference/reports/floe-launchpad-view-settings-2026-11-29.png`.
 
 This browser lacks Tauri APIs, so workspace-load errors in the capture are expected; native repository/provider acceptance is not covered. Other TODO cases remain unverified. The 1280px capture also shows navigation wrapping, which remains a layout follow-up.
+
+## Navigation overflow adjustment
+
+Task navigation now occupies a dedicated full-width row, keeps its tabs on one line and scrolls horizontally when space is limited. Saved views and scope controls retain their own wrapping row, so the View Settings popup is not clipped by the tab scroll container. TODO: verify narrow windows, keyboard tab visibility and docked detail at native window sizes.

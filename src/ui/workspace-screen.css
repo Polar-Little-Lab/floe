@@ -25,7 +25,8 @@
 .launchpad-screen .setting-row{justify-content:flex-start}.launchpad-screen .setting-row select{margin-left:0}.launchpad-screen .provider-table td[data-column="item"]{width:35%}
 /* Launchpad hierarchy: task tabs and account scope above the workspace filter. */
 .launchpad-navigation-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1}
+.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto}
+.launchpad-navigation-bar>.screen-navigation>button{flex-shrink:0;white-space:nowrap}
 .launchpad-scope{display:flex;align-items:center;gap:5px;flex-shrink:0;padding-bottom:8px}
 .launchpad-scope>button,.launchpad-scope>.settings-popover>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
 .launchpad-scope>button[aria-pressed=true]{background:var(--selected)}
