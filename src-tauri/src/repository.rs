@@ -354,6 +354,7 @@ pub enum Action {
     CreateRecoveryBranch { reference: String, oid: String, name: String },
     CreateWorktree { name: String, path: String, branch: Option<String> },
     SetWorktreeLock { name: String, expected_locked: bool, locked: bool },
+    SetLfsTracking {pattern:String,tracked:bool,expected_digest:String},
     RestoreRemovedWorktree { archive_id:String, expected_token:String },
     RestorePrunedWorktree { archive_id:String, expected_metadata:String },
     PruneWorktree { name: String, expected_metadata: String },
@@ -1463,6 +1464,7 @@ impl Session {
             Action::IgnoreFile { file_id } => format!("Add exact path to repository .gitignore (keep file on disk): {}", self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::CreateRecoveryBranch { reference, oid, name } => format!("Create recovery branch {name} from {reference} at {oid}. Current branch, files and index stay unchanged."),
             Action::CreateWorktree { name, path, branch } => format!("Create worktree {name} at {path}; branch: {}. Current worktree stays unchanged. Supported linked worktrees allow Stage, Unstage and Commit; other writes require an external Git client.", branch.as_deref().unwrap_or(name)),
+            Action::SetLfsTracking {pattern,tracked,..} => format!("{} LFS tracking pattern {pattern} in root .gitattributes. Existing file contents and index are unchanged; attributes are not automatically staged.",if *tracked {"Add"}else{"Remove"}),
             Action::RestoreRemovedWorktree { archive_id, .. } => format!("Restore removed worktree {archive_id} to its original path, including checkout files and registration. Existing paths are never overwritten. The branch must still point to the archived commit."),
             Action::RestorePrunedWorktree { archive_id, .. } => format!("Restore archived worktree registration {archive_id}. This restores registration metadata only. Missing checkout files are not recreated. Existing registrations and paths are never overwritten."),
             Action::PruneWorktree { name, .. } => format!("Prune missing worktree {name}. Only its registration is removed; branch refs and checkout files are untouched. Metadata is retained under .git/branchdesk-pruned-worktrees for manual recovery. Locked or existing checkouts cannot be pruned."),
@@ -1506,6 +1508,8 @@ impl Session {
             if let Some(reason)=linked_writes::policy(&self.root)? {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
+        } else if matches!(action,Action::SetLfsTracking{..}) {
+            if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
             if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
@@ -1720,6 +1724,10 @@ impl Session {
             lfs::checkout_transaction::recover(&self.root)?;
             return self.snapshot();
         }
+        if let Action::SetLfsTracking{pattern,tracked,expected_digest}=&action{
+            lfs::tracking::set(self,revision,pattern,*tracked,expected_digest)?;
+            return self.snapshot();
+        }
         // Prune never writes the index. Avoid an unrelated index.lock which could
         // survive a crash without a journal, while retaining the process lease.
         if let Action::RestoreRemovedWorktree {archive_id,expected_token}=&action {
@@ -1763,7 +1771,7 @@ impl Session {
             Action::IgnoreFile { file_id } => ignore::execute(self, &repo, revision, &file_id)?,
             Action::CreateWorktree { name, path, branch } => worktrees::create(self, &repo, revision, &name, &path, branch.as_deref())?,
             Action::SetWorktreeLock { name, expected_locked, locked } => worktrees::set_lock(self, revision, &name, expected_locked, locked)?,
-            Action::PruneWorktree { .. } | Action::RestorePrunedWorktree { .. } | Action::RestoreRemovedWorktree { .. } => unreachable!(),
+            Action::PruneWorktree { .. } | Action::RestorePrunedWorktree { .. } | Action::RestoreRemovedWorktree { .. } | Action::SetLfsTracking{..} => unreachable!(),
             Action::RemoveRemote { name } => {
                 remote_remove::execute(self, &repo, revision, &name)?;
                 drop(lock);

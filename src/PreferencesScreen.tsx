@@ -3,7 +3,7 @@ import {findPreferences,type PreferenceSearchResult} from './preferenceSearch';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowLeft,Settings,Users,Pencil,Columns3,Keyboard,Bell,Check,Cloud,Sparkles,FileText,Terminal,FlaskConical,ListFilter} from './OriginalIcons';
 import {ScreenNavigation,WorkspaceScreen} from './ui/WorkspaceScreen';
-export type PreferencesPage='general'|'profiles'|'ui'|'editor'|'shortcuts'|'notifications'|'commit'|'external'|'gitflow'|'integrations';
+export type PreferencesPage='general'|'profiles'|'ui'|'editor'|'shortcuts'|'notifications'|'commit'|'external'|'gitflow'|'integrations'|'lfs';
 type Page=PreferencesPage;
 function PreferencePage({id,title,active,children}:{id:PreferencesPage;title:string;active:boolean;children:ReactNode}){
  const [visited,setVisited]=useState(active);
@@ -12,7 +12,7 @@ function PreferencePage({id,title,active,children}:{id:PreferencesPage;title:str
 }
 
 const pages=[{id:'general',label:'General',icon:<Settings size={19}/>},{id:'profiles',label:'Profiles',icon:<Users size={19}/>},{id:'external',label:'External Tools',icon:<Columns3 size={19}/>},{id:'notifications',label:'Notifications',icon:<Bell size={19}/>},{id:'ui',label:'UI Customization',icon:<Pencil size={19}/>},{id:'editor',label:'Editor',icon:<Columns3 size={19}/>},{id:'shortcuts',label:'Keyboard Shortcuts',icon:<Keyboard size={19}/>} ] as const;
-export function PreferencesScreen({initialPage='general',onClose,leaveGuard,general,profiles,appearance,editor,shortcuts,notifications,external,commit,gitflow,integrations,repositoryName}:{initialPage?:PreferencesPage;leaveGuard?:PreferencesLeaveGuard;onClose:()=>void;general:ReactNode;profiles:ReactNode;appearance:ReactNode;editor:ReactNode;shortcuts:ReactNode;notifications?:ReactNode;external?:ReactNode;commit?:ReactNode;gitflow?:ReactNode;integrations?:ReactNode;repositoryName?:string}){
+export function PreferencesScreen({initialPage='general',onClose,leaveGuard,general,profiles,appearance,editor,shortcuts,notifications,external,commit,gitflow,integrations,lfs,repositoryName}:{initialPage?:PreferencesPage;leaveGuard?:PreferencesLeaveGuard;onClose:()=>void;general:ReactNode;profiles:ReactNode;appearance:ReactNode;editor:ReactNode;shortcuts:ReactNode;notifications?:ReactNode;external?:ReactNode;commit?:ReactNode;gitflow?:ReactNode;lfs?:ReactNode;integrations?:ReactNode;repositoryName?:string}){
  const [page,setPage]=useState<Page>(initialPage);
  const [query,setQuery]=useState('');
  const [searchOpen,setSearchOpen]=useState(false);
@@ -30,7 +30,7 @@ export function PreferencesScreen({initialPage='general',onClose,leaveGuard,gene
    target?.focus({preventScroll:true});
   });
  };
- const repositoryPages=[...(gitflow?[{id:'gitflow' as const,label:'Gitflow',icon:<Columns3 size={19}/>}]:[]),{id:'commit' as const,label:'Commit',icon:<Pencil size={19}/>}];
+ const repositoryPages=[...(gitflow?[{id:'gitflow' as const,label:'Gitflow',icon:<Columns3 size={19}/>}]:[]),{id:'commit' as const,label:'Commit',icon:<Pencil size={19}/>},...(lfs?[{id:'lfs' as const,label:'LFS',icon:<FileText size={19}/>}]:[])];
  const visibleRepositoryPages=repositoryPages.filter(item=>item.label.toLowerCase().includes(query.toLowerCase()));
  // Preserve original category positions even where the settings surface is not implemented.
  const navigationItems:{id:string;label:string;icon:ReactNode;disabled?:boolean;unavailableReason?:string}[]=[
@@ -46,7 +46,7 @@ export function PreferencesScreen({initialPage='general',onClose,leaveGuard,gene
   pages[6],
  ];
  const visiblePages=navigationItems.filter(item=>item.label.toLowerCase().includes(query.toLowerCase()));
- const contents:Record<Page,ReactNode>={general,profiles,ui:appearance,editor,shortcuts,notifications,external,commit,gitflow,integrations};
+ const contents:Record<Page,ReactNode>={general,profiles,ui:appearance,editor,shortcuts,notifications,external,commit,gitflow,integrations,lfs};
  return <PreferencesDrafts onClose={onClose} leaveGuard={leaveGuard}>{(close,notice)=><WorkspaceScreen label="설정" className="preferences-screen" onClose={close} sidebar={<><button className="preferences-exit" autoFocus data-modal-close aria-label="설정 닫기" onClick={close}><ArrowLeft size={20}/>Exit Preferences</button><p className="profile-caption">Current profile</p><button className="preferences-profile" onClick={()=>{setPage('profiles');setQuery('');}}><Users size={22}/>Default Profile</button><p className="profile-caption">Preferences</p><ScreenNavigation label="Preferences categories" vertical items={visiblePages} value={page} onChange={next=>{if(pages.some(item=>item.id===next)||(next==='integrations'&&integrations))setPage(next as Page);}}/>{commit&&<><p className="profile-caption">Repo-Specific Preferences</p><p className="profile-caption">Repo: {repositoryName??'No repository'}</p><ScreenNavigation label="Repository preferences categories" vertical items={visibleRepositoryPages} value={page} onChange={setPage}/></>}{!matches.length&&!visiblePages.length&&(!commit||!visibleRepositoryPages.length)&&<p className="profile-caption">No matching preferences.</p>}</>}>
   {notice&&<p role="status">{notice}</p>}
   <div className="preferences-filter-bar"><button ref={filterRef} aria-label="Filter preferences" aria-expanded={searchOpen} aria-controls="preferences-filter-panel" onClick={()=>{setSearchOpen(!searchOpen);if(searchOpen)setQuery('');}}><ListFilter size={20}/></button></div>

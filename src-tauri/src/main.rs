@@ -1297,6 +1297,11 @@ async fn checkout_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:S
  }).await.map_err(|_|"LFS_CHECKOUT_WORKER_FAILED: refresh repository before retrying".to_string())?
 }
 #[tauri::command]
+async fn read_lfs_tracking(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String)->Result<repository::lfs::tracking::Tracking,String>{
+ window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_tracking(&revision)}).await.map_err(|_|"LFS_TRACKING_READ_FAILED".to_string())?
+}
+#[tauri::command]
 async fn preview_lfs_checkout(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,path:String,oid:String,size:String)->Result<repository::lfs::checkout_preview::Preview,String>{
  window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_checkout_preview(&revision,&path,&oid,&size)}).await.map_err(|_|"LFS_CHECKOUT_PREVIEW_FAILED".to_string())?
@@ -1919,6 +1924,7 @@ fn main() {
             read_lfs_upload_record,
             read_lfs_index,
             preview_lfs_checkout,
+            read_lfs_tracking,
             checkout_lfs_object,
             inspect_lfs_cache,
             cancel_lfs_download,

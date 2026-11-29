@@ -199,3 +199,11 @@ No local build or tests were run. Native inspection is later than the active pre
 - Preparation now relinquishes TempDir automatic deletion before moving its directory into the persistent journal. The repository lease remains alive through publication. A failed handoff reports the retained staging path instead of deleting evidence or later deleting a recreated old temporary path.
 - Rollback rechecks the moved hydrated file after rename and on recovery re-entry before restoring the pointer. Unexpected moved bytes remain in the journal for explicit inspection.
 - Tests/builds not run. TODO: recreate the old temporary path after handoff, failed exclusive journal rename, lease ownership through publication, concurrent edit between recovery hash and rename, crash after recovery rename, repeat recovery with modified retained hydrated file, both platforms.
+
+## Tracking pattern preferences (2026-11-29, unverified)
+
+- Added repository Preferences → LFS using shared SettingsSection/SettingField and existing navigation. Original capture inspected: `design/reference/screenshots/official/f71c8292b57c-lfs-tracking-patterns-2025_2x.png`. Includes pattern list, add/remove, reload and read-only attributes content.
+- Native root .gitattributes edits require a matching content digest and repository snapshot; preserve unrelated bytes/comments, retain prior contents in a recovery folder, and atomically publish with original permissions. Existing app approval and repository operation lease remain in use.
+- Pattern edits use the dedicated LFS policy; arbitrary filters/hooks/unsupported attributes/layouts remain blocked. Only simple whitespace-free, unquoted patterns are accepted. Nested/info rules are not edited. Removing a root pattern does not imply no other rule tracks that path.
+- Edits are not staged and do not convert existing files/commits. LFS cleaning during stage/commit remains incomplete. Draft text participates in preferences leave protection.
+- Tests/builds not run. TODO: first attributes file, comment/CRLF/no-final-newline preservation, duplicate/add/no-op/remove, permission preservation, changed digest and index, corrupt/oversized file, invalid patterns, failure before/after atomic replacement, backup sync/disk-full, native confirmation cancel, stale UI/reload, draft leave guard, macOS/Windows.
