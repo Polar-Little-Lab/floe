@@ -173,7 +173,7 @@ pub(super) mod write_isolation_tests {
         let (_temp,main,first,_second)=fixture();
         let before=fs::read(main.join(".git/index")).unwrap();
         let mut session=Session::new(first.clone()).unwrap();let snapshot=session.snapshot().unwrap();
-        assert!(session.mutate(&snapshot.revision,Action::CreateBranch{name:"unsupported".into()}).is_err());
+        assert!(session.mutate(&snapshot.revision,Action::Checkout{name:"unsupported".into()}).is_err());
         assert_eq!(fs::read(main.join(".git/index")).unwrap(),before);
         assert!(!Layout::read(&first).unwrap().private.join("index.lock").exists());
     }

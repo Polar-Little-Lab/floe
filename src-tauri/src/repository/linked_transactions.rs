@@ -1,4 +1,4 @@
-//! Direct transaction tests; session/UI writes stay gated until recovery routing is migrated.
+//! Linked transaction recovery and supported public session operations.
 use super::*;
 fn preserved(main:&Path,other:&Path)->Vec<Vec<u8>> {
     let a=layout::Layout::read(main).unwrap();let b=layout::Layout::read(other).unwrap();
@@ -111,7 +111,7 @@ fn public_linked_stage_unstage_selection_commit_preserves_other_worktrees(){
     let unstaged=session.mutate(&staged.revision,Action::UnstageFiles{file_ids:vec![staged.changes[0].id.clone()]}).unwrap();assert!(!unstaged.changes[0].staged);
     let staged=session.mutate(&unstaged.revision,Action::StageFiles{file_ids:vec![unstaged.changes[0].id.clone()]}).unwrap();
     let committed=session.mutate(&staged.revision,Action::Commit{message:"public linked".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()}).unwrap();assert!(committed.changes.is_empty());assert_eq!(open(&main).unwrap().head().unwrap().target(),main_tip);assert_eq!(preserved(&main,&other),before);
-    for action in [Action::CreateBranch{name:"blocked".into()},Action::AmendCommit{message:"blocked".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()}] {assert_eq!(session.mutate(&committed.revision,action).err().unwrap(),"UNSUPPORTED_LINKED_OPERATION");}
+    for action in [Action::Checkout{name:"blocked".into()},Action::SaveStash{message:"blocked".into(),include_untracked:false}] {assert_eq!(session.mutate(&committed.revision,action).err().unwrap(),"UNSUPPORTED_LINKED_OPERATION");}
 }
 #[test]
 fn linked_policy_blocks_attributes_hooks_private_config_and_duplicate_checkout(){
@@ -142,4 +142,42 @@ fn public_linked_partial_staging_roundtrip_and_stale_refusal(){
         let reverse=session.diff(&after.revision,&id,true).unwrap();session.mutate(&after.revision,action(&reverse,true)).unwrap();assert_eq!(blob(&repo),base.as_bytes());
         assert_eq!(fs::read(first.join("hello.txt")).unwrap(),changed.as_bytes());assert_eq!(preserved(&main,&other),before);
     }
+}
+
+#[test]
+fn linked_branch_create_rename_delete_preserves_other_checkouts() {
+    let (_temp,main,first,other)=layout::write_isolation_tests::fixture();
+    let before=preserved(&main,&other);
+    let index=fs::read(layout::private_file(&first,"index").unwrap()).unwrap();
+    let mut session=Session::new(first.clone()).unwrap();
+    let initial=session.snapshot().unwrap();
+    let created=session.mutate(&initial.revision,Action::CreateBranch{name:"temporary".into()}).unwrap();
+    let renamed=session.mutate(&created.revision,Action::RenameBranch{name:"temporary".into(),new_name:"renamed".into()}).unwrap();
+    assert_eq!(renamed.branch,initial.branch);
+    let deleted=session.mutate(&renamed.revision,Action::DeleteBranch{name:"renamed".into()}).unwrap();
+    let current=session.mutate(&deleted.revision,Action::RenameBranch{name:deleted.branch.clone(),new_name:"linked-renamed".into()}).unwrap();
+    assert_eq!(current.branch,"linked-renamed");
+    assert!(!current.recovery_pending);
+    assert_eq!(fs::read(layout::private_file(&first,"HEAD").unwrap()).unwrap(),b"ref: refs/heads/linked-renamed\n");
+    assert_eq!(fs::read(layout::private_file(&first,"index").unwrap()).unwrap(),index);
+    assert_eq!(preserved(&main,&other),before);
+}
+#[test]
+fn linked_untrack_keeps_working_bytes_and_unstage_restores_index_entry() {
+    let (_temp,main,first,other)=layout::write_isolation_tests::fixture();
+    let before=preserved(&main,&other);
+    fs::write(first.join("hello.txt"),b"private working edit\n").unwrap();
+    let mut session=Session::new(first.clone()).unwrap();let initial=session.snapshot().unwrap();
+    let original=open(&first).unwrap().index().unwrap().get_path(Path::new("hello.txt"),0).unwrap().id;
+    let removed=session.mutate(&initial.revision,Action::UntrackFile{file_id:file_id("hello.txt")}).unwrap();
+    assert!(open(&first).unwrap().index().unwrap().get_path(Path::new("hello.txt"),0).is_none());
+    assert_eq!(fs::read(first.join("hello.txt")).unwrap(),b"private working edit\n");
+    session.mutate(&removed.revision,Action::Unstage{file_id:file_id("hello.txt")}).unwrap();
+    assert_eq!(open(&first).unwrap().index().unwrap().get_path(Path::new("hello.txt"),0).unwrap().id,original);
+    assert_eq!(preserved(&main,&other),before);
+    let snap=session.snapshot().unwrap();let staged=session.mutate(&snap.revision,Action::StageAll).unwrap();
+    let staged_index=fs::read(layout::private_file(&first,"index").unwrap()).unwrap();
+    assert!(session.mutate(&staged.revision,Action::UntrackFile{file_id:file_id("hello.txt")}).unwrap_err().starts_with("UNTRACK_STAGED_CHANGES"));
+    assert_eq!(fs::read(layout::private_file(&first,"index").unwrap()).unwrap(),staged_index);
+    assert_eq!(fs::read(first.join("hello.txt")).unwrap(),b"private working edit\n");
 }

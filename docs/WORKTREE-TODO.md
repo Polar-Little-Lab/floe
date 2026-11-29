@@ -153,3 +153,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Native scope enum derives escaped rules from the selected opaque file ID rather than accepting arbitrary patterns. File/directory patterns are root-anchored, extension patterns match across directories. Root-level directory scope and absent extensions are rejected. Native approval displays the exact rule and explains that tracked files are unchanged.
 - Main and supported linked worktrees share existing stale-state, .gitignore-content, size, filesystem and publication handling. Directory/extension ignore does not remove tracked files or auto-stage .gitignore. Ignore + Untrack remains separate operations.
 - TODO: submenu mouse/Enter/ArrowRight/ArrowLeft/Escape and focus return; viewport edges and scrolling; main/linked rules compared against Git check-ignore; nested folders, final extensions, dotfiles, glob characters/spaces; tracked/staged-file refusal; cancellation, stale state, disk/permission failures; existing special-path regressions and macOS/Windows compilation. No tests/builds run.
+
+## Native regression scenarios added — 2026-11-30
+
+- Updated obsolete linked-write refusal cases to exercise still-unsupported checkout/stash actions instead of now-supported branch creation/amend.
+- Added public-session linked branch create → noncurrent rename → delete → current rename, checking private HEAD and preservation of current index/main/sibling checkout bytes.
+- Added linked stop-tracking → unstage roundtrip, checking worktree-byte preservation and original index blob restoration, plus refusal of staged-only content with byte-exact index preservation.
+- These new tests are source additions and have not run. CI run 46316071126 validates the earlier fe853d9 snapshot; it does not contain these new cases. No local Rust build/test performed.
