@@ -1,0 +1,34 @@
+# FLOE non-AI completion gates
+
+Updated 2026-11-29 from the current source and feature-specific TODOs. This is a scope ledger, not a completion percentage. A visible screen or passing unit test does not establish end-to-end functionality. AI is excluded. All screens must follow captured GitKraken composition and reuse shared components; implementation and native acceptance are separate requirements.
+
+## Current integration work
+
+- PR #3: Launchpad controls/search/navigation and saved-view condition preservation. Browser layout and frontend regressions recorded in LAUNCHPAD-VIEW-SETTINGS-TODO.md; native CI must pass before merge.
+- PR #4: settings draft protection across navigation/shutdown, busy guards and external UI preference reconciliation. See PREFERENCES-DRAFTS-TODO.md for supported panels and remaining native/indirect-navigation coverage.
+- Public preview v0.1.0-devtest.6 does not contain these unmerged changes. No new release is implied by source commits.
+
+## Required feature groups, in user priority order
+
+| Group | Current source evidence | Completion gate and remaining scope |
+| --- | --- | --- |
+| PR / Issue create, edit, review, approve, merge | ProviderItemPanel, ProviderConversation, ProviderDiscussion, ProviderMetadata, ProviderMergePanel, ProviderChecks | GitHub flows are present; verify each action against a disposable remote, including permission failures, stale heads, cancelled native approval, draft retention and partial/uncertain outcomes. Other provider integrations are explicitly unavailable. See LAUNCHPAD-TODO.md. |
+| Worktree writes, remove, prune | repository/worktrees.rs, WorktreesDialog, WorktreeRemovalDialog | Linked-worktree operations and removal backups have source implementations. Verify independent worktree/index ownership, lock/prune preflight and recovery after each mutation boundary on both platforms. Automatic restoration of removal backups is not implemented. See WORKTREE-TODO.md. |
+| Advanced Git | RebaseDialog, ReplaySequenceDialog, GitflowPanel and repository/rebase modules | Rebase/replay/Gitflow paths exist, with partial-flow recovery constraints. Commit/tag signing is not implemented; Commit Signing preferences remain disabled. Verify conflict, continue/skip/abort, stale refs and interrupted operations; Gitflow completion is not an atomic transaction. See GITFLOW-TODO.md. |
+| LFS object transfer, checkout, locks | LfsBatchTransferPanel, LfsCheckoutPreview, repository/lfs/* | Transfer/cache/upload-record flows exist. Checkout preview and an internal preparation primitive exist, but no worktree publication/IPC execution is exposed. Implement transactional checkout and recovery before enabling its button. Remote LFS lock operations and track/untrack remain required. See LFS-TODO.md. |
+
+## Cross-cutting unfinished scope
+
+- Settings: SSH preferences, signing, in-app terminal, automatic fetch and submodule update remain unavailable. External diff/merge tool preferences are disabled. Do not enable placeholders without native implementations.
+- Provider scope: GitHub.com currently has implemented integration paths; GitLab, Bitbucket, Azure and others are not completed by rendering their names. Team/shared workspace service is unavailable.
+- UI: reference parity is not complete. Validate Settings, Launchpad, repository navigation, dialogs and failure states against checked-in captures; screenshots in reports are evidence of specific states only.
+- Recovery: synthetic disk-full and interrupted-operation tests do not prove every data-writing path. Keep per-operation backup/journal/retry requirements; never retry uncertain remote writes automatically.
+- Distribution: builds run only in CI. Developer tools, screenshots and skills stay out of shipped runtime resources. macOS signing/notarization is separate from installed-app acceptance; Windows signing is not configured.
+
+## Acceptance record required for each feature
+
+Record source SHA, platform, test/interaction evidence, normal result, cancellation, stale state, permission/disk failure, interruption/recovery and known limits. Use disposable repositories/remotes for mutations. A CI build proves compilation/package gates, not visual parity or remote-provider behavior. No global complete/perfect claim until every required group and cross-cutting gate is evidenced.
+
+## Next implementation priority after current PR integration
+
+Return to the remaining feature groups above instead of extending settings polish indefinitely. Start with an audit of PR/Issue end-to-end action coverage, then worktree recovery gaps, advanced Git/signing, and LFS transactional checkout/locks. Keep implementation batches reviewable and run grouped checks rather than restarting CI after every small change.
