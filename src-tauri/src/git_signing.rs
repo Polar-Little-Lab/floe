@@ -35,8 +35,7 @@ impl Gpg {
   file.write_all(armor.as_bytes()).map_err(|_|"SIGNING_TEMP_FAILED")?;drop(file);
   let mut verify=self.command(&program,directory.path());
   verify.args(["--status-fd","1","--verify","--"]).arg(&signature).arg(&input);
-  let status=String::from_utf8(run(verify,directory.path(),&cancelled)?).map_err(|_|"INVALID_SIGNING_STATUS")?;
-  let result=verified_status(&status)?;
+  let result=verify_output(run_output(verify,directory.path(),&cancelled)?)?;
   if !result.fingerprint.eq_ignore_ascii_case(&self.fingerprint)&&!result.primary_fingerprint.as_ref().is_some_and(|key|key.eq_ignore_ascii_case(&self.fingerprint)){return Err("SIGNING_KEY_MISMATCH".into());}
   if cancelled(){return Err("SIGNING_CANCELLED".into());}Ok(armor)
  }
@@ -51,8 +50,7 @@ impl Gpg {
   fs::write(&signature,armor).map_err(|_|"SIGNING_TEMP_FAILED")?;
   let mut command=self.command(&program,directory.path());
   command.args(["--status-fd","1","--verify","--"]).arg(&signature).arg(&input);
-  let status=String::from_utf8(run(command,directory.path(),&cancelled)?).map_err(|_|"INVALID_SIGNING_STATUS")?;
-  let result=verified_status(&status)?;
+  let result=verify_output(run_output(command,directory.path(),&cancelled)?)?;
   if cancelled(){return Err("SIGNING_CANCELLED".into());}
   Ok(result)
  }
@@ -60,7 +58,17 @@ impl Gpg {
 }
 fn verified_status(status:&str)->Result<Verification>{
  let records:Vec<_>=status.lines().filter_map(|line|line.strip_prefix("[GNUPG:] ")).collect();
- if records.iter().any(|line|matches!(line.split_whitespace().next(),Some("BADSIG"|"ERRSIG"|"EXPSIG"|"EXPKEYSIG"|"REVKEYSIG"|"NO_PUBKEY"|"FAILURE"))){return Err("SIGNATURE_NOT_VALID".into());}
+ // Prefer the actionable specific status over ERRSIG/FAILURE that may accompany it.
+ for (token,message) in [
+  ("NO_PUBKEY","SIGNATURE_PUBLIC_KEY_MISSING: the public key is not in the local keyring; no key was downloaded"),
+  ("REVKEYSIG","SIGNATURE_KEY_REVOKED: the signing key has been revoked"),
+  ("EXPKEYSIG","SIGNATURE_KEY_EXPIRED: the signing key has expired"),
+  ("EXPSIG","SIGNATURE_EXPIRED: the signature has expired"),
+  ("BADSIG","SIGNATURE_BAD: the signature does not match this Git object"),
+  ("NODATA","SIGNATURE_UNREADABLE: GPG could not read OpenPGP signature data"),
+  ("ERRSIG","SIGNATURE_UNVERIFIABLE: GPG could not verify this signature"),
+  ("FAILURE","SIGNATURE_VERIFICATION_FAILED: GPG reported a verification error"),
+ ] {if records.iter().any(|line|line.split_whitespace().next()==Some(token)){return Err(message.into());}}
  let valid:Vec<_>=records.iter().filter_map(|line|line.strip_prefix("VALIDSIG ")).collect();
  if valid.len()!=1{return Err("SIGNING_VERIFICATION_FAILED".into());}
  let fields:Vec<_>=valid[0].split_whitespace().collect();
@@ -68,7 +76,19 @@ fn verified_status(status:&str)->Result<Verification>{
  if !(fields.len()==9||fields.len()==10)||!fingerprint(fields[0])||fields.get(9).is_some_and(|key|!fingerprint(key)){return Err("INVALID_SIGNING_STATUS".into());}
  Ok(Verification{fingerprint:fields[0].to_ascii_uppercase(),primary_fingerprint:fields.get(9).map(|key|key.to_ascii_uppercase())})
 }
-fn run(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<Vec<u8>>{
+struct ProcessOutput {success:bool,bytes:Vec<u8>}
+fn verify_output(output:ProcessOutput)->Result<Verification>{
+ let status=String::from_utf8(output.bytes).map_err(|_|"INVALID_SIGNING_STATUS")?;
+ let result=verified_status(&status)?;
+ if !output.success{return Err("SIGNATURE_VERIFICATION_FAILED: GPG did not finish successfully".into());}
+ Ok(result)
+}
+fn run(command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<Vec<u8>>{
+ let output=run_output(command,directory,cancelled)?;
+ if !output.success{return Err("SIGNING_FAILED: check the selected GPG key and native pinentry".into());}
+ Ok(output.bytes)
+}
+fn run_output(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<ProcessOutput>{
  if cancelled(){return Err("SIGNING_CANCELLED".into());}
  let mut output=tempfile::NamedTempFile::new_in(directory).map_err(|_|"SIGNING_TEMP_FAILED")?;
  command.stdout(Stdio::from(output.as_file().try_clone().map_err(|_|"SIGNING_TEMP_FAILED")?));
@@ -77,15 +97,25 @@ fn run(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<V
   if cancelled()||started.elapsed()>Duration::from_secs(90)||output.as_file().metadata().map(|m|m.len()>65536).unwrap_or(true){let _=child.kill();let _=child.wait();return Err(if cancelled(){"SIGNING_CANCELLED"}else{"SIGNING_TIMEOUT_OR_OUTPUT_LIMIT"}.into());}
   match child.try_wait(){Ok(Some(status))=>break status,Ok(None)=>std::thread::sleep(Duration::from_millis(50)),Err(_)=>{let _=child.kill();let _=child.wait();return Err("SIGNING_PROCESS_FAILED".into());}}
  };
- if !status.success(){return Err("SIGNING_FAILED: check the selected GPG key and native pinentry".into());}
  output.as_file_mut().seek(SeekFrom::Start(0)).map_err(|_|"SIGNING_READ_FAILED")?;
  let mut bytes=Vec::new();output.as_file_mut().take(65537).read_to_end(&mut bytes).map_err(|_|"SIGNING_READ_FAILED")?;
- if bytes.len()>65536{return Err("SIGNING_OUTPUT_LIMIT".into());}Ok(bytes)
+ if bytes.len()>65536{return Err("SIGNING_OUTPUT_LIMIT".into());}Ok(ProcessOutput{success:status.success(),bytes})
 }
 
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test]
+ fn failed_process_never_becomes_verified_and_missing_key_is_actionable(){
+  let bytes=format!("[GNUPG:] VALIDSIG {} 2026-11-30 1795996800 0 4 0 1 8 00\n","A".repeat(40)).into_bytes();
+  assert!(verify_output(ProcessOutput{success:false,bytes:bytes.clone()}).is_err());
+  assert!(verify_output(ProcessOutput{success:true,bytes}).is_ok());
+  let missing=b"[GNUPG:] ERRSIG 1234 1 8 00 1 9\n[GNUPG:] NO_PUBKEY 1234\n".to_vec();
+  assert!(verify_output(ProcessOutput{success:false,bytes:missing}).unwrap_err().starts_with("SIGNATURE_PUBLIC_KEY_MISSING:"));
+  for (token,code) in [("BADSIG","SIGNATURE_BAD:"),("REVKEYSIG","SIGNATURE_KEY_REVOKED:"),("EXPKEYSIG","SIGNATURE_KEY_EXPIRED:"),("EXPSIG","SIGNATURE_EXPIRED:"),("NODATA","SIGNATURE_UNREADABLE:")] {
+   assert!(verified_status(&format!("[GNUPG:] {token} 1234\n")).unwrap_err().starts_with(code));
+  }
+ }
  #[test]
  fn verification_requires_one_valid_fingerprint_and_rejects_revocation() {
   let key="A".repeat(40);let primary="B".repeat(40);
