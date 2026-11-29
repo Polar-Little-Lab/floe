@@ -27,7 +27,7 @@
 .launchpad-navigation-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1}
 .launchpad-scope{display:flex;align-items:center;gap:5px;flex-shrink:0;padding-bottom:8px}
-.launchpad-scope>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
+.launchpad-scope>button,.launchpad-scope>.settings-popover>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
 .launchpad-scope>button[aria-pressed=true]{background:var(--selected)}
 .launchpad-view-settings{border:1px solid var(--line);background:var(--panel);padding:16px 20px;margin-bottom:18px}
 .launchpad-view-settings h3{margin-top:0}.launchpad-view-settings p{color:var(--muted)}
