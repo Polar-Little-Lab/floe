@@ -6,7 +6,8 @@ Reference composition: design/reference/screenshots/live/012-preferences-general
 
 ## Remaining integration
 - App-level Launchpad and existing repository-tab navigation, settings reopening, Gitflow handoff, applying a commit template and editing repository identity now use the shared leave coordinator. The first requested transition is retained until Keep editing or Discard; later clicks cannot replace it. Global Escape from the top bar uses the coordinator too.
-- New repository open/initialization/clone and application/window-close paths still need an audit; do not claim complete navigation coverage.
+- Opening the repository chooser (including its initialize/clone modes) and closing an existing repository tab now pass through the coordinator before leaving Preferences. Native shutdown requests also pass through it before existing draft/workspace flush. Keep editing sends a negative shutdown acknowledgement so a later quit can be retried. A second request while confirmation is already pending is rejected rather than left waiting.
+- Audit remaining indirect repository activations (worktree/submodule/open-path callbacks) and OS-forced termination separately; force quit cannot be intercepted.
 - Gitflow and other panels are not yet registered. Identity reload/reset and explicit template reset retain their current behavior.
 - UI preferences refreshed externally still reset the local draft; conflict handling is not implemented.
 
@@ -21,3 +22,7 @@ Reference composition: design/reference/screenshots/live/012-preferences-general
 ## Coordinator checks
 
 TypeScript no-emit and the existing 57-file / 193-test frontend suite passed after integration on 2026-11-29. This suite does not exercise the new interactive coordinator. TODO: dirty settings → each handoff → Keep editing causes no repository/request/draft mutation; Discard executes the chosen transition once; repeated navigation keeps the initial destination; General Save and Open Launchpad does not prompt for the just-saved General draft, but still protects dirty fields in another category.
+
+### Exit/chooser scenarios
+
+TODO: dirty settings → native quit → Keep editing → quit again → Discard; confirm existing commit/workspace drafts still flush before exit. Test another operation starting while the confirmation is open (quit must remain blocked), two quit requests, chooser open cancellation, close current/background repository tab, initialize and clone after leaving settings. No new window-destroy permission or shutdown bypass is added. TypeScript no-emit and diff checks passed after this integration; native interaction remains unverified.

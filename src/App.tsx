@@ -287,10 +287,18 @@ export default function App(){
  const saveCurrentDraft=async()=>{if(!isDemo){const draft=currentDraft();drafts.current.set(repo.repoId,draft);await draftStore.current.save(repo.repoId,draft);}};
  shutdownHandler.current=async(id:string)=>{
   if(operation.current){setError('Finish the current operation before quitting.');await api.finishShutdown(id,false);return;}
+  await new Promise<void>((resolve,reject)=>{
+   const proceed=async()=>{
+  if(operation.current){setError('Finish the current operation before quitting.');await api.finishShutdown(id,false);return;}
   operation.current=true;setBusy(true);setQuitting(true);setError('');
   try {await flushBeforeExit(async()=>{await saveCurrentDraft();await saveWorkspace();},saved=>api.finishShutdown(id,saved));}
   catch(e){setError(`App remains open because the draft could not be saved: ${String(e)}`);}
   finally {operation.current=false;setBusy(false);setQuitting(false);}
+   };
+   const perform=()=>{void proceed().then(resolve,reject);};
+   const cancel=()=>{void api.finishShutdown(id,false).then(()=>resolve(),reject);};
+   if(settingsLeaveGuard.current)settingsLeaveGuard.current(perform,cancel);else perform();
+  });
  };
  useEffect(()=>{
   if(!native)return;
@@ -324,9 +332,9 @@ export default function App(){
   else {const draft=drafts.current.get(id);if(draft)await draftStore.current.save(id,draft);}
   await api.close(id);setTabs(previous=>previous.filter(t=>t.repoId!==id));drafts.current.delete(id);setClosingTab(null);
  });
- const requestCloseTab=(id:string)=>{const draft=id===repo.repoId?currentDraft():drafts.current.get(id);if(hasCommitDraft(draft))setClosingTab(id);else void closeTab(id);};
+ const requestCloseTab=(id:string)=>leavePreferences(()=>{setSettings(false);const draft=id===repo.repoId?currentDraft():drafts.current.get(id);if(hasCommitDraft(draft))setClosingTab(id);else void closeTab(id);});
  const loadRecent=(forget:string|null=null)=>run(async()=>{try{const result=await api.recent(forget);setRecent(result.paths);setRecentWarning(result.warning?`최근 목록 저장 실패: ${result.warning}`:'');}catch(e){setRecent([]);setRecentWarning(`최근 목록을 읽거나 저장하지 못했습니다. 경로로 열기는 계속 사용할 수 있습니다. ${String(e)}`);}});
- const open=()=>{if(!native){setNotice('실제 저장소는 데스크톱 앱에서 열 수 있습니다.');return;}setError('');setOpenMode('open');setOpenDialog(true);void loadRecent();};
+ const open=()=>{if(!native){setNotice('실제 저장소는 데스크톱 앱에서 열 수 있습니다.');return;}leavePreferences(()=>{setSettings(false);setError('');setOpenMode('open');setOpenDialog(true);void loadRecent();});};
  const openRepository=(path?:string)=>run(async()=>{const s=await(path===undefined?api.open():api.openPath(path));if(s){await activate(s);setOpenDialog(false);setLaunchpad(false);setRepositoryPath('');setNotice('로컬 저장소를 열었습니다.');}else setNotice('저장소 열기를 취소했습니다.');});
  const cloneRepository=(url:string,branch:string)=>run(async()=>{const s=await api.clone(repositoryPath,url,branch);if(s){await activate(s);setOpenDialog(false);setRepositoryPath('');setNotice(s.headOid?'저장소를 복제했습니다.':'저장소를 복제했습니다. 원격 기본 브랜치가 없어 작업 파일은 아직 없습니다.');}else setNotice('저장소 복제를 취소했습니다.');});
  const openPushTarget=(snapshot:Snapshot,name:string)=>{const target=pushTargetFor(snapshot,name);if(target){setError('');setPushTarget(target);}};
