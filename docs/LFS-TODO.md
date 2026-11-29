@@ -306,3 +306,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Added guarded native LFS staging candidate read, using the same indexed-pointer/canonical-attribute predicate as actual cleaning. Revalidates the repository revision before/after scanning and returns current unstaged file IDs only.
 - Batch command now reviews new tracked files and conversions as well as existing pointers. Renderer never decides tracking from filename alone; actual mutation rechecks eligibility. No cache/index writes occur during discovery.
 - TODO: mixed ordinary/new/existing-pointer/deleted paths, attribute changes during review, empty selection, unsupported mode, large repository performance, candidate/mutation agreement, IPC registration, compile and macOS/Windows. No tests/builds executed.
+
+## Staged-tree LFS commit preflight (2026-11-29, unverified; capability not yet enabled)
+
+- Added staged-attributes validation and index-only tracking resolution, separate from working-tree matching. Every indexed LFS target must be a regular pointer blob. New/changed pointers require a hash/size-verified local cache object; unchanged HEAD pointers do not require fetching existing remote content.
+- Reuses bounded canonical attribute parsing and isolated attribute resolution without executing filters. Conflicts/unsupported attribute blobs are rejected. Commit UI/native capability integration and batched resolver performance remain pending; this is not yet usable LFS commit support.
+- TODO: staged versus unstaged attributes, new/changed/unchanged pointers, malformed/raw blobs, missing/corrupt cache, unborn/amend, large index/performance, source/index races, disk errors, compile and macOS/Windows. No tests/builds executed.
