@@ -237,3 +237,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Saves timestamp, matching path-lock count, selected-credential ownership count and presence of the original release target ID beside the request. The repository lease and exact request-byte comparison prevent attaching an observation to a changed request.
 - UI distinguishes current observed state from proof of the earlier request's outcome. Observation neither retries nor clears the pending gate; explicit review remains separate. Existing observations survive restart.
 - Tests/builds/remote requests not run. TODO: absent/present/other-owner states, changed credentials, path lock recreated under a different ID, pagination changes, incomplete scan, failed observation publication, stale request, malformed sidecar, restart display, native cancel, both platforms.
+
+## Restart recovery visibility (2026-11-29, unverified)
+
+- Remote lock panel reads the local pending request after the parent panel's initial read completes, without network access or requiring an endpoint field. Explicit Reload local lock request works independently of server listing.
+- Lock creation/release stays disabled until local status is successfully read. Read errors have a separate persistent explanation; changing server-list modes no longer clears that protection. Every write/inspection/review refreshes local status through the same reader.
+- Tests/builds not run. TODO: restart with pending request and empty endpoint, corrupted/permission-denied local record, explicit retry, initial read ordering alongside index scan, native cancel and no-record state, both platforms.
