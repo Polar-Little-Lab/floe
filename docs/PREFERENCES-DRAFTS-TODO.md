@@ -46,3 +46,7 @@ Four focused merge tests passed: clean refresh, unrelated changes, same-field co
 ## Grouped regression after settings integration
 
 On 2026-11-29, the full frontend suite passed 59 files / 204 tests after Gitflow/busy integration and UI draft reconciliation. No local application build. Native CI and installed-app acceptance are separate gates and remain outstanding for this source version.
+
+## Identity reload and clear
+
+Reload identity and Clear saved identity now confirm before discarding edited name/email fields. Failed native reads/writes preserve input; successful operations apply returned state once. A synchronous latch prevents duplicate calls, and completed operations do not notify the parent after unmount. Initial identity loading blocks departure and Reload until the read settles; failures allow a manual retry. TypeScript no-emit passed. TODO: dirty reload keep/discard, read failure retaining fields, dirty clear cancellation/failure, successful clear, repeated clicks, initial read failure/retry, and native shutdown during an identity operation. No developer-machine identity was modified.
