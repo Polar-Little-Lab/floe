@@ -166,6 +166,7 @@ pub struct Snapshot {
     pub graph_page_size: usize,
     pub graph_window_size: usize,
     pub write_block: Option<String>,
+    pub lfs_checkout_block: Option<String>,
     pub recovery_pending: bool,
     pub linked_local_writes: bool,
     pub head_oid: Option<String>,
@@ -493,7 +494,9 @@ fn check_tree(dir: &Path, count: &mut usize, attrs: &mut bool, depth: usize) -> 
     }
     Ok(())
 }
-fn validate(root: &Path) -> Result<Option<String>> {
+fn validate(root: &Path) -> Result<Option<String>> {validate_operation(root,false)}
+fn validate_lfs_checkout(root:&Path)->Result<Option<String>> {validate_operation(root,true)}
+fn validate_operation(root: &Path, lfs_checkout:bool) -> Result<Option<String>> {
     let layout = layout::Layout::read(root)?;
     if layout.linked && !layout.submodule {
         validate(layout.common.parent().ok_or("INVALID_WORKTREE_LINK")?)?;
@@ -527,8 +530,9 @@ fn validate(root: &Path) -> Result<Option<String>> {
     let mut count = 0;
     let mut attrs = false;
     check_tree(root, &mut count, &mut attrs, 0)?;
-    let complex =
-        attrs || git.join("info/attributes").exists() || config_policy::requires_read_only(&config);
+    let complex = if lfs_checkout {
+        !lfs::checkout_policy::config_supported(&config)||((attrs||git.join("info/attributes").exists())&&!lfs::checkout_policy::attributes_supported(root,&git)?)
+    }else{attrs || git.join("info/attributes").exists() || config_policy::requires_read_only(&config)};
     let active_hooks = git
         .join("hooks")
         .read_dir()
@@ -927,6 +931,7 @@ impl Session {
             graph_offset: self.graph_offset,
             graph_page_size: self.graph_page_size,
             graph_window_size: self.graph_window_size,
+            lfs_checkout_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_lfs_checkout(&self.root)?},
             write_block,
             recovery_pending,
             linked_local_writes,
@@ -1502,7 +1507,7 @@ impl Session {
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || validate(&self.root)?.is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }

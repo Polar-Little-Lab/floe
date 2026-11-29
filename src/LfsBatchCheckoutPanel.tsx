@@ -10,7 +10,7 @@ export function LfsBatchCheckoutPanel({catalog,snapshot,disabled,onRun,onSnapsho
  const active=useRef(false),mounted=useRef(true),stop=useRef(false),request=useRef<string|null>(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;stop.current=true;if(request.current)void api.cancelLfsDownload(request.current).catch(()=>{});};},[]);
  const start=async()=>{
-  if(disabled||active.current||snapshot.write_block||catalog.skippedNonUtf8||!catalog.pointerPaths)return;
+  if(disabled||active.current||(snapshot.lfsCheckoutBlock===undefined?snapshot.writeBlock:snapshot.lfsCheckoutBlock)||catalog.skippedNonUtf8||!catalog.pointerPaths)return;
   const address=endpoint.trim();
   if(mode==='pull'){try{const url=new URL(address);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw new Error();}catch{setMessage('Enter an HTTPS LFS base URL without credentials, query or fragment.');return;}}
   active.current=true;stop.current=false;setRunning(true);setStopping(false);setRows([]);setMessage('');
@@ -60,8 +60,8 @@ export function LfsBatchCheckoutPanel({catalog,snapshot,disabled,onRun,onSnapsho
  return <section className="lfs-pointer-notice" aria-label="Checkout indexed LFS files"><h3>{mode==='pull'?'Pull':'Checkout'} all indexed LFS files</h3><FilterSelect label="LFS working file operation" placeholder="Choose operation" value={mode} disabled={disabled||running} options={[{value:'checkout',label:'Checkout cached files'},{value:'pull',label:'Pull missing objects and checkout'}]} onChange={value=>{if(value==='checkout'||value==='pull'){setMode(value);setRows([]);setMessage('');}}}/><p>{catalog.pointerPaths} paths from the complete index scan, including filtered-out paths. Cached objects are verified before use. Each file still requires native confirmation. Completed files remain if a later file fails.</p>
   {mode==='pull'&&<><p>Downloads missing objects, then checks out each eligible path. Existing corrupt cache entries stop the operation. Each network destination requires native approval. Git branches and refs are unchanged.</p><label>LFS server URL <input type="url" value={endpoint} placeholder="https://host/owner/repository.git/info/lfs" disabled={disabled||running} onChange={event=>setEndpoint(event.target.value)}/></label></>}
   {catalog.skippedNonUtf8>0&&<p role="alert">The scan omitted non-UTF-8 paths. Whole-index checkout is unavailable.</p>}
-  {snapshot.write_block&&<p role="status">{snapshot.write_block}</p>}
-  <button disabled={disabled||running||!!snapshot.write_block||catalog.skippedNonUtf8>0||!catalog.pointerPaths||(mode==='pull'&&!endpoint.trim())} onClick={()=>void start()}>{rows.length?'Start new batch':mode==='pull'?'Pull indexed files':'Checkout indexed files'}</button>
+  {(snapshot.lfsCheckoutBlock===undefined?snapshot.writeBlock:snapshot.lfsCheckoutBlock)&&<p role="status">{(snapshot.lfsCheckoutBlock===undefined?snapshot.writeBlock:snapshot.lfsCheckoutBlock)}</p>}
+  <button disabled={disabled||running||!!(snapshot.lfsCheckoutBlock===undefined?snapshot.writeBlock:snapshot.lfsCheckoutBlock)||catalog.skippedNonUtf8>0||!catalog.pointerPaths||(mode==='pull'&&!endpoint.trim())} onClick={()=>void start()}>{rows.length?'Start new batch':mode==='pull'?'Pull indexed files':'Checkout indexed files'}</button>
   {running&&<button disabled={stopping} onClick={()=>void cancel()}>{stopping?'Stopping…':'Stop checkout batch'}</button>}
   {!!rows.length&&<><p role="status">{complete}/{catalog.pointerPaths} files complete</p><div className="selected-file-review">{rows.slice(-200).map(row=><p key={row.path}>{row.path} · {row.state}{row.detail&&<> · {row.detail}</>}</p>)}</div>{rows.length>200&&<p>Showing the most recent 200 file results.</p>}</>}
   {message&&<p role="status">{message}</p>}

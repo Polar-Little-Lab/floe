@@ -39,7 +39,7 @@ fn archive(root:&Path,directory:&Path)->Result<()> {
 pub(super) fn execute<F:Fn()->bool>(session:&mut Session,revision:&str,path:&str,oid:&str,size:&str,cancelled:&F)->Result<()> {
  if pending(&session.root){return Err("LFS_CHECKOUT_RECOVERY_REQUIRED".into());}
  let snapshot=session.fresh(revision)?;
- if let Some(reason)=snapshot.write_block{return Err(format!("READ_ONLY: {reason}"));}
+ if let Some(reason)=snapshot.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
  let prepared=super::checkout_prepare::prepare(session,revision,path,oid,size,cancelled)?;
  let destination=rel(&session.root,Path::new(path))?;
  let parent=destination.parent().ok_or("INVALID_LFS_CHECKOUT_PATH")?;
