@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod exclusive_rename;
+mod git_signing;
 mod named_workspaces;
 mod lfs_transfer;
 mod workspace_wips;

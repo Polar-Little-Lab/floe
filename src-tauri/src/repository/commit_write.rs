@@ -35,6 +35,13 @@ pub(super) fn execute(
     email: &str,
     amend: bool,
 ) -> Result<()> {
+    execute_with_signer(session,repo,revision,message,author,email,amend,None)
+}
+#[allow(clippy::too_many_arguments,dead_code)]
+pub(super) fn execute_with_signer(
+    session:&mut Session,repo:&Repository,revision:&str,message:&str,author:&str,email:&str,amend:bool,
+    signer:Option<&mut dyn FnMut(&[u8])->Result<String>>,
+)->Result<()> {
     if message.trim().is_empty()
         || message.len() > 10000
         || message.contains('\0')
@@ -89,20 +96,15 @@ pub(super) fn execute(
         .map(|id| repo.find_commit(id).map_err(err))
         .collect::<Result<_>>()?;
     let parents: Vec<_> = parent_commits.iter().collect();
-    let new = repo
-        .commit(
-            None,
-            if amend {
-                original_author.as_ref().unwrap()
-            } else {
-                &signature
-            },
-            &signature,
-            &message,
-            &tree,
-            &parents,
-        )
-        .map_err(err)?;
+    let commit_author=if amend {original_author.as_ref().unwrap()}else{&signature};
+    let new=if let Some(sign)=signer {
+        let buffer=repo.commit_create_buffer(commit_author,&signature,&message,&tree,&parents).map_err(err)?;
+        let content=std::str::from_utf8(buffer.as_ref()).map_err(err)?;
+        let armor=sign(content.as_bytes())?;
+        // Recheck after pinentry/signing before writing the signed object and journal.
+        session.fresh(revision)?;
+        repo.commit_signed(content,&armor,None).map_err(err)?
+    }else{repo.commit(None,commit_author,&signature,&message,&tree,&parents).map_err(err)?};
     session.fresh(revision)?;
     let record = Record {
         version: 1,
