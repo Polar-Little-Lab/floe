@@ -689,7 +689,7 @@ impl Session {
         let linked_signed_local_writes=layout.linked&&!layout.submodule&&!recovery_pending&&linked_writes::signing_policy(&self.root)?.is_none();
         let linked_local_writes=layout.linked&&!layout.submodule&&linked_policy.is_none()&&!recovery_pending;
         let write_block = if layout.linked&&!layout.submodule {
-            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit, Amend, branch creation and tag writes are available. Other writes are not implemented yet.".into()}))
+            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit, Amend, branch creation, merged-branch deletion and tag writes are available. Other writes are not implemented yet.".into()}))
         } else {validate(&self.root)?.or_else(|| {
             recovery_pending.then(|| "RECOVERY_REQUIRED: 중단된 Git 작업을 복구해야 합니다.".into())
         })};
@@ -2473,7 +2473,8 @@ impl Session {
                 )
                 .map_err(err)?;
             }
-            Action::DeleteBranch { .. } => {
+            Action::DeleteBranch { ref name } => {
+                worktrees::require_branch_available(&self.root,repo,name)?;
                 let reference = existing.ok_or("REF_NOT_FOUND")?;
                 let head = repo.head().map_err(err)?;
                 if head.name().map_err(err)? == full.as_str() {

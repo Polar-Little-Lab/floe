@@ -589,7 +589,7 @@ export default function App(){
    {label:`Create worktree from ${branchMenu.branch.name}`,disabled:!writable||branchMenu.branch.current||!branchMenu.branch.oid||!repo.headOid||repo.detached,action:()=>void showWorktrees(branchMenu.branch.name)},
    {label:'Configure upstream…',disabled:!writable||!branchMenu.branch.oid,action:()=>{setError('');setUpstreamEdit({branch:branchMenu.branch,repoId:repo.repoId,revision:repo.revision});}},
    {label:'Rename branch…',disabled:!writable,action:()=>{setError('');setRenameBranch(branchMenu.branch.name);setRenameValue(branchMenu.branch.name);}},
-   {label:'Delete merged branch…',disabled:!writable||branchMenu.branch.current,action:()=>void mutate({kind:'deleteBranch',name:branchMenu.branch.name})},
+   {label:'Delete merged branch…',disabled:!localWritable||branchMenu.branch.current,action:()=>void mutate({kind:'deleteBranch',name:branchMenu.branch.name})},
    {label:'Copy branch name',action:()=>void run(async()=>{await navigator.clipboard.writeText(branchMenu.branch.name);setNotice('브랜치 이름을 복사했습니다.');})}
   ]}/>}
   {commitMenu&&<CommitContextMenu title={`${commitMenu.commit.oid.slice(0,7)} · ${commitMenu.commit.summary}`} x={commitMenu.x} y={commitMenu.y} onClose={()=>setCommitMenu(null)} items={[

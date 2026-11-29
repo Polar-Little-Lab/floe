@@ -320,8 +320,14 @@ pub(super) fn set_lock(session: &mut Session, revision: &str, name: &str, expect
     checkout::sync_dir(&directory)
 }
 pub(super) fn require_branch_available(root: &Path, repo: &Repository, branch: &str) -> Result<()> {
+    let layout=layout::Layout::read(root)?;
+    if layout.submodule{return Err("UNSUPPORTED_WORKTREE_LAYOUT".into());}
+    let main_root=layout.common.parent().ok_or("INVALID_WORKTREE_LINK")?;
+    let expected=format!("ref: refs/heads/{branch}");
+    let main_head=bounded(&layout.common.join("HEAD"),2048)?;
+    if std::str::from_utf8(&main_head).map_err(err)?.trim()==expected{return Err("BRANCH_IN_OTHER_WORKTREE: branch is checked out in the main worktree".into());}
     for name in repo.worktrees().map_err(err)?.iter() {
-        let directory = metadata_dir(root, name.map_err(err)?.ok_or("UNSUPPORTED_WORKTREE_NAME")?)?;
+        let directory = metadata_dir(main_root, name.map_err(err)?.ok_or("UNSUPPORTED_WORKTREE_NAME")?)?;
         let bytes = bounded(&directory.join("HEAD"), 2048)?;
         let head = std::str::from_utf8(&bytes).map_err(err)?.trim();
         if head == format!("ref: refs/heads/{branch}") {
