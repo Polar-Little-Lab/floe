@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Plus,Settings,X} from './OriginalIcons';
 import type {SavedWorkspaceView} from './namedWorkspaces';
+import {prepareSavedView} from './savedViewUpdate';
 type ViewState=Omit<SavedWorkspaceView,'id'|'name'>;
 function sameView(a:ViewState,b:ViewState){return a.query===b.query&&a.kind===b.kind&&a.filters.author===b.filters.author&&a.filters.label===b.filters.label&&a.filters.milestone===b.filters.milestone;}
 export function SavedWorkspaceViews({views,current,disabled,onSave,onApply,onReload,actionHost,selectionVersion=0}:{selectionVersion?:number;actionHost?:HTMLElement|null;views:SavedWorkspaceView[];current:ViewState;disabled:boolean;onSave:(views:SavedWorkspaceView[])=>Promise<void>;onApply:(view:SavedWorkspaceView,applied?:()=>void)=>void;onReload:()=>Promise<void>}){
@@ -16,10 +17,8 @@ export function SavedWorkspaceViews({views,current,disabled,onSave,onApply,onRel
  const open=(next:'create'|'manage',target:HTMLElement)=>{if(locked)return;returnFocus.current=target;setReplaceFilters(false);setName(next==='manage'?selectedView?.name??'':'');setError('');setRemoving(false);setMode(next);};
  const perform=async(action:()=>Promise<void>)=>{if(locked||working.current)return;working.current=true;setBusy(true);setError('');try{await action();}catch(e){setError(String(e).replace(/^Error: /,''));}finally{working.current=false;setBusy(false);}};
  const save=async()=>{
-  const clean=name.trim();if(!clean||new TextEncoder().encode(clean).length>256||/[\u0000-\u001f\u007f]/.test(clean))throw Error('Enter a view name up to 256 bytes.');
-  const update=mode==='manage';if(update&&!selectedView)throw Error('The selected view no longer exists.');if(!update&&views.length>=50)throw Error('Up to 50 saved views per workspace.');
-  const source=update&&!replaceFilters?selectedView!:current;
-  const value={...source,filters:{...source.filters},id:update?selected:crypto.randomUUID(),name:clean};
+  const update=mode==='manage';
+  const value=prepareSavedView({views,current,name,selectedId:update?selected:null,replaceFilters});
   await onSave(update?views.map(v=>v.id===selected?value:v):[...views,value]);setSelected(value.id);setMode(null);setRemoving(false);
   requestAnimationFrame(()=>returnFocus.current?.isConnected&&returnFocus.current.focus());
  };

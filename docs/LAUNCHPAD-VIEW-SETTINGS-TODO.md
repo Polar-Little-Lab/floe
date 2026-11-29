@@ -46,3 +46,7 @@ Task navigation now occupies a dedicated full-width row, keeps its tabs on one l
 Manage View now preserves the selected view’s saved conditions by default. Replacing them with the current task type/search/filters requires checking an explicit option; Create View still captures current conditions. The option resets whenever the editor opens. Existing save errors keep the editor open. Reference inspected: official/259605735409-select-workspace-launchpad-2025_2x.png for the saved-view entry and surrounding screen; this functional safeguard is not a claim about the original management dialog.
 
 TODO: modify active filters then rename and reopen the saved view (original conditions retained); opt into replacement (current conditions retained); cancel and reopen (replacement unchecked); save failure (draft retained); removal/reload while editing (no missing view recreated). Native macOS/Windows acceptance remains pending.
+
+### Focused regression evidence
+
+`savedViewUpdate.test.ts`: five tests passed on 2026-11-29, covering preservation of all conditions during rename, explicit replacement with stable identity, removed-view rejection, capacity rules and UTF-8/control-character name validation. TypeScript no-emit also passed. These are data-operation tests; dialog focus, failed asynchronous storage and installed macOS/Windows behavior remain TODO. No app build was performed locally.
