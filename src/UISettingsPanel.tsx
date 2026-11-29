@@ -1,9 +1,11 @@
+import {usePreferencesDraft} from './ui/PreferencesDrafts';
 import {useEffect,useState} from 'react';
 import {SettingField,SettingsSection} from './ui/WorkspaceScreen';
 import {dateLocales,notificationLocations,type NotificationLocation,defaultUIPreferences,formatUIDate,type UIPreferences} from './uiPreferences';
 const fields=[['date','Date Format'],['word','Date word Format'],['dateTime','Date/Time Format'],['verbose','Date verbose Format']] as const;
 export function UISettingsPanel({preferences,onSave,warning}:{preferences:UIPreferences;onSave:(value:UIPreferences)=>boolean;warning:string}){
  const [draft,setDraft]=useState(preferences),[message,setMessage]=useState('');
+ usePreferencesDraft(JSON.stringify(draft)!==JSON.stringify(preferences));
  const [sample]=useState(()=>Date.now());
  useEffect(()=>{setDraft(preferences);},[preferences]);
  const save=(value:UIPreferences)=>{if(onSave(value))setMessage('UI preferences saved.');};

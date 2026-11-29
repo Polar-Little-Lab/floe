@@ -1,0 +1,18 @@
+# Preferences draft protection
+
+Implemented: a shared PreferencesDrafts context tracks dirty General, UI Customization, commit-template and author-identity fields across visited categories. Exit Preferences and bubbled Escape request the existing discard confirmation. Keep editing restores focus; Escape in the confirmation keeps editing. Saving/discarding General settings or saving a template updates its baseline; failed saves retain dirty state. Existing provider discard dialog wording remains its default. No new design system is introduced.
+
+Reference composition: design/reference/screenshots/live/012-preferences-general.jpg; category layout and existing controls are retained.
+
+## Remaining integration
+- App-level navigation (top Launchpad/repository tabs, programmatic settings closure) can bypass the screen-local close guard. Route those transitions through the same coordinator before claiming complete draft protection.
+- Gitflow and other panels are not yet registered. Identity reload/reset and explicit template reset retain their current behavior.
+- UI preferences refreshed externally still reset the local draft; conflict handling is not implemented.
+
+## Acceptance TODO
+- Edit each registered panel; Exit opens confirmation; Keep editing retains values and focus; Discard closes.
+- Change categories with multiple dirty panels, save one, then Exit: remaining edits still prompt.
+- Save every dirty panel successfully: close without a prompt. Storage/native save failure still prompts.
+- Escape closes a nested filter first; Escape in settings prompts; Escape in confirmation returns to editing without closing settings.
+- Native operation in flight, IME composition, initial async identity/template load and repository switch.
+- macOS and Windows installed-app acceptance remains unverified. TypeScript no-emit and diff checks passed; no local app build.
