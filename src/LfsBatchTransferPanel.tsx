@@ -1,9 +1,11 @@
+import {LfsEndpointSuggestions} from './LfsEndpointSuggestions';
+import type {RemoteInfo} from './types';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {LfsIndexObject} from './lfsIndexCatalog';
 import type {LfsTransferResult,LfsTransferMode} from './lfsTransfer';
 import {FilterSelect} from './ui/FilterSelect';
 type Progress={state:'running'|'complete'|'stopped'|'failed';completed:number;created:number;present:number;uploaded:number;verified:number;path:string;detail:string};
-export function LfsBatchTransferPanel({objects,disabled,onRun,onTransfer,onCancel,initialMode='download',uploadBlocked=false}:{objects:LfsIndexObject[];disabled:boolean;initialMode?:LfsTransferMode;uploadBlocked?:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>;onTransfer:(object:LfsIndexObject,endpoint:string,id:string,mode:LfsTransferMode)=>Promise<LfsTransferResult>;onCancel:(id:string)=>Promise<boolean>}){
+export function LfsBatchTransferPanel({objects,disabled,onRun,onTransfer,onCancel,initialMode='download',uploadBlocked=false,remotes=[]}:{remotes?:RemoteInfo[];objects:LfsIndexObject[];disabled:boolean;initialMode?:LfsTransferMode;uploadBlocked?:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>;onTransfer:(object:LfsIndexObject,endpoint:string,id:string,mode:LfsTransferMode)=>Promise<LfsTransferResult>;onCancel:(id:string)=>Promise<boolean>}){
  const [endpoint,setEndpoint]=useState(''),[progress,setProgress]=useState<Progress|null>(null),[error,setError]=useState('');
  const [mode,setMode]=useState<LfsTransferMode>(initialMode);
  const [running,setRunning]=useState(false),[stopping,setStopping]=useState(false);
@@ -52,6 +54,7 @@ export function LfsBatchTransferPanel({objects,disabled,onRun,onTransfer,onCance
   <p>{objects.length} unique objects · {totalBytes} declared bytes. Uses the complete current-index scan, including paths hidden by the filter. Each server/object destination still requires native confirmation. Working files and Git refs are unchanged.</p>
   {mode==='upload'&&<p>Each object must already exist in the local cache. A failed or uncertain upload stops the batch; review the durable upload record before retrying.</p>}
   {mode==='upload'&&uploadBlocked&&<p role="alert">The upload record requires review or repair before another upload can start.</p>}
+  <LfsEndpointSuggestions remotes={remotes} value={endpoint} disabled={disabled||running} onChange={setEndpoint}/>
   <label>LFS server URL <input type="url" placeholder="https://host/owner/repository.git/info/lfs" value={endpoint} disabled={disabled||running} onChange={event=>setEndpoint(event.target.value)}/></label>
   <div className="setting-row"><button disabled={disabled||running||!objects.length||!endpoint.trim()||(mode==='upload'&&uploadBlocked)} onClick={()=>void start()}>{progress?'Start new batch':mode==='upload'?'Push indexed objects':'Fetch indexed objects'}</button>{running&&<button disabled={stopping} onClick={()=>void stop()}>{stopping?'Stopping…':'Stop batch'}</button>}</div>
   {progress&&<div role="status"><p>{progress.state} · {progress.completed}/{objects.length} objects · {progress.created} downloaded · {progress.present} already present · {progress.uploaded} uploaded · {progress.verified} server-verified</p>{progress.path&&<p>{progress.path}</p>}<p>{progress.detail}</p>{progress.state!=='running'&&<p>Completed transfers are retained. A new batch starts from the current scan; it is never automatic and does not roll back earlier objects.</p>}</div>}

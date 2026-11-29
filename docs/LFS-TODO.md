@@ -249,3 +249,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - Working-file context menu opens the existing LFS panel with the repository-relative path prefilled in its shared lock editor. Repository/revision mismatch disables the menu action; no remote request or lock write occurs merely by opening it.
 - Existing native endpoint approval, pending-write recovery check and explicit Create lock action remain. Toolbar/command-palette LFS entry clears the file-specific initial path. Other LFS transfer/checkout paths are unchanged.
 - TODO: file menu path prefill, unicode/space path, stale menu, changed repository, ordinary toolbar entry after file entry, cancelled lock creation, pending lock record, unsupported endpoint/path, macOS/Windows. Tests/builds and actual server operations not executed. Existing shared file menu and LFS panel reused.
+
+## HTTPS endpoint suggestions (2026-11-29, unverified)
+
+- Shared LfsEndpointSuggestions derives opt-in default .git/info/lfs addresses from displayed HTTPS fetch URLs for locks and batch fetch/push. Selection changes only the input; existing native network approval remains required. Lock selection clears stale pages/cursors.
+- Suggestions explicitly do not implement lfs.url/remote lfsurl/.lfsconfig precedence or SSH authentication; custom servers stay manually editable. Unsupported/credential-bearing/query/fragment URLs are not guessed.
+- API reference: https://github.com/git-lfs/git-lfs/blob/main/docs/api/server-discovery.md . Existing shared FilterSelect reused.
+- TODO: .git suffix/no suffix/trailing slash, duplicate remote URLs, HTTPS ports/encoded paths, unsupported protocols, sanitized URL display, custom server override, stale lock-page clearing, batch running state, native authorization/cancellation, macOS/Windows. No tests/builds/server requests executed.
