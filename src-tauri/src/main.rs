@@ -1297,6 +1297,21 @@ async fn checkout_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:S
  }).await.map_err(|_|"LFS_CHECKOUT_WORKER_FAILED: refresh repository before retrying".to_string())?
 }
 #[tauri::command]
+async fn list_lfs_locks(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,endpoint:String,cursor:Option<String>)->Result<Option<repository::lfs::locks::Page>,String>{
+ window_check(&window)?;let endpoint=repository::remote_endpoint::https(&endpoint)?.to_string();
+ let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _guard=guard;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let Some(choice)=network_access::confirm(&window,&app,&endpoint,"List LFS locks","Read a page of remote LFS file locks. No remote locks or local files will be changed.".into())? else{return Ok(None)};
+  let credential=choice.resolve(&endpoint)?;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let page=repository::lfs::locks::list(&endpoint,cursor.as_deref(),credential.as_ref())?;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  Ok(Some(page))
+ }).await.map_err(|_|"LFS_LOCK_LIST_WORKER_FAILED".to_string())?
+}
+#[tauri::command]
 async fn read_lfs_tracking(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String)->Result<repository::lfs::tracking::Tracking,String>{
  window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_tracking(&revision)}).await.map_err(|_|"LFS_TRACKING_READ_FAILED".to_string())?
@@ -1925,6 +1940,7 @@ fn main() {
             read_lfs_index,
             preview_lfs_checkout,
             read_lfs_tracking,
+            list_lfs_locks,
             checkout_lfs_object,
             inspect_lfs_cache,
             cancel_lfs_download,

@@ -207,3 +207,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - Pattern edits use the dedicated LFS policy; arbitrary filters/hooks/unsupported attributes/layouts remain blocked. Only simple whitespace-free, unquoted patterns are accepted. Nested/info rules are not edited. Removing a root pattern does not imply no other rule tracks that path.
 - Edits are not staged and do not convert existing files/commits. LFS cleaning during stage/commit remains incomplete. Draft text participates in preferences leave protection.
 - Tests/builds not run. TODO: first attributes file, comment/CRLF/no-final-newline preservation, duplicate/add/no-op/remove, permission preservation, changed digest and index, corrupt/oversized file, invalid patterns, failure before/after atomic replacement, backup sync/disk-full, native confirmation cancel, stale UI/reload, draft leave guard, macOS/Windows.
+
+## Remote lock listing (2026-11-29, unverified)
+
+- Source: https://github.com/git-lfs/git-lfs/blob/main/docs/api/locking.md (List Locks section inspected). Added bounded GET /locks with page cursor and explicit base endpoint approval. Uses existing endpoint-bound native credentials, HTTPS-only/no-proxy/no-redirect/no-retry transport.
+- LFS objects window now displays paginated path/owner/time results. Unknown owner remains unknown; display names do not establish authenticated ownership. Repeated cursors, oversized JSON/pages/fields and duplicate IDs within a page are refused. Previous results are labelled as snapshots, not live lock state.
+- No remote request was executed during development. Tests/builds not run. TODO: authenticated/anonymous listing, empty page, nullable owner/cursor, pagination cycles, malformed/oversized responses, 401/403/404/429/5xx, timeout, approval cancel, endpoint edits, stale repository, Windows anonymous-only credential limitation.
+- Remaining: lock creation/release, authenticated ownership verification, stale-state preconditions and uncertain-write recovery. No automatic lock enforcement in push is claimed.

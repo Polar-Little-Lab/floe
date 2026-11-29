@@ -5,16 +5,16 @@ use crate::network_worker::auth::TransportCredential;
 use reqwest::{blocking::{Client,RequestBuilder,Response},header};
 use std::{io::Read,path::Path,time::Duration};
 type Result<T>=std::result::Result<T,String>;
-fn client(timeout:u64)->Result<Client>{
+pub(super) fn client(timeout:u64)->Result<Client>{
  Client::builder().https_only(true).no_proxy().referer(false)
   .redirect(reqwest::redirect::Policy::none()).retry(reqwest::retry::never())
   .connect_timeout(Duration::from_secs(8)).timeout(Duration::from_secs(timeout))
   .build().map_err(|_|"LFS_CLIENT_FAILED".into())
 }
-fn authenticated(request:RequestBuilder,endpoint:&str,credential:Option<&TransportCredential>)->Result<RequestBuilder>{
+pub(super) fn authenticated(request:RequestBuilder,endpoint:&str,credential:Option<&TransportCredential>)->Result<RequestBuilder>{
  match credential{Some(bound)=>Ok(request.header(header::AUTHORIZATION,bound.credential(endpoint)?.authorization()?)),None=>Ok(request)}
 }
-fn successful(response:Response)->Result<Response>{
+pub(super) fn successful(response:Response)->Result<Response>{
  let code=response.status().as_u16();
  if code!=200{return Err(format!("LFS_HTTP_{code}"));}
  if response.headers().get(header::CONTENT_ENCODING).is_some_and(|value|value.as_bytes()!=b"identity"){return Err("LFS_RESPONSE_ENCODING_UNSUPPORTED".into());}
