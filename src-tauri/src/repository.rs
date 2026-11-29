@@ -7,6 +7,7 @@ pub mod tree_browser;
 pub mod tag_detail;
 pub mod submodules;
 mod config_policy;
+mod signature_payload;
 pub mod rebase;
 mod remotes;
 mod replay;

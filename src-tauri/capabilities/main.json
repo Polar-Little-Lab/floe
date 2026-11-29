@@ -111,6 +111,7 @@
     "allow-read-lfs-tracking",
     "allow-read-signing-settings",
     "allow-signed-git-write",
-    "allow-write-lfs-lock"
+    "allow-write-lfs-lock",
+    "allow-verify-git-signature"
   ]
 }

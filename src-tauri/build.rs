@@ -17,6 +17,7 @@ fn main() {
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
+            "verify_git_signature",
             "acknowledge_lfs_lock_write",
             "checkout_lfs_object",
             "configure_git_signing",

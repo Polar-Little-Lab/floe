@@ -1817,6 +1817,24 @@ async fn read_stash(
     .await
     .map_err(|_| "WORKER_ERROR".to_string())?
 }
+#[derive(serde::Serialize)]
+#[serde(rename_all="camelCase")]
+struct VerifiedObject {oid:String,signature:git_signing::Verification}
+#[tauri::command]
+async fn verify_git_signature(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,oid:String,request_id:String)->Result<VerifiedObject,String>{
+ window_check(&window)?;
+ let guard=OperationGuard::acquire(&app)?;let cancellation=app.state::<lfs_transfer::Transfers>().begin(request_id)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _guard=guard;let dir=app.path().app_data_dir().map_err(|_|"SIGNING_PATH_FAILED")?;
+  let configuration=signing_settings::read(&dir)?.configuration.ok_or("SIGNING_NOT_CONFIGURED: select GPG in Preferences → Commit Signing")?;
+  let payload=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.signature_payload(&revision,&oid)?;
+  if !app.dialog().message(format!("Verify OpenPGP signature of {} using {}? This reads your local public keyring without fetching keys. A valid signature does not establish author identity or trust.",payload.oid,configuration.program)).parent(&window).title("Verify Git signature").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Err("CANCELLED: verification cancelled".into());}
+  if signing_settings::read(&dir)?.configuration.as_ref()!=Some(&configuration){return Err("SIGNING_CONFIGURATION_CHANGED".into());}
+  let gpg=git_signing::Gpg{program:configuration.program.into(),fingerprint:configuration.fingerprint,program_digest:configuration.program_digest};
+  let signature=gpg.verify(&payload.content,&payload.signature,||cancellation.cancelled())?;
+  Ok(VerifiedObject{oid:payload.oid,signature})
+ }).await.map_err(|_|"SIGNATURE_VERIFICATION_WORKER_FAILED".to_string())?
+}
 #[tauri::command]
 async fn signed_git_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,action:Action,request_id:String)->Result<Snapshot,String>{
  window_check(&window)?;
@@ -2022,6 +2040,7 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            verify_git_signature,
             signed_git_write,
             open_worktree_terminal,
             reveal_worktree_path,
