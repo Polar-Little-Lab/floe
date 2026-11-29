@@ -46,7 +46,7 @@ pub(super) fn branch_reference_action(action:&Action)->bool {
 
 /// Index-only actions neither create commits nor bypass a signature requirement.
 pub(super) fn staging_action(action:&Action)->bool {
-    matches!(action, Action::Stage{..}|Action::StageAll|Action::StageFiles{..}
+    matches!(action, Action::UntrackFile{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}
         |Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}
         |Action::StageHunk{..}|Action::StageLines{..})
 }

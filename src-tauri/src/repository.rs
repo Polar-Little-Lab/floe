@@ -354,6 +354,7 @@ pub enum Action {
     RecoverCheckout,
     SoftReset { oid: String },
     IgnoreFile { file_id: String },
+    UntrackFile { file_id: String },
     CreateRecoveryBranch { reference: String, oid: String, name: String },
     CreateWorktree { name: String, path: String, branch: Option<String> },
     SetWorktreeLock { name: String, expected_locked: bool, locked: bool },
@@ -1478,6 +1479,7 @@ impl Session {
             Action::Checkout { name } => format!("Checkout branch: {name}"),
             Action::RecoverCheckout => "Recover interrupted Git operation".into(),
             Action::SoftReset { oid } => format!("Move current branch to {oid}; keep staged changes and working files. Published history may diverge. Previous tip is retained as a recovery checkpoint."),
+            Action::UntrackFile { file_id } => format!("Stop tracking {}: stage its removal from Git, keep the working file. Commit this removal to stop tracking; ignore rules are unchanged.",self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::IgnoreFile { file_id } => format!("Add exact path to repository .gitignore (keep file on disk): {}", self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::CreateRecoveryBranch { reference, oid, name } => format!("Create recovery branch {name} from {reference} at {oid}. Current branch, files and index stay unchanged."),
             Action::CreateWorktree { name, path, branch } => format!("Create worktree {name} at {path}; branch: {}. Current worktree stays unchanged. Supported linked worktrees allow staging, commit/amend, branch creation/rename/deletion and tags; checkout and other unsupported writes still require an external Git client.", branch.as_deref().unwrap_or(name)),
@@ -1540,7 +1542,7 @@ impl Session {
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
         } else if matches!(action,Action::Commit{..}|Action::AmendCommit{..})&&snap.lfs_checkout_block.is_none() {
             // Commit-time staged-tree preflight runs below, under operation/index guards.
-        } else if matches!(action,Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
+        } else if matches!(action,Action::UntrackFile{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
             if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_reference_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
@@ -2270,6 +2272,30 @@ impl Session {
                         index.remove_path(path).map_err(err)?;
                     }
                 }
+                self.fresh(revision)?;
+                index.write().map_err(err)?;
+                external_merge::publish(self, revision, &lock, &branch, None)?;
+                drop(lock);
+                external_merge::finish(&self.root)?;
+                return self.snapshot();
+            }
+            Action::UntrackFile { file_id } => {
+                let branch = external_merge::head_lock_target(&repo)?;
+                let _refs = checkout::locks(&repo, &branch, &branch)?;
+                self.fresh(revision)?;
+                let path = self.files.get(&file_id).ok_or("INVALID_FILE_ID")?;
+                let full = rel(&self.root, path)?;
+                let metadata = fs::symlink_metadata(&full).map_err(err)?;
+                if !metadata.is_file() || is_link(&metadata) {return Err("UNTRACK_REQUIRES_REGULAR_FILE".into());}
+                let entry = index.get_path(path, 0).ok_or("UNTRACK_REQUIRES_TRACKED_FILE")?;
+                let tree = repo.head().map_err(err)?.peel_to_tree().map_err(err)?;
+                let original = tree.get_path(path).map_err(|_|"UNTRACK_REQUIRES_COMMITTED_FILE".to_string())?;
+                // Never discard staged-only content or mode changes. The user can
+                // commit or explicitly unstage them before removing the entry.
+                if original.id() != entry.id || original.filemode() as u32 != entry.mode {
+                    return Err("UNTRACK_STAGED_CHANGES: commit or unstage this file first".into());
+                }
+                index.remove_path(path).map_err(err)?;
                 self.fresh(revision)?;
                 index.write().map_err(err)?;
                 external_merge::publish(self, revision, &lock, &branch, None)?;
