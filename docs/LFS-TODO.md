@@ -262,3 +262,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Reused HTTPS endpoint suggestions in single-object transfer from full file content and the LFS object panel, and in combined fetch/checkout Pull. Remote suggestions come from the active repository snapshot; no endpoint is auto-selected or contacted.
 - Single-object suggestions honor the same pending/inspection/review/already-attempted lockout as the URL input. Pull suggestions are unavailable while running and remain hidden in cache-only checkout mode.
 - TODO: pointer file→suggestion→transfer, selected LFS object, Pull versus Checkout visibility, manual URL override, repository switch, pending/cancel/uncertain-write states, macOS/Windows. Tests/builds and remote operations not executed. Existing shared endpoint selector and panel layouts reused.
+
+## Clean-stage cache preparation (2026-11-29, unverified; not yet exposed)
+
+- Added streaming clean-source preparation: freeze a bounded-length reader into an anonymous temporary file while hashing SHA-256, reject early EOF/growth/cancellation, then reuse verified no-clobber cache publication. Canonical pointer generation uses the retained object identity and size. No external git-lfs process is invoked.
+- Worktree/index/ref publication is intentionally not performed by this primitive. Caller integration still must resolve attributes, preserve existing pointer files, acquire guards, revalidate the source and publish the index through the existing journal. LFS staging is not yet enabled in the UI.
+- TODO: empty/large/mutating input, read/write/disk-full errors, cancellation, existing valid/corrupt cache, cache publication interruption, temporary-file cleanup, canonical pointer, frontend/native integration, macOS/Windows. No tests/builds executed. Temporary space includes the frozen source and cache publication copy.

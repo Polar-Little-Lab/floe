@@ -87,6 +87,38 @@ pub fn publish<R:Read,F:Fn()->bool>(root:&Path,object:&Object,reader:&mut R,canc
  }
 }
 
+/// Freeze a local clean-filter source and publish its verified bytes before an
+/// index mutation. The caller owns repository/operation guards, resolves the
+/// tracked path/attributes, and must revalidate the source snapshot before
+/// publishing the index. No worktree file is replaced here.
+pub(crate) fn clean_source<R:Read,F:Fn()->bool>(root:&Path,reader:&mut R,size:u64,cancelled:&F)->Result<(Object,Published)>{
+ use std::io::{Seek,SeekFrom};
+ let mut frozen=tempfile::tempfile().map_err(|_|"LFS_CLEAN_SNAPSHOT_FAILED")?;
+ let mut digest=Sha256::new();let mut remaining=size;let mut buffer=[0u8;65536];
+ while remaining>0 {
+  if cancelled(){return Err("LFS_TRANSFER_CANCELLED".into());}
+  let limit=remaining.min(buffer.len() as u64) as usize;
+  let count=reader.read(&mut buffer[..limit]).map_err(|_|"LFS_CLEAN_SOURCE_READ_FAILED")?;
+  if count==0{return Err("LFS_CLEAN_SOURCE_CHANGED".into());}
+  if cancelled(){return Err("LFS_TRANSFER_CANCELLED".into());}
+  frozen.write_all(&buffer[..count]).map_err(|_|"LFS_CLEAN_SNAPSHOT_WRITE_FAILED")?;
+  digest.update(&buffer[..count]);remaining-=count as u64;
+ }
+ if cancelled(){return Err("LFS_TRANSFER_CANCELLED".into());}
+ if reader.read(&mut buffer[..1]).map_err(|_|"LFS_CLEAN_SOURCE_READ_FAILED")?!=0{return Err("LFS_CLEAN_SOURCE_CHANGED".into());}
+ let object=Object{oid:format!("{:x}",digest.finalize()),size};
+ frozen.seek(SeekFrom::Start(0)).map_err(|_|"LFS_CLEAN_SNAPSHOT_FAILED")?;
+ // publish rehashes the frozen bytes, fsyncs and never overwrites an existing
+ // corrupt cache entry. An index failure later leaves only a reusable object.
+ let published=publish(root,&object,&mut frozen,cancelled)?;
+ Ok((object,published))
+}
+/// Canonical Git LFS pointer bytes for the object already retained in cache.
+pub(crate) fn clean_pointer(object:&Object)->Result<Vec<u8>> {
+ object.validate()?;
+ Ok(format!("version https://git-lfs.github.com/spec/v1\noid sha256:{}\nsize {}\n",object.oid,object.size).into_bytes())
+}
+
 /// Copy only bytes matching the declared immutable object identity.
 pub(super) fn copy_verified<W:Write,F:Fn()->bool>(root:&Path,object:&Object,writer:&mut W,cancelled:&F)->Result<()>{
  if cancelled(){return Err("LFS_TRANSFER_CANCELLED".into());}
