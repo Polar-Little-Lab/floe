@@ -671,6 +671,7 @@ impl Session {
             || merge_abort::pending(&self.root)
             || merge_finish::pending(&self.root)
             || external_merge::pending(&self.root)
+            || lfs::checkout_transaction::pending(&self.root)
             || checkout::pending(&self.root)
             || stash_write::pending(&self.root)
             || stash_apply::pending(&self.root)
@@ -868,7 +869,7 @@ impl Session {
             let status = entry.status();
             hash.update(path.as_bytes());
             hash.update(status.bits().to_le_bytes());
-            if full.is_file() {
+            if full.is_file() && !lfs::hash_indexed_worktree(&repo,Path::new(path),&full,&mut hash)? {
                 let bytes = bounded(&full, FILE_LIMIT)?;
                 total_bytes += bytes.len();
                 if total_bytes > 50 * 1024 * 1024 {
@@ -1709,6 +1710,10 @@ impl Session {
                 return self.snapshot();
             }
             _ => (),
+        }
+        if matches!(action,Action::RecoverCheckout)&&lfs::checkout_transaction::pending(&self.root){
+            lfs::checkout_transaction::recover(&self.root)?;
+            return self.snapshot();
         }
         // Prune never writes the index. Avoid an unrelated index.lock which could
         // survive a crash without a journal, while retaining the process lease.

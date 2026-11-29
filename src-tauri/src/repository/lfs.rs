@@ -89,3 +89,22 @@ impl Session{
   Ok(result.unwrap_or_else(|_|status("unavailable","Standard local LFS cache could not be inspected safely.")))
  }
 }
+
+// LFS working files may exceed the ordinary text snapshot limit. Hash them in
+// bounded memory only when the index contains a recognized pointer for this path.
+pub(super) fn hash_indexed_worktree(repo:&Repository,path:&Path,full:&Path,hash:&mut Sha256)->Result<bool>{
+ use std::io::Read;
+ let index=repo.index().map_err(err)?;
+ let Some(entry)=index.get_path(path,0) else{return Ok(false)};
+ if !matches!(entry.mode,0o100644|0o100755){return Ok(false);}
+ let (length,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
+ if length>=1024||kind!=git2::ObjectType::Blob{return Ok(false);}
+ let blob=repo.find_blob(entry.id).map_err(err)?;
+ if std::str::from_utf8(blob.content()).ok().and_then(pointer).is_none(){return Ok(false);}
+ let meta=fs::symlink_metadata(full).map_err(err)?;
+ if !meta.is_file()||is_link(&meta){return Err("UNSUPPORTED_LFS_WORKTREE_FILE".into());}
+ let mut file=fs::File::open(full).map_err(err)?;let mut digest=Sha256::new();let mut buffer=[0u8;65536];let mut total=0u64;
+ loop{let n=file.read(&mut buffer).map_err(err)?;if n==0{break;}total=total.checked_add(n as u64).ok_or("LFS_WORKTREE_CHANGED")?;if total>meta.len(){return Err("LFS_WORKTREE_CHANGED".into());}digest.update(&buffer[..n]);}
+ if total!=meta.len(){return Err("LFS_WORKTREE_CHANGED".into());}
+ hash.update(b"lfs-worktree-stream-v1");hash.update(total.to_le_bytes());hash.update(digest.finalize());Ok(true)
+}

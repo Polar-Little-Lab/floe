@@ -29,6 +29,7 @@ export type PatchCheck={target:'worktree'|'index';repoId:string;revision:string;
 export type PatchPreview={appliedTo?:string;check?:PatchCheck;name:string;bytes:number;text:string;files:{id:string;path:string;previousPath:string|null;status:string;text:string}[]};
 export const api = {
  cancelLfsDownload:(requestId:string)=>invoke<boolean>('cancel_lfs_download',{requestId}),
+ checkoutLfs:(snapshot:Snapshot,path:string,oid:string,size:string,requestId:string)=>invoke<Snapshot|null>('checkout_lfs_object',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size,requestId}),
  previewLfsCheckout:(snapshot:Snapshot,path:string,oid:string,size:string)=>invoke<import("./lfsTransfer").LfsCheckoutPreview>('preview_lfs_checkout',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size}),
  lfsIndex:(snapshot:Snapshot,offset=0)=>invoke<import("./lfsTransfer").LfsIndexPage>('read_lfs_index',{repoId:snapshot.repoId,revision:snapshot.revision,offset}),
  inspectLfsCache:(snapshot:Snapshot,oid:string,size:string)=>invoke<{state:string;message:string}>('inspect_lfs_cache',{repoId:snapshot.repoId,revision:snapshot.revision,oid,size}),

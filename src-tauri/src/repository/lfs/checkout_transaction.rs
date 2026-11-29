@@ -1,6 +1,5 @@
 //! Durable, explicit LFS hydration. Does not stage data or invoke Git filters.
 //! Command integration must hold the application operation gate and confirm the path.
-#![allow(dead_code)] // IPC and recovery UI integration is the next implementation step.
 use super::super::*;
 use std::io::Read;
 const JOURNAL:&str="branchdesk-lfs-checkout";
@@ -92,4 +91,11 @@ pub(crate) fn recover(root:&Path)->Result<()> {
   checkout::sync_dir(destination.parent().ok_or("INVALID_LFS_CHECKOUT_PATH")?)?;
  }
  before_matches(&destination,&m)?;archive(root,&directory)
+}
+
+impl Session {
+ pub fn checkout_lfs<F:Fn()->bool>(&mut self,revision:&str,path:&str,oid:&str,size:&str,cancelled:&F)->Result<Snapshot>{
+  execute(self,revision,path,oid,size,cancelled)?;
+  self.snapshot().map_err(|e|format!("LFS_CHECKOUT_APPLIED_REFRESH_FAILED: {e}"))
+ }
 }

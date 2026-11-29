@@ -1283,6 +1283,20 @@ async fn upload_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:Str
  match result{Err(error) if error=="LFS_TRANSFER_CANCELLED"=>Ok(Some("cancelled".into())),other=>other}
 }
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn checkout_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,path:String,oid:String,size:String,request_id:String)->Result<Option<Snapshot>,String>{
+ window_check(&window)?;let operation=OperationGuard::acquire(&app)?;
+ let transfer=app.state::<lfs_transfer::Transfers>().begin(request_id)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _operation=operation;transfer.check()?;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_checkout_preview(&revision,&path,&oid,&size)?;
+  if !app.dialog().message(format!("Checkout LFS file {path} ({size} bytes) from the verified local cache?\n\nOnly an unchanged pointer or missing file can be replaced. Index and commits stay unchanged. An interrupted write must be recovered before other writes."))
+   .parent(&window).title("Checkout LFS file").buttons(MessageDialogButtons::OkCancel).blocking_show(){return Ok(None);}
+  transfer.check()?;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.checkout_lfs(&revision,&path,&oid,&size,&||transfer.cancelled()).map(Some)
+ }).await.map_err(|_|"LFS_CHECKOUT_WORKER_FAILED: refresh repository before retrying".to_string())?
+}
+#[tauri::command]
 async fn preview_lfs_checkout(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,path:String,oid:String,size:String)->Result<repository::lfs::checkout_preview::Preview,String>{
  window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_checkout_preview(&revision,&path,&oid,&size)}).await.map_err(|_|"LFS_CHECKOUT_PREVIEW_FAILED".to_string())?
@@ -1905,6 +1919,7 @@ fn main() {
             read_lfs_upload_record,
             read_lfs_index,
             preview_lfs_checkout,
+            checkout_lfs_object,
             inspect_lfs_cache,
             cancel_lfs_download,
             read_worktrees,
