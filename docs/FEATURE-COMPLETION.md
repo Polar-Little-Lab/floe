@@ -40,3 +40,14 @@ Return to the remaining feature groups above instead of extending settings polis
 - Fixed explicit app-manifest and main-window capability registration for 8 LFS commands and 3 signing commands, plus the missing signed_git_write invoke handler. No wildcard permission, remote origin or extra window access was added. Generated permission files remain CI build outputs.
 - After registration edits, `npm test` passed all 217 tests in 62 files. This is existing frontend/source-contract coverage, not Rust compilation or native mutation acceptance. The initially filtered run selected only 2 existing test files (9 tests); no CommitContextMenu/FileGroup behavioral tests were present.
 - Still pending: real submenu interaction/focus/viewport checks; native branch rename/ignore/untrack and LFS/signing normal/failure/recovery tests on macOS/Windows; CI compilation/package and installed-app verification. New implementation is not released.
+
+## Native CI regression findings — 2026-11-30
+
+Run 46316489376 at 59ff501: macOS compiled and ran native tests, with 594 passed, 11 failed and 8 ignored. Windows was still running when the corrections below were prepared. Clippy/package gates were not reached; this is not a successful native acceptance run.
+
+- Added missing linked RecoverCheckout dispatch for branch-rename journals; discovery previously reported pending recovery but dispatch returned NO_PENDING_RECOVERY.
+- Worktree removal now uses actual linked policy/pending state, not the informational Snapshot.write_block string that exists even for supported linked writes. Existing dirty/ignored/locked/operation checks remain.
+- Current-branch deletion now preserves CURRENT_BRANCH refusal before checking other-worktree ownership. Updated obsolete linked capability text assertion.
+- Updated four PR/detail fixture generators with explicit milestone:null, preserving strict production milestone parsing. Missing fixture fields caused early validation failures and subsequent mock-server request timeouts; no network timeout was relaxed.
+
+Corrections require another grouped CI run. The counts above apply only to the earlier snapshot, not current main or the later signature-verification integration.

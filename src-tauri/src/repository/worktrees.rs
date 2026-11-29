@@ -142,7 +142,7 @@ impl Session {
         let mut blockers=Vec::new();
         if fs::symlink_metadata(metadata.join("locked")).is_ok(){blockers.push("Worktree is locked. Unlock it before removal.".into());}
         if checkout.changed>0{blockers.push("Worktree has staged, unstaged or untracked changes.".into());}
-        if checkout.write_block.is_some(){blockers.push("Worktree is read-only or has a pending recovery operation.".into());}
+        if linked_writes::policy(&path)?.is_some()||linked_writes::pending(&path){blockers.push("Worktree is read-only or has a pending recovery operation.".into());}
         if linked.state()!=git2::RepositoryState::Clean{blockers.push("A Git operation is in progress in this worktree.".into());}
         let mut options=git2::StatusOptions::new();
         options.include_ignored(true).include_untracked(true).recurse_untracked_dirs(true);
@@ -549,7 +549,7 @@ mod checkout_tests {
         let mut session=Session::new(root.clone()).unwrap();let snapshot=session.snapshot().unwrap();
         let checkout=session.worktree_checkout(&snapshot.revision,"linked").unwrap();
         assert_eq!(checkout.head_oid,Some(oid.to_string()));assert_eq!(checkout.changed,1);assert_eq!(checkout.unstaged,1);assert_eq!(checkout.staged,0);
-        assert!(checkout.write_block.unwrap().contains("Stage, Unstage and Commit"));
+        assert!(checkout.write_block.unwrap().contains("Linked worktree:"));
         assert!(Session::new(linked.clone()).unwrap().snapshot().unwrap().linked_local_writes);
         assert!(session.worktree_checkout(&snapshot.revision,"../outside").is_err());
         assert_eq!(main_index,fs::read(root.join(".git/index")).unwrap());

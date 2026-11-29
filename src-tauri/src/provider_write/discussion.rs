@@ -152,7 +152,7 @@ mod tests {
   let result=read_with(&client,&endpoint,"o","r",7,1,&"a".repeat(40),&"b".repeat(40),kind);
   (result,server.join().unwrap())
  }
- fn detail()->Value {json!({"number":7,"title":"PR","body":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}})}
+ fn detail()->Value {json!({"number":7,"title":"PR","body":null,"milestone":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}})}
  #[test]
  fn native_reads_use_exact_resource_routes_and_discard_changed_snapshots(){
   for kind in [Kind::Reviews,Kind::Comments] {

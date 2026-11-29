@@ -694,7 +694,7 @@ impl Session {
         let linked_signed_local_writes=layout.linked&&!layout.submodule&&!recovery_pending&&linked_writes::signing_policy(&self.root)?.is_none();
         let linked_local_writes=layout.linked&&!layout.submodule&&linked_policy.is_none()&&!recovery_pending;
         let write_block = if layout.linked&&!layout.submodule {
-            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit, Amend, branch creation, merged-branch deletion and tag writes are available. Other writes are not implemented yet.".into()}))
+            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit, Amend, branch creation/rename/deletion, Ignore and tag writes are available. Other writes are not implemented yet.".into()}))
         } else {validate(&self.root)?.or_else(|| {
             recovery_pending.then(|| "RECOVERY_REQUIRED: 중단된 Git 작업을 복구해야 합니다.".into())
         })};
@@ -1786,7 +1786,7 @@ impl Session {
         let mut lock = IndexLock::acquire(&self.root)?;
         match &action {
             Action::Checkout { name } | Action::RenameBranch { name, .. } => worktrees::require_branch_unused_elsewhere(&self.root, &repo, name)?,
-            Action::DeleteBranch { name } => worktrees::require_branch_available(&self.root, &repo, name)?,
+            Action::DeleteBranch { name } => {if !snap.detached && name==&snap.branch {return Err("CURRENT_BRANCH: 현재 브랜치는 삭제할 수 없습니다.".into());}worktrees::require_branch_available(&self.root, &repo, name)?;}
             _ => {},
         }
         // Re-check after taking Git's interoperable index lock.
@@ -2116,6 +2116,7 @@ impl Session {
                 if self.layout.linked {
                     if commit_write::pending(&self.root) {commit_write::recover(&self.root,&repo)?;drop(lock);commit_write::finish(&self.root)?;}
                     else if external_merge::pending(&self.root) {external_merge::recover(&self.root,&mut lock)?;drop(lock);external_merge::finish(&self.root)?;}
+                    else if branch_rename::pending(&self.root) {branch_rename::recover(&self.root,&repo)?;drop(lock);branch_rename::finish(&self.root)?;}
                     else {return Err("NO_PENDING_RECOVERY".into());}
                     return self.snapshot();
                 }

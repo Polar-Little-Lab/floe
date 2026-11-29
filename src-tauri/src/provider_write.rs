@@ -937,7 +937,7 @@ mod tests {
     }
     #[test]
     fn details_preserve_literal_text_and_reject_wrong_item_or_pull_as_issue() {
-        let v = json!({"number":7,"title":"<script>literal</script>","body":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}});
+        let v = json!({"number":7,"title":"<script>literal</script>","body":null,"milestone":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}});
         let d = detail(v.clone(), "o", "r", 7, true).unwrap();
         assert_eq!(d.title, "<script>literal</script>");
         assert_eq!(d.body, "");
@@ -953,7 +953,7 @@ mod tests {
 mod file_tests {
     use super::*;
     use std::io::Write;
-    fn item(head:&str,base:&str)->Value {json!({"number":7,"title":"PR","body":null,"state":"open","head":{"sha":head},"base":{"sha":base}})}
+    fn item(head:&str,base:&str)->Value {json!({"number":7,"title":"PR","body":null,"milestone":null,"state":"open","head":{"sha":head},"base":{"sha":base}})}
     fn file(path:&str)->Value {json!({"filename":path,"status":"modified","additions":1,"deletions":1,"patch":"@@ -1 +1 @@\n-old\n+new"})}
     fn exchange(responses:Vec<(u16,Value)>)->(Result<PullFiles,String>,Vec<String>){
         let listener=std::net::TcpListener::bind("127.0.0.1:0").unwrap();

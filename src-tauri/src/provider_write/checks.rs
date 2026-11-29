@@ -92,7 +92,7 @@ mod tests{
   let full=runs((1..=100).map(run).collect(),3001);let first=parse(full.clone(),Kind::CheckRuns,&"a".repeat(40),1).unwrap();assert_eq!(first.next_page,Some(2));
   let last=parse(full,Kind::CheckRuns,&"a".repeat(40),30).unwrap();assert!(last.limit_reached);assert_eq!(last.next_page,None);
  }
- fn detail()->Value{json!({"number":7,"title":"PR","body":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}})}
+ fn detail()->Value{json!({"number":7,"title":"PR","body":null,"milestone":null,"state":"open","head":{"sha":"a".repeat(40)},"base":{"sha":"b".repeat(40)}})}
  fn exchange(kind:Kind,responses:Vec<(u16,Value)>)->(Result<Page,String>,Vec<String>){
   let listener=std::net::TcpListener::bind("127.0.0.1:0").unwrap();listener.set_nonblocking(true).unwrap();let endpoint=format!("http://{}/repos/o/r",listener.local_addr().unwrap());
   let server=std::thread::spawn(move||{let mut requests=Vec::new();for(status,value)in responses{let start=std::time::Instant::now();let mut stream=loop{match listener.accept(){Ok((s,_))=>break s,Err(e)if e.kind()==std::io::ErrorKind::WouldBlock=>{assert!(start.elapsed()<Duration::from_secs(5));std::thread::sleep(Duration::from_millis(5));},Err(e)=>panic!("{e}")}};// Winsock accepted sockets can inherit the listener's nonblocking mode.
