@@ -58,7 +58,7 @@ fn ready(root:&Path,c:&Candidate)->Result<()> {
     let repo=open(root)?;
     if let Some(reference)=head.strip_prefix("ref: "){
         let branch=reference.strip_prefix("refs/heads/").ok_or("UNSUPPORTED_WORKTREE_HEAD")?;
-        if repo.head().ok().and_then(|h|h.name().map(str::to_owned)).as_deref()==Some(reference){return Err("BRANCH_IN_MAIN_WORKTREE".into());}
+        if repo.head().ok().and_then(|h|h.name().ok().map(str::to_owned)).as_deref()==Some(reference){return Err("BRANCH_IN_MAIN_WORKTREE".into());}
         require_branch_available(root,&repo,branch)?;
         let oid=repo.find_reference(reference).map_err(err)?.target().ok_or("UNSUPPORTED_WORKTREE_HEAD")?;
         if m.head_oid.as_deref()!=Some(oid.to_string().as_str()){return Err("WORKTREE_BACKUP_BRANCH_CHANGED".into());}

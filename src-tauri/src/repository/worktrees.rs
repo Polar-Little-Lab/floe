@@ -41,7 +41,7 @@ fn restore_prune_candidate(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> 
     let head=std::str::from_utf8(&head).map_err(err)?.trim();
     let repo=open(root)?;
     if let Some(branch)=head.strip_prefix("ref: refs/heads/") {
-        if repo.head().ok().and_then(|h|h.name().map(str::to_owned)).as_deref()==Some(head.strip_prefix("ref: ").unwrap_or(head)){return Err("BRANCH_IN_MAIN_WORKTREE".into());}
+        if repo.head().ok().and_then(|h|h.name().ok().map(str::to_owned)).as_deref()==Some(head.strip_prefix("ref: ").unwrap_or(head)){return Err("BRANCH_IN_MAIN_WORKTREE".into());}
         require_branch_available(root,&repo,branch)?;
     } else {repo.find_commit(Oid::from_str(head).map_err(err)?).map_err(err)?;}
     Ok((archive,manifest))

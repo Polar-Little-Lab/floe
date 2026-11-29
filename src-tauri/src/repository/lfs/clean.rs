@@ -5,7 +5,7 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path,at
  let previous=index.get_path(path,0);
  if previous.as_ref().is_some_and(|entry|!matches!(entry.mode,0o100644|0o100755)){return Err("UNSUPPORTED_LFS_MODE".into());}
  if !candidate(repo,index,path,attributes)?{return Err("LFS_NOT_TRACKED: configure canonical LFS attributes before staging this file".into());}
- let mut entry=previous.unwrap_or(IndexEntry{ctime:IndexTime::new(0,0),mtime:IndexTime::new(0,0),dev:0,ino:0,mode:0o100644,uid:0,gid:0,file_size:0,id:Oid::zero(),flags:0,flags_extended:0,path:path.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes().to_vec()});
+ let mut entry=previous.unwrap_or(IndexEntry{ctime:IndexTime::new(0,0),mtime:IndexTime::new(0,0),dev:0,ino:0,mode:0o100644,uid:0,gid:0,file_size:0,id:Oid::ZERO_SHA1,flags:0,flags_extended:0,path:path.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes().to_vec()});
  let full=rel(root,path)?;
  let meta=match fs::symlink_metadata(&full){Ok(meta)=>meta,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(e)=>return Err(err(e))};
  if !meta.is_file()||is_link(&meta){return Err("UNSUPPORTED_LFS_WORKTREE_FILE".into());}
