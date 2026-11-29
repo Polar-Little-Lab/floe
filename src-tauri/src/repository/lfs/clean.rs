@@ -26,7 +26,6 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path,at
 /// Use a separate isolated repository handle: no inherited/global attributes or
 /// external filter program is loaded/executed. Repository policy validates the
 /// working attribute files before this helper is called.
-pub(super) fn tracked(root:&Path,path:&Path)->Result<bool>{Attributes::new(root)?.tracked(path,false)}
 pub(crate) struct Attributes {repo:Repository,_config:tempfile::NamedTempFile,_empty:tempfile::NamedTempFile}
 impl Attributes {
  pub(crate) fn new(root:&Path)->Result<Self>{

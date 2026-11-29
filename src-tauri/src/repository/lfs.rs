@@ -98,10 +98,9 @@ impl Session{
 
 // LFS working files may exceed the ordinary text snapshot limit. Hash them in
 // bounded memory for indexed pointers or large files with canonical LFS attributes.
-pub(super) fn hash_indexed_worktree(repo:&Repository,path:&Path,full:&Path,hash:&mut Sha256)->Result<bool>{
+pub(super) fn hash_indexed_worktree(repo:&Repository,index:&git2::Index,path:&Path,full:&Path,hash:&mut Sha256,attributes:&mut Option<clean::Attributes>)->Result<bool>{
  use std::io::Read;
  let meta=fs::symlink_metadata(full).map_err(err)?;
- let index=repo.index().map_err(err)?;
  let indexed_pointer=if let Some(entry)=index.get_path(path,0){
   if !matches!(entry.mode,0o100644|0o100755){return Ok(false);}
   let(length,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
@@ -110,7 +109,8 @@ pub(super) fn hash_indexed_worktree(repo:&Repository,path:&Path,full:&Path,hash:
  if !indexed_pointer {
   if meta.len()<=FILE_LIMIT{return Ok(false);}
   let root=repo.workdir().ok_or("INVALID_WORKTREE")?;
-  if !clean::tracked(root,path)?{return Ok(false);}
+  if attributes.is_none(){*attributes=Some(clean::Attributes::new(root)?);}
+  if !attributes.as_ref().ok_or("LFS_ATTRIBUTE_RESOLVER_MISSING")?.tracked(path,false)?{return Ok(false);}
  }
  if !meta.is_file()||is_link(&meta){return Err("UNSUPPORTED_LFS_WORKTREE_FILE".into());}
  let mut file=fs::File::open(full).map_err(err)?;let mut digest=Sha256::new();let mut buffer=[0u8;65536];let mut total=0u64;

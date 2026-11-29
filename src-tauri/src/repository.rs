@@ -873,6 +873,8 @@ impl Session {
             }
         }
         let mut total_bytes = 0usize;
+        let snapshot_index=repo.index().map_err(err)?;
+        let mut snapshot_lfs_attributes=None;
         for entry in statuses.iter() {
             let path = entry
                 .path()
@@ -881,7 +883,7 @@ impl Session {
             let status = entry.status();
             hash.update(path.as_bytes());
             hash.update(status.bits().to_le_bytes());
-            if full.is_file() && !lfs::hash_indexed_worktree(&repo,Path::new(path),&full,&mut hash)? {
+            if full.is_file() && !lfs::hash_indexed_worktree(&repo,&snapshot_index,Path::new(path),&full,&mut hash,&mut snapshot_lfs_attributes)? {
                 let bytes = bounded(&full, FILE_LIMIT)?;
                 total_bytes += bytes.len();
                 if total_bytes > 50 * 1024 * 1024 {

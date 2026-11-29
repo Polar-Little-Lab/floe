@@ -332,3 +332,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Candidate discovery, explicit LFS batches and ordinary Stage All now create one isolated attribute resolver per operation instead of reopening config/empty-attribute temporary files for every candidate and cleaning pass. Paths that do not qualify for the LFS policy do not allocate this resolver.
 - Eligibility checks remain in the actual clean path and snapshot freshness is checked before index publication. Resolver lifetime ends with the operation; no cross-repository/global cache was added.
 - TODO: mixed/nested-rule batch equivalence, changed attributes during operation, index fallback, temporary-file lifetime on failures, large repository timing, compile and macOS/Windows. Tests/builds not executed; no measured performance claim.
+
+## Snapshot resolver/index reuse (2026-11-30, unverified)
+
+- Snapshot hashing now opens one index handle for changed-file inspection and lazily creates one isolated attribute resolver only when a large non-pointer-index file needs matching. Indexed-pointer paths retain streaming behavior without requiring attribute setup.
+- Reuse is confined to a single snapshot; later refreshes/operation revision checks create fresh state. No cross-operation cached eligibility is trusted.
+- TODO: mixed small/large files, indexed versus newly tracked objects, attribute/index changes between refreshes, failure cleanup, memory/disk timing, compile and macOS/Windows. Tests/builds not executed and no benchmark result claimed.
