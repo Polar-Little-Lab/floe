@@ -54,3 +54,7 @@ TODO: modify active filters then rename and reopen the saved view (original cond
 ### Rendered layout follow-up
 
 At 1280×720, verified all six task tabs, Save a View and scope controls occupy one row, with View Settings opening below its trigger. Capture: `design/reference/reports/floe-launchpad-navigation-2026-11-29.png`. This corrects the unnecessary second toolbar row seen in the previous iteration. Browser-only workspace errors remain expected; saved-workspace and native interactions are not validated by this capture.
+
+### Grouped frontend regression
+
+After the navigation layout adjustment, `npm test` passed all 57 files / 193 tests on 2026-11-29 (1.25s). This runs Vitest only, without a local application build. Native CI is separate and was still running when this result was recorded.
