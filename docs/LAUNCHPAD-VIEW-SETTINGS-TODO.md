@@ -39,7 +39,7 @@ This browser lacks Tauri APIs, so workspace-load errors in the capture are expec
 
 ## Navigation overflow adjustment
 
-Task navigation now occupies a dedicated full-width row, keeps its tabs on one line and scrolls horizontally when space is limited. Saved views and scope controls retain their own wrapping row, so the View Settings popup is not clipped by the tab scroll container. TODO: verify narrow windows, keyboard tab visibility and docked detail at native window sizes.
+Task navigation keeps its tabs on one line and scrolls horizontally when space is limited. On wide windows, Save a View and scope controls share the navigation row; narrow windows stack the control groups. The settings popup remains outside the tab scroll container. TODO: verify narrow windows, keyboard tab visibility and docked detail at native window sizes.
 
 ## Saved view rename preservation
 
@@ -50,3 +50,7 @@ TODO: modify active filters then rename and reopen the saved view (original cond
 ### Focused regression evidence
 
 `savedViewUpdate.test.ts`: five tests passed on 2026-11-29, covering preservation of all conditions during rename, explicit replacement with stable identity, removed-view rejection, capacity rules and UTF-8/control-character name validation. TypeScript no-emit also passed. These are data-operation tests; dialog focus, failed asynchronous storage and installed macOS/Windows behavior remain TODO. No app build was performed locally.
+
+### Rendered layout follow-up
+
+At 1280×720, verified all six task tabs, Save a View and scope controls occupy one row, with View Settings opening below its trigger. Capture: `design/reference/reports/floe-launchpad-navigation-2026-11-29.png`. This corrects the unnecessary second toolbar row seen in the previous iteration. Browser-only workspace errors remain expected; saved-workspace and native interactions are not validated by this capture.
