@@ -230,3 +230,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - UI adds repository-relative path creation, Release lock for server-verified ours entries, and explicit acknowledgement of uncertain outcomes after remote inspection. Native review confirmation archives local evidence without replaying any request. Force release is not enabled.
 - Tests/builds/remote writes not run. TODO: create/conflict/release, changed owner/ID/path/time, pagination cap/cycle, credential changes, invalid paths/IDs, server errors and malformed receipts, timeout after remote apply, disk-full before/after send/receipt, restart pending gate, stale acknowledgement, cancellation and both platforms.
 - Remaining: automatic remote observation reconciliation, force-unlock workflow if required, push lock enforcement, Windows credential support, runtime acceptance. Native writes conservatively block when no credential is selected.
+
+## Pending lock server observation (2026-11-29, unverified)
+
+- Added Inspect this request on server for pending lock writes. The endpoint/path come from the durable request, not editable form fields. Native credential approval precedes a bounded ownership scan; duplicate IDs across pages and pagination cycles stop observation.
+- Saves timestamp, matching path-lock count, selected-credential ownership count and presence of the original release target ID beside the request. The repository lease and exact request-byte comparison prevent attaching an observation to a changed request.
+- UI distinguishes current observed state from proof of the earlier request's outcome. Observation neither retries nor clears the pending gate; explicit review remains separate. Existing observations survive restart.
+- Tests/builds/remote requests not run. TODO: absent/present/other-owner states, changed credentials, path lock recreated under a different ID, pagination changes, incomplete scan, failed observation publication, stale request, malformed sidecar, restart display, native cancel, both platforms.

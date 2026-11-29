@@ -100,3 +100,16 @@ pub(crate) fn write(endpoint:&str,path:&str,unlock:Option<(&str,&str)>,credentia
  if !text(&lock.id,1024,false)||lock.path!=path||!text(&lock.locked_at,128,false)||lock.owner.as_ref().is_some_and(|v|!text(&v.name,512,true))||unlock.is_some_and(|(id,time)|lock.id!=id||lock.locked_at!=time){return Err("LFS_LOCK_WRITE_OUTCOME_UNKNOWN".into());}
  lock.ownership=None;Ok(lock)
 }
+
+pub(crate) fn observe(endpoint:&str,path:&str,original_id:Option<&str>,credential:&TransportCredential)->Result<(usize,usize,bool)>{
+ let mut cursor=None;let mut cursors=std::collections::HashSet::new();let mut ids=std::collections::HashSet::new();let(mut matching,mut owned,mut original)=(0,0,false);
+ for _ in 0..100{
+  let page=verify(endpoint,cursor.as_deref(),Some(credential))?;
+  for lock in page.locks{
+   if !ids.insert(lock.id.clone()){return Err("LFS_LOCK_LIST_CHANGED: duplicate lock across pages; inspect again".into());}
+   if lock.path==path{matching+=1;if lock.ownership.as_deref()==Some("ours"){owned+=1;}if original_id==Some(lock.id.as_str()){original=true;}}
+  }
+  let Some(next)=page.next_cursor else{return Ok((matching,owned,original))};
+  if !cursors.insert(next.clone()){return Err("INVALID_LFS_LOCK_CURSOR".into());}cursor=Some(next);
+ }Err("LFS_LOCK_VERIFICATION_LIMIT".into())
+}

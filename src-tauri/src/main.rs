@@ -1323,6 +1323,19 @@ async fn read_lfs_lock_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:S
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;repository::lfs::lock_write_state::read(&root)}).await.map_err(|_|"LFS_LOCK_RECORD_READ_FAILED".to_string())?
 }
 #[tauri::command]
+async fn inspect_lfs_lock_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,record_id:String)->Result<Option<repository::lfs::lock_write_state::Observation>,String>{
+ window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _guard=guard;let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let check=repository::lfs::lock_write_state::Check::begin(&root,&record_id)?;
+  let Some(choice)=network_access::confirm(&window,&app,&check.record.endpoint,"Inspect pending LFS lock request",format!("Read remote lock ownership for {} and retain the observation. This does not retry or acknowledge the pending request.",check.record.path))? else{return Ok(None)};
+  let credential=choice.resolve(&check.record.endpoint)?.ok_or("LFS_LOCK_AUTH_REQUIRED")?;
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
+  let (matching,owned,original)=repository::lfs::locks::observe(&check.record.endpoint,&check.record.path,check.record.lock_id.as_deref(),&credential)?;
+  check.finish(matching,owned,original).map(Some)
+ }).await.map_err(|_|"LFS_LOCK_OBSERVATION_FAILED".to_string())?
+}
+#[tauri::command]
 async fn acknowledge_lfs_lock_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,record_id:String)->Result<bool,String>{
  window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{
@@ -1982,6 +1995,7 @@ fn main() {
             write_lfs_lock,
             read_lfs_lock_write,
             acknowledge_lfs_lock_write,
+            inspect_lfs_lock_write,
             checkout_lfs_object,
             inspect_lfs_cache,
             cancel_lfs_download,

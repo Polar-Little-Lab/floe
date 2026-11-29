@@ -29,7 +29,8 @@ export type PatchCheck={target:'worktree'|'index';repoId:string;revision:string;
 export type PatchPreview={appliedTo?:string;check?:PatchCheck;name:string;bytes:number;text:string;files:{id:string;path:string;previousPath:string|null;status:string;text:string}[]};
 export const api = {
  cancelLfsDownload:(requestId:string)=>invoke<boolean>('cancel_lfs_download',{requestId}),
- lfsLockWriteRecord:(snapshot:Snapshot)=>invoke<{id:string;endpoint:string;path:string;lockId:string|null;lockedAt:string|null}|null>('read_lfs_lock_write',{repoId:snapshot.repoId,revision:snapshot.revision}),
+ lfsLockWriteRecord:(snapshot:Snapshot)=>invoke<{id:string;endpoint:string;path:string;lockId:string|null;lockedAt:string|null;observation?:{requestId:string;matchingLocks:number;ownedLocks:number;originalLockPresent:boolean;checkedAt:number}}|null>('read_lfs_lock_write',{repoId:snapshot.repoId,revision:snapshot.revision}),
+ inspectLfsLockWrite:(snapshot:Snapshot,recordId:string)=>invoke<{matchingLocks:number;ownedLocks:number;originalLockPresent:boolean;checkedAt:number}|null>('inspect_lfs_lock_write',{repoId:snapshot.repoId,revision:snapshot.revision,recordId}),
  acknowledgeLfsLockWrite:(snapshot:Snapshot,recordId:string)=>invoke<boolean>('acknowledge_lfs_lock_write',{repoId:snapshot.repoId,revision:snapshot.revision,recordId}),
  writeLfsLock:(snapshot:Snapshot,endpoint:string,path:string,lockId:string|null=null,lockedAt:string|null=null)=>invoke<{id:string;path:string;locked_at:string}|null>('write_lfs_lock',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,path,lockId,lockedAt}),
  lfsLocks:(snapshot:Snapshot,endpoint:string,cursor:string|null,verify=false)=>invoke<{locks:{id:string;path:string;locked_at:string;owner:{name:string}|null;ownership:'ours'|'theirs'|null}[];next_cursor:string|null}|null>('list_lfs_locks',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,cursor,verify}),
