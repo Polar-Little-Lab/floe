@@ -1,4 +1,3 @@
-import {collectLfsIndex} from './lfsIndexCatalog';
 import {SignatureStatus} from './SignatureStatus';
 import {SigningPreferencesPanel} from './SigningPreferencesPanel';
 import {LfsTrackingPreferences} from './LfsTrackingPreferences';
@@ -570,7 +569,7 @@ export default function App(){
    {label:'Pull upstream…',keywords:'가져오기 원격',disabled:!writable||toolbarPull(repo).kind==='unavailable',action:toolbarPullAction},
    {label:'Submodules…',keywords:'하위 모듈 서브모듈',disabled:isDemo||busy,action:()=>void showSubmodules()},
    {label:'Worktrees…',keywords:'작업 트리',disabled:isDemo||busy,action:()=>void showWorktrees()},
-   {label:'Stage modified tracked LFS files…',keywords:'lfs stage pointer 스테이징',disabled:!native||!repositoryIdle||repo.lfsCheckoutBlock!==null,action:()=>void run(async()=>{const snapshot=repo;const catalog=await collectLfsIndex(offset=>api.lfsIndex(snapshot,offset),()=>false,()=>{});if(catalog.skippedNonUtf8)throw new Error('Unsupported file names prevent a complete LFS selection.');const paths=new Set(catalog.objects.flatMap(object=>object.paths));const files=snapshot.changes.filter(file=>file.unstaged&&paths.has(file.path));if(!files.length){setNotice('No modified tracked LFS files.');return;}setStageSelection({snapshot,files,staged:false,lfs:true});})},
+   {label:'Stage modified tracked LFS files…',keywords:'lfs stage pointer 스테이징',disabled:!native||!repositoryIdle||repo.lfsCheckoutBlock!==null,action:()=>void run(async()=>{const snapshot=repo;const ids=new Set(await api.lfsStageCandidates(snapshot));const files=snapshot.changes.filter(file=>file.unstaged&&ids.has(file.id));if(!files.length){setNotice('No modified tracked LFS files.');return;}setStageSelection({snapshot,files,staged:false,lfs:true});})},
    {label:'LFS objects and upload recovery…',keywords:'lfs upload recovery interrupted object 업로드 복구',disabled:isDemo||busy||!native,action:()=>{setLfsInitialLockPath(undefined);setLfsInitialTransfer(undefined);setLfsRecovery(repo);}},
    {label:'Gitflow…',keywords:'feature release hotfix finish 깃플로우 완료 병합',disabled:isDemo||busy,action:()=>void showGitflow()},
    ...(['feature','release','hotfix'] as const).map(kind=>({label:`Gitflow: Start ${kind}…`,keywords:'gitflow branch 깃플로우 브랜치 시작',disabled:!writable||!repo.headOid,action:()=>void showGitflow(undefined,undefined,kind)})),

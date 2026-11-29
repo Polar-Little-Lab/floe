@@ -4,11 +4,7 @@ use std::io::{Read,Seek};
 pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<Option<IndexEntry>> {
  let previous=index.get_path(path,0);
  if previous.as_ref().is_some_and(|entry|!matches!(entry.mode,0o100644|0o100755)){return Err("UNSUPPORTED_LFS_MODE".into());}
- let indexed_pointer=if let Some(entry)=&previous {
-  let(size,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
-  if size<1024&&kind==git2::ObjectType::Blob {let blob=repo.find_blob(entry.id).map_err(err)?;std::str::from_utf8(blob.content()).ok().and_then(super::pointer).is_some()}else{false}
- }else{false};
- if !indexed_pointer&&!tracked(root,path)?{return Err("LFS_NOT_TRACKED: configure canonical LFS attributes before staging this file".into());}
+ if !candidate(root,repo,index,path)?{return Err("LFS_NOT_TRACKED: configure canonical LFS attributes before staging this file".into());}
  let mut entry=previous.unwrap_or(IndexEntry{ctime:IndexTime::new(0,0),mtime:IndexTime::new(0,0),dev:0,ino:0,mode:0o100644,uid:0,gid:0,file_size:0,id:Oid::zero(),flags:0,flags_extended:0,path:path.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes().to_vec()});
  let full=rel(root,path)?;
  let meta=match fs::symlink_metadata(&full){Ok(meta)=>meta,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(e)=>return Err(err(e))};
@@ -42,4 +38,26 @@ pub(super) fn tracked(root:&Path,path:&Path)->Result<bool>{
   if !matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,name,flags).map_err(err)?),git2::AttrValue::String("lfs")){return Ok(false);}
  }
  Ok(matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,"text",flags).map_err(err)?),git2::AttrValue::False))
+}
+
+pub(super) fn candidate(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<bool>{
+ let previous=index.get_path(path,0);
+ if previous.as_ref().is_some_and(|entry|!matches!(entry.mode,0o100644|0o100755)){return Ok(false);}
+ let indexed_pointer=if let Some(entry)=&previous {
+  let(size,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
+  if size<1024&&kind==git2::ObjectType::Blob {let blob=repo.find_blob(entry.id).map_err(err)?;std::str::from_utf8(blob.content()).ok().and_then(super::pointer).is_some()}else{false}
+ }else{false};
+ Ok(indexed_pointer||tracked(root,path)?)
+}
+impl Session {
+ pub fn lfs_stage_candidates(&mut self,revision:&str)->Result<Vec<String>> {
+  let snapshot=self.fresh(revision)?;
+  if let Some(reason)=snapshot.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
+  let repo=open(&self.root)?;let index=repo.index().map_err(err)?;let mut files=Vec::new();
+  for change in snapshot.changes.iter().filter(|change|change.unstaged){
+   let path=self.files.get(&change.id).ok_or("INVALID_FILE_ID")?;
+   if candidate(&self.root,&repo,&index,path)?{files.push(change.id.clone());}
+  }
+  self.fresh(revision)?;Ok(files)
+ }
 }

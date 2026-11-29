@@ -1394,6 +1394,11 @@ async fn preview_lfs_checkout(window:WebviewWindow,app:tauri::AppHandle,repo_id:
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_checkout_preview(&revision,&path,&oid,&size)}).await.map_err(|_|"LFS_CHECKOUT_PREVIEW_FAILED".to_string())?
 }
 #[tauri::command]
+async fn read_lfs_stage_candidates(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String)->Result<Vec<String>,String>{
+ window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_stage_candidates(&revision)}).await.map_err(|_|"LFS_CANDIDATE_READ_FAILED".to_string())?
+}
+#[tauri::command]
 async fn read_lfs_index(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,offset:usize)->Result<repository::lfs::IndexPage,String>{
  window_check(&window)?;let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{let _guard=guard;current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_index_page(&revision,offset)}).await.map_err(|_|"LFS_INDEX_READ_FAILED".to_string())?
@@ -2027,6 +2032,7 @@ fn main() {
             inspect_lfs_upload_remote,
             read_lfs_upload_record,
             read_lfs_index,
+            read_lfs_stage_candidates,
             preview_lfs_checkout,
             read_lfs_tracking,
             list_lfs_locks,

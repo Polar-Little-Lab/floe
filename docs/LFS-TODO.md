@@ -300,3 +300,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Repository revision hashing now streams files above the ordinary 5 MiB preview bound when isolated repository attribute resolution identifies canonical LFS tracking, even before their first pointer is staged. Existing indexed-pointer streaming stays enabled. Ordinary files retain their prior limit.
 - Uses 64 KiB buffers, checks regular-file status and declared length, and incorporates digest/length into revision identity. No filter invocation or automatic staging is added. File previews still retain their independent display limits.
 - TODO: new large tracked file→snapshot→explicit LFS stage; ordinary oversized rejection; changed attributes/index; growing/truncated/same-size-mutating sources; mode changes; nested patterns; snapshot performance; frontend/native compile and macOS/Windows. No tests/builds executed. Concurrent filesystem reads are not an atomic snapshot; existing revision rechecks remain required.
+
+## New-file batch candidate discovery (2026-11-29, unverified)
+
+- Added guarded native LFS staging candidate read, using the same indexed-pointer/canonical-attribute predicate as actual cleaning. Revalidates the repository revision before/after scanning and returns current unstaged file IDs only.
+- Batch command now reviews new tracked files and conversions as well as existing pointers. Renderer never decides tracking from filename alone; actual mutation rechecks eligibility. No cache/index writes occur during discovery.
+- TODO: mixed ordinary/new/existing-pointer/deleted paths, attribute changes during review, empty selection, unsupported mode, large repository performance, candidate/mutation agreement, IPC registration, compile and macOS/Windows. No tests/builds executed.

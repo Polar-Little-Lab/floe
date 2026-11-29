@@ -40,6 +40,7 @@ export const api = {
  lfsTracking:(snapshot:Snapshot)=>invoke<{patterns:string[];digest:string;text:string}>('read_lfs_tracking',{repoId:snapshot.repoId,revision:snapshot.revision}),
  checkoutLfs:(snapshot:Snapshot,path:string,oid:string,size:string,requestId:string)=>invoke<Snapshot|null>('checkout_lfs_object',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size,requestId}),
  previewLfsCheckout:(snapshot:Snapshot,path:string,oid:string,size:string)=>invoke<import("./lfsTransfer").LfsCheckoutPreview>('preview_lfs_checkout',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size}),
+ lfsStageCandidates:(snapshot:Snapshot)=>invoke<string[]>('read_lfs_stage_candidates',{repoId:snapshot.repoId,revision:snapshot.revision}),
  lfsIndex:(snapshot:Snapshot,offset=0)=>invoke<import("./lfsTransfer").LfsIndexPage>('read_lfs_index',{repoId:snapshot.repoId,revision:snapshot.revision,offset}),
  inspectLfsCache:(snapshot:Snapshot,oid:string,size:string)=>invoke<{state:string;message:string}>('inspect_lfs_cache',{repoId:snapshot.repoId,revision:snapshot.revision,oid,size}),
  lfsUploadRecord:(snapshot:Snapshot)=>invoke<import("./lfsTransfer").LfsUploadRecord|null>('read_lfs_upload_record',{repoId:snapshot.repoId,revision:snapshot.revision}),
