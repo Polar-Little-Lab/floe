@@ -178,3 +178,11 @@ No local build or tests were run. Native inspection is later than the active pre
 - Omitted non-UTF-8 paths prevent claiming or starting whole-index checkout. Original LFS action-menu capture from the prior integration remains the reference; the existing shared inline controls are reused.
 - Tests/builds not run. TODO: duplicate-object multi-path checkout, already hydrated executable mode, 0-byte object, mixed pointer/missing/edited states, stale snapshot during batch, cache hash mismatch, native cancel, stop during preview/preparation/publication, refresh failure, partial write recovery, filtered-out paths, more than 200 results, non-UTF-8 omissions, both platforms.
 - Combined remote Fetch + Checkout (Pull), native batch confirmation/progress, standard attribute/filter support and remote locks remain incomplete. Existing read-only/filter policy is unchanged.
+
+## Combined Pull and toolbar entry points (2026-11-29, unverified)
+
+- Enabled existing GitKraken-reference Checkout all / Pull all toolbar entries, opening a complete index scan with the corresponding operation selected. Existing shared FilterSelect and inline form controls are reused.
+- Pull reuses the checkout queue: preview each path, fetch missing cache objects through the existing approved transfer, re-preview after network activity, then explicitly confirm native checkout. Snapshot advancement, per-file results and cancellation are shared with checkout.
+- Corrupt cache entries and locally edited files stop the operation; no silent cache replacement, automatic retry, branch pull or ref write. Shared objects are reused from cache on subsequent paths. Completed downloads/files survive later failure or cancellation.
+- Tests/builds not run. TODO: toolbar mode selection and initial scan; HTTPS input rejection; missing/shared object; already cached/already hydrated; file/index changed during fetch; destination auth cancellation; transfer timeout; stop after download and before checkout; cache corruption; checkout partial failure/recovery; continued snapshot propagation; macOS and Windows.
+- Remaining: standard LFS filter/attributes support, remote locks, cache pruning, batch native approvals, acceptance coverage. Current read-only policy still limits applicability.
