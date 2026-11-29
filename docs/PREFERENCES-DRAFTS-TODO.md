@@ -26,3 +26,7 @@ TypeScript no-emit and the existing 57-file / 193-test frontend suite passed aft
 ### Exit/chooser scenarios
 
 TODO: dirty settings → native quit → Keep editing → quit again → Discard; confirm existing commit/workspace drafts still flush before exit. Test another operation starting while the confirmation is open (quit must remain blocked), two quit requests, chooser open cancellation, close current/background repository tab, initialize and clone after leaving settings. No new window-destroy permission or shutdown bypass is added. TypeScript no-emit and diff checks passed after this integration; native interaction remains unverified.
+
+## Departure coordinator regression evidence
+
+Five focused tests passed on 2026-11-29 for the coordinator used by PreferencesDrafts: clean departure; multiple dirty categories; cancellation acknowledgement and retry; competing request rejection preserving the first destination; and clearing pending state before a throwing action. TypeScript no-emit and diff checks passed. The tests exercise actual coordinator transitions, not native window events or rendered focus behavior; those acceptance items remain pending.
