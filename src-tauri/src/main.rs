@@ -1297,16 +1297,16 @@ async fn checkout_lfs_object(window:WebviewWindow,app:tauri::AppHandle,repo_id:S
  }).await.map_err(|_|"LFS_CHECKOUT_WORKER_FAILED: refresh repository before retrying".to_string())?
 }
 #[tauri::command]
-async fn list_lfs_locks(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,endpoint:String,cursor:Option<String>)->Result<Option<repository::lfs::locks::Page>,String>{
+async fn list_lfs_locks(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,endpoint:String,cursor:Option<String>,verify:Option<bool>)->Result<Option<repository::lfs::locks::Page>,String>{
  window_check(&window)?;let endpoint=repository::remote_endpoint::https(&endpoint)?.to_string();
  let guard=OperationGuard::acquire(&app)?;
  tauri::async_runtime::spawn_blocking(move||{
   let _guard=guard;
   current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
-  let Some(choice)=network_access::confirm(&window,&app,&endpoint,"List LFS locks","Read a page of remote LFS file locks. No remote locks or local files will be changed.".into())? else{return Ok(None)};
+  let Some(choice)=network_access::confirm(&window,&app,&endpoint,if verify.unwrap_or(false){"Verify LFS lock ownership"}else{"List LFS locks"},"Read a page of remote LFS locks. Ownership verification uses the selected credential; it does not change locks or files.".into())? else{return Ok(None)};
   let credential=choice.resolve(&endpoint)?;
   current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
-  let page=repository::lfs::locks::list(&endpoint,cursor.as_deref(),credential.as_ref())?;
+  let page=if verify.unwrap_or(false){repository::lfs::locks::verify(&endpoint,cursor.as_deref(),credential.as_ref())?}else{repository::lfs::locks::list(&endpoint,cursor.as_deref(),credential.as_ref())?};
   current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.lfs_review_root(&revision)?;
   Ok(Some(page))
  }).await.map_err(|_|"LFS_LOCK_LIST_WORKER_FAILED".to_string())?

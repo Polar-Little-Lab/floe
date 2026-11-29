@@ -29,7 +29,7 @@ export type PatchCheck={target:'worktree'|'index';repoId:string;revision:string;
 export type PatchPreview={appliedTo?:string;check?:PatchCheck;name:string;bytes:number;text:string;files:{id:string;path:string;previousPath:string|null;status:string;text:string}[]};
 export const api = {
  cancelLfsDownload:(requestId:string)=>invoke<boolean>('cancel_lfs_download',{requestId}),
- lfsLocks:(snapshot:Snapshot,endpoint:string,cursor:string|null)=>invoke<{locks:{id:string;path:string;locked_at:string;owner:{name:string}|null}[];next_cursor:string|null}|null>('list_lfs_locks',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,cursor}),
+ lfsLocks:(snapshot:Snapshot,endpoint:string,cursor:string|null,verify=false)=>invoke<{locks:{id:string;path:string;locked_at:string;owner:{name:string}|null;ownership:'ours'|'theirs'|null}[];next_cursor:string|null}|null>('list_lfs_locks',{repoId:snapshot.repoId,revision:snapshot.revision,endpoint,cursor,verify}),
  lfsTracking:(snapshot:Snapshot)=>invoke<{patterns:string[];digest:string;text:string}>('read_lfs_tracking',{repoId:snapshot.repoId,revision:snapshot.revision}),
  checkoutLfs:(snapshot:Snapshot,path:string,oid:string,size:string,requestId:string)=>invoke<Snapshot|null>('checkout_lfs_object',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size,requestId}),
  previewLfsCheckout:(snapshot:Snapshot,path:string,oid:string,size:string)=>invoke<import("./lfsTransfer").LfsCheckoutPreview>('preview_lfs_checkout',{repoId:snapshot.repoId,revision:snapshot.revision,path,oid,size}),

@@ -214,3 +214,11 @@ No local build or tests were run. Native inspection is later than the active pre
 - LFS objects window now displays paginated path/owner/time results. Unknown owner remains unknown; display names do not establish authenticated ownership. Repeated cursors, oversized JSON/pages/fields and duplicate IDs within a page are refused. Previous results are labelled as snapshots, not live lock state.
 - No remote request was executed during development. Tests/builds not run. TODO: authenticated/anonymous listing, empty page, nullable owner/cursor, pagination cycles, malformed/oversized responses, 401/403/404/429/5xx, timeout, approval cancel, endpoint edits, stale repository, Windows anonymous-only credential limitation.
 - Remaining: lock creation/release, authenticated ownership verification, stale-state preconditions and uncertain-write recovery. No automatic lock enforcement in push is claimed.
+
+## Authenticated lock ownership verification (2026-11-29, unverified)
+
+- Implemented POST /locks/verify per https://github.com/git-lfs/git-lfs/blob/main/docs/api/locking.md, with bounded JSON/cursors and native endpoint-bound credentials. Anonymous verification is refused.
+- Remote locks panel offers All locks / Verify my locks. Server ours/theirs groups supply ownership badges; display names never establish ownership. Ordinary listing explicitly clears any server-provided ownership extension to prevent it masquerading as authenticated verification. Duplicate IDs across ownership groups are rejected.
+- Native approval is per request/page and may select different credentials; each page is explicitly a separate snapshot. No lock mutation or Git-push enforcement is enabled by these badges.
+- Tests/builds/remote requests not run. TODO: ours/theirs/empty arrays, missing credential, duplicate/conflicting IDs, unexpected ownership extension, pagination loops, changed credentials between pages, 404/403/timeout and native cancel, both platforms.
+- Remaining: durable uncertain-write tracking and creation/release commands, pre-write ownership revalidation, push lock enforcement.
