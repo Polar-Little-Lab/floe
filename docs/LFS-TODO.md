@@ -281,3 +281,10 @@ No local build or tests were run. Native inspection is later than the active pre
 - Unstage file, reviewed selection and Unstage All now accept supported LFS configuration. They restore index entries from HEAD using the existing index-only journal; no clean/smudge process runs and working files/cache objects remain unchanged.
 - Staged FileGroup, file context menu and selection-review dialog use a separate unstage capability. Hunk/line operations are not enabled for LFS by this change. Repository recovery/merge/replay/rebase/busy guards remain; linked LFS support is still pending.
 - TODO: staged modified/new/deleted pointers, mixed ordinary/LFS selection, unborn HEAD, stale reviewed selection, original worktree/cache unchanged, journal interruption/recovery, unsupported filters/hooks, frontend/native compile and macOS/Windows. No tests/builds executed. Existing shared staging controls retained.
+
+## Batch indexed-LFS staging (2026-11-29, unverified)
+
+- Added Stage modified tracked LFS files command. It scans the complete bounded LFS index catalog and presents changed indexed-pointer paths in the existing review dialog. Unsupported path encoding refuses the selection instead of silently omitting files.
+- Native StageLfsFiles validates reviewed IDs, prepares each cache object/pointer in the temporary index, rechecks revision, then publishes one index journal. If preparation fails, earlier valid cache objects may remain, but no partially staged index is published.
+- Existing selection invalidation/refresh logic remains; no automatic retry. Whole-file pointer tracking only; newly tracked-file discovery and LFS commit policy remain pending.
+- TODO: multi-file and deletion batches, mixed modes, duplicate/stale IDs, failure on later file, source mutation, corrupt cache, index publication interruption/recovery, full-catalog limits, review cancellation, frontend/native compile and macOS/Windows. Tests/builds not executed.

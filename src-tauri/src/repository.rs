@@ -358,6 +358,7 @@ pub enum Action {
     CreateWorktree { name: String, path: String, branch: Option<String> },
     SetWorktreeLock { name: String, expected_locked: bool, locked: bool },
     StageLfsFile {file_id:String},
+    StageLfsFiles {file_ids:Vec<String>},
     SetLfsTracking {pattern:String,tracked:bool,expected_digest:String},
     RestoreRemovedWorktree { archive_id:String, expected_token:String },
     RestorePrunedWorktree { archive_id:String, expected_metadata:String },
@@ -1304,7 +1305,7 @@ impl Session {
         match action {
             Action::SetGitflowConfiguration {configuration}=>configuration.validate()?,
             Action::ApplyPatchIndex{text}=>{crate::patch_preview::parse("Apply".into(),text.clone())?;},
-            Action::StageFiles { file_ids } | Action::UnstageFiles { file_ids } => {
+            Action::StageFiles { file_ids } | Action::UnstageFiles { file_ids } | Action::StageLfsFiles {file_ids} => {
                 if file_ids.is_empty() || file_ids.len()>MAX_FILES || file_ids.iter().any(|id|id.len()!=64||!id.bytes().all(|b|b.is_ascii_hexdigit())) {return Err("INVALID_FILE_SELECTION".into());}
             },
             Action::CreateRecoveryBranch { reference, oid, .. } => checkpoints::validate(reference, oid)?,
@@ -1478,6 +1479,7 @@ impl Session {
             Action::IgnoreFile { file_id } => format!("Add exact path to repository .gitignore (keep file on disk): {}", self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::CreateRecoveryBranch { reference, oid, name } => format!("Create recovery branch {name} from {reference} at {oid}. Current branch, files and index stay unchanged."),
             Action::CreateWorktree { name, path, branch } => format!("Create worktree {name} at {path}; branch: {}. Current worktree stays unchanged. Supported linked worktrees allow Stage, Unstage and Commit; other writes require an external Git client.", branch.as_deref().unwrap_or(name)),
+            Action::StageLfsFiles {file_ids} => format!("Stage {} tracked LFS files as pointers in one index update. Working files remain unchanged.",file_ids.len()),
             Action::StageLfsFile {file_id} => format!("Stage tracked LFS file as a pointer, retaining its contents in the local LFS cache: {}",self.files.get(file_id).ok_or("INVALID_FILE_ID")?.display()),
             Action::SetLfsTracking {pattern,tracked,..} => format!("{} LFS tracking pattern {pattern} in root .gitattributes. Existing file contents and index are unchanged; attributes are not automatically staged.",if *tracked {"Add"}else{"Remove"}),
             Action::RestoreRemovedWorktree { archive_id, .. } => format!("Restore removed worktree {archive_id} to its original path, including checkout files and registration. Existing paths are never overwritten. The branch must still point to the archived commit."),
@@ -1538,7 +1540,7 @@ impl Session {
             if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_creation_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
-        } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}) {
+        } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
             if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root){validate_signed_write(&self.root)?}else if external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else{validate(&self.root)?}).is_some() {
@@ -2181,14 +2183,17 @@ impl Session {
                     checkout::recover(&self.root, &repo, &mut lock)?;
                 }
             }
-            Action::StageLfsFile {file_id} => {
+            Action::StageLfsFile {..} | Action::StageLfsFiles {..} => {
                 let branch=external_merge::head_lock_target(&repo)?;
                 let _refs=checkout::locks(&repo,&branch,&branch)?;
                 self.fresh(revision)?;
+                let ids=match action {Action::StageLfsFile{file_id}=>vec![file_id],Action::StageLfsFiles{file_ids}=>selected_file_ids(&snap,file_ids,false)?,_=>unreachable!()};
+                for file_id in ids {
                 let path=self.files.get(&file_id).ok_or("INVALID_FILE_ID")?;
                 match lfs::clean::entry(&self.root,&repo,&index,path)? {
                     Some(entry)=>index.add(&entry).map_err(err)?,
                     None=>index.remove_path(path).map_err(err)?,
+                }
                 }
                 self.fresh(revision)?;
                 index.write().map_err(err)?;
