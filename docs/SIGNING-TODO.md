@@ -63,3 +63,9 @@
 - Canonical supported OpenPGP configuration now permits branch rename and merged-branch deletion as well as creation, in main and linked worktrees. These reference-only operations create no commit/tag object and invoke no signer. Unsupported programs/formats, hooks and attributes remain blocked.
 - Existing branch menu capabilities now use the same reference-management policy. Rename preparation and journal recovery use the signing-compatible policy; branch ownership and merged-only deletion checks remain enforced.
 - TODO after implementation batch: configured full key and commit/tag signing flags; normal/linked branch create/rename/delete; rename interruption/recovery; signed-policy rejection cases; occupied/current/unmerged branches; unchanged commit/tag OIDs and absent signer invocation; frontend/native compile on both platforms. No tests or builds executed.
+
+## Verification primitive (2026-11-30, unverified)
+
+- Added bounded, cancellable OpenPGP detached verification using the selected app-local executable and digest check, temporary payload/signature files, no automatic key retrieval and local public keyring. Returns signer/primary fingerprints without claiming author identity or trust.
+- Shared status validation with signing self-verification: exactly one well-formed VALIDSIG and no bad/expired/revoked/missing-key/failure status. Added parser rejection scenarios; tests not run.
+- Remaining: commit/tag signed-payload extraction, native command/approval, UI result presentation and meaningful missing-key/bad-signature classifications; execution against real valid/invalid/expired/revoked keys on both platforms. Primitive is not yet a user-accessible verification feature.

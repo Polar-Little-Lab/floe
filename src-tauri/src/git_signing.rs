@@ -3,6 +3,9 @@
 #![allow(dead_code)]
 use std::{fs,io::{Read,Seek,SeekFrom,Write},path::{Path,PathBuf},process::{Command,Stdio},time::{Duration,Instant}};
 type Result<T>=std::result::Result<T,String>;
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all="camelCase")]
+pub(crate) struct Verification {pub fingerprint:String,pub primary_fingerprint:Option<String>}
 pub(crate) struct Gpg {pub program:PathBuf,pub fingerprint:String,pub program_digest:String}
 impl Gpg {
  fn validate(&self)->Result<PathBuf>{
@@ -33,15 +36,37 @@ impl Gpg {
   let mut verify=self.command(&program,directory.path());
   verify.args(["--status-fd","1","--verify","--"]).arg(&signature).arg(&input);
   let status=String::from_utf8(run(verify,directory.path(),&cancelled)?).map_err(|_|"INVALID_SIGNING_STATUS")?;
-  let valid:Vec<_>=status.lines().filter_map(|line|line.strip_prefix("[GNUPG:] VALIDSIG ")).collect();
-  if valid.len()!=1{return Err("SIGNING_VERIFICATION_FAILED".into());}
-  let fields:Vec<_>=valid[0].split_whitespace().collect();
-  // VALIDSIG starts with the signing key fingerprint; optional final field is
-  // the primary fingerprint when a signing subkey was selected.
-  let expected=&self.fingerprint;
-  if !fields.first().is_some_and(|v|v.eq_ignore_ascii_case(expected))&&!fields.get(9).is_some_and(|v|v.eq_ignore_ascii_case(expected)){return Err("SIGNING_KEY_MISMATCH".into());}
+  let result=verified_status(&status)?;
+  if !result.fingerprint.eq_ignore_ascii_case(&self.fingerprint)&&!result.primary_fingerprint.as_ref().is_some_and(|key|key.eq_ignore_ascii_case(&self.fingerprint)){return Err("SIGNING_KEY_MISMATCH".into());}
   if cancelled(){return Err("SIGNING_CANCELLED".into());}Ok(armor)
  }
+ /// Cryptographic verification against the local public keyring only. This does
+ /// not establish author identity or trust, and never fetches missing keys.
+ pub(crate) fn verify(&self,payload:&[u8],armor:&[u8],cancelled:impl Fn()->bool)->Result<Verification>{
+  if payload.is_empty()||payload.len()>1024*1024||payload.contains(&0)||armor.len()>65536||!armor.starts_with(b"-----BEGIN PGP SIGNATURE-----")||armor.contains(&0){return Err("INVALID_VERIFICATION_PAYLOAD".into());}
+  let program=self.validate()?;
+  let directory=tempfile::Builder::new().prefix("floe-verify-").tempdir().map_err(|_|"SIGNING_TEMP_FAILED")?;
+  let input=directory.path().join("payload");let signature=directory.path().join("signature.asc");
+  fs::write(&input,payload).map_err(|_|"SIGNING_TEMP_FAILED")?;
+  fs::write(&signature,armor).map_err(|_|"SIGNING_TEMP_FAILED")?;
+  let mut command=self.command(&program,directory.path());
+  command.args(["--status-fd","1","--verify","--"]).arg(&signature).arg(&input);
+  let status=String::from_utf8(run(command,directory.path(),&cancelled)?).map_err(|_|"INVALID_SIGNING_STATUS")?;
+  let result=verified_status(&status)?;
+  if cancelled(){return Err("SIGNING_CANCELLED".into());}
+  Ok(result)
+ }
+
+}
+fn verified_status(status:&str)->Result<Verification>{
+ let records:Vec<_>=status.lines().filter_map(|line|line.strip_prefix("[GNUPG:] ")).collect();
+ if records.iter().any(|line|matches!(line.split_whitespace().next(),Some("BADSIG"|"ERRSIG"|"EXPSIG"|"EXPKEYSIG"|"REVKEYSIG"|"NO_PUBKEY"|"FAILURE"))){return Err("SIGNATURE_NOT_VALID".into());}
+ let valid:Vec<_>=records.iter().filter_map(|line|line.strip_prefix("VALIDSIG ")).collect();
+ if valid.len()!=1{return Err("SIGNING_VERIFICATION_FAILED".into());}
+ let fields:Vec<_>=valid[0].split_whitespace().collect();
+ let fingerprint=|value:&str|matches!(value.len(),40|64)&&value.bytes().all(|b|b.is_ascii_hexdigit());
+ if !(fields.len()==9||fields.len()==10)||!fingerprint(fields[0])||fields.get(9).is_some_and(|key|!fingerprint(key)){return Err("INVALID_SIGNING_STATUS".into());}
+ Ok(Verification{fingerprint:fields[0].to_ascii_uppercase(),primary_fingerprint:fields.get(9).map(|key|key.to_ascii_uppercase())})
 }
 fn run(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<Vec<u8>>{
  if cancelled(){return Err("SIGNING_CANCELLED".into());}
@@ -56,4 +81,19 @@ fn run(mut command:Command,directory:&Path,cancelled:&impl Fn()->bool)->Result<V
  output.as_file_mut().seek(SeekFrom::Start(0)).map_err(|_|"SIGNING_READ_FAILED")?;
  let mut bytes=Vec::new();output.as_file_mut().take(65537).read_to_end(&mut bytes).map_err(|_|"SIGNING_READ_FAILED")?;
  if bytes.len()>65536{return Err("SIGNING_OUTPUT_LIMIT".into());}Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+ use super::*;
+ #[test]
+ fn verification_requires_one_valid_fingerprint_and_rejects_revocation() {
+  let key="A".repeat(40);let primary="B".repeat(40);
+  let line=format!("[GNUPG:] VALIDSIG {key} 2026-11-30 1795996800 0 4 0 1 8 00 {primary}\n");
+  let result=verified_status(&line).unwrap();assert_eq!(result.fingerprint,key);assert_eq!(result.primary_fingerprint,Some(primary));
+  assert!(verified_status(&(line.clone()+&line)).is_err());
+  for status in ["BADSIG","ERRSIG","EXPSIG","EXPKEYSIG","REVKEYSIG","NO_PUBKEY","FAILURE"] {assert!(verified_status(&format!("{line}[GNUPG:] {status} ignored\n")).is_err());}
+  assert!(verified_status("[GNUPG:] GOODSIG short User\n").is_err());
+  assert!(verified_status("[GNUPG:] VALIDSIG short 2026-11-30 1 0 4 0 1 8 00\n").is_err());
+ }
 }
