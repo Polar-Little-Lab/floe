@@ -1,5 +1,4 @@
-//! Verified staging inputs for checkout. No worktree replacement is exposed yet.
-#![allow(dead_code)] // Transactional publication/recovery must precede command integration.
+//! Verified staging inputs and ownership handoff to durable checkout recovery.
 use super::super::*;
 #[derive(Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -18,6 +17,21 @@ pub(super) struct Prepared{
  pub directory:tempfile::TempDir,
  pub manifest:Manifest,
  _lease:lease::OperationLease,
+}
+pub(super) struct Persisted {
+ pub manifest:Manifest,
+ _lease:lease::OperationLease,
+}
+impl Prepared {
+ pub fn persist(self,target:&Path)->Result<Persisted>{
+  let Self{directory,manifest,_lease}=self;
+  // Disarm TempDir before moving it. Its old name must never be removed on Drop
+  // if another process recreates that name after publication.
+  let source=directory.keep();
+  crate::exclusive_rename::rename(&source,target)
+   .map_err(|e|format!("LFS_CHECKOUT_PREPARATION_RETAINED: {}; {e}",source.display()))?;
+  Ok(Persisted{manifest,_lease})
+ }
 }
 fn mode(path:&Path)->Result<u32>{
  #[cfg(unix)]{use std::os::unix::fs::PermissionsExt;Ok(fs::metadata(path).map_err(err)?.permissions().mode()&0o777)}

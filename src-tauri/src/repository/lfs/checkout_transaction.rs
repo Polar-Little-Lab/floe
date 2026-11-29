@@ -49,7 +49,7 @@ pub(super) fn execute<F:Fn()->bool>(session:&mut Session,revision:&str,path:&str
  if cancelled(){return Err("LFS_TRANSFER_CANCELLED".into());}
  // Persist before any worktree write; keep the lease alive through publication.
  let directory=journal(&session.root)?;
- crate::exclusive_rename::rename(prepared.directory.path(),&directory)?;
+ let prepared=prepared.persist(&directory)?;
  checkout::sync_dir(directory.parent().ok_or("INVALID_LFS_CHECKOUT_JOURNAL")?)?;
  let result=(||{
   // No index mutation, but re-read the indexed object and mode immediately before applying.
@@ -80,8 +80,15 @@ pub(crate) fn recover(root:&Path)->Result<()> {
    if hash(&destination,m.size.parse().map_err(|_|"INVALID_LFS_OBJECT_SIZE")?)?!=m.oid{return Err("LFS_CHECKOUT_RECOVERY_LOCAL_EDITS".into());}
    crate::exclusive_rename::rename(&destination,&directory.join("hydrated"))?;
    checkout::sync_dir(destination.parent().ok_or("INVALID_LFS_CHECKOUT_PATH")?)?;checkout::sync_dir(&directory)?;
+   if hash(&directory.join("hydrated"),m.size.parse().map_err(|_|"INVALID_LFS_OBJECT_SIZE")?)?!=m.oid{
+    return Err(format!("LFS_CHECKOUT_RECOVERY_LOCAL_EDITS: moved file retained at {}",directory.join("hydrated").display()));
+   }
   },
   Err(e) if e.kind()==std::io::ErrorKind::NotFound=>{},Err(e)=>return Err(err(e)),
+ }
+ let hydrated=directory.join("hydrated");
+ if fs::symlink_metadata(&hydrated).is_ok()&&hash(&hydrated,m.size.parse().map_err(|_|"INVALID_LFS_OBJECT_SIZE")?)?!=m.oid{
+  return Err(format!("LFS_CHECKOUT_RECOVERY_LOCAL_EDITS: inspect {}",hydrated.display()));
  }
  if m.before_present{
   let original=directory.join("original");
