@@ -80,3 +80,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Fixed the new prune archive row's required selection callback while connecting the removed archive controls.
 - TODO (not run): native/frontend compilation; remove→restore with same/cross-volume checkout; detached HEAD; changed/deleted/occupied branch; occupied target and symbolic-link ancestor; malformed/older manifests; changed reciprocal links; cancel native confirmation; repeated restore; backup edits; permissions/disk-full; process termination at each rename/flush/receipt boundary; partial state display and recovery.
 - Remaining implementation: resumable partial restoration/removal and recovery of older archives without metadata digests. Current partial-state failures retain data for manual recovery; do not claim full crash recovery.
+
+## Linked worktree amend (2026-11-29, unverified)
+
+- Added AmendCommit to the linked-worktree action policy. The existing journaled amend implementation already resolves the private index/journal, records its layout owner, preserves original author/parents and writes pre-amend/new-commit recovery checkpoints. No alternate unjournaled write path was added.
+- Commit panel now uses the same explicit commit capability for amend selection and submission, including native signed amend where existing linked policy permits it. Existing shared AmendControl is retained; repository capability text lists Amend.
+- Reference inspected: official/b645b1dc80a3-amend-box-2025.png. No visual-fidelity acceptance claimed.
+- TODO: message-only/staged/root/merge-parent/detached amend in linked worktrees; original author/parents; main and sibling index/worktree isolation; duplicate branch ownership refusal; stale HEAD/index; signing cancellation/failure; disk-full and process interruption at journal/ref boundaries; recovery of exact new OID with owner validation; macOS/Windows. No tests/builds/signing executed.

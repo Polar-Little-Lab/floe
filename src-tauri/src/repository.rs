@@ -687,7 +687,7 @@ impl Session {
         let linked_policy=if layout.linked&&!layout.submodule {linked_writes::policy(&self.root)?} else {None};
         let linked_local_writes=layout.linked&&!layout.submodule&&linked_policy.is_none()&&!recovery_pending;
         let write_block = if layout.linked&&!layout.submodule {
-            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage and Commit are available. Other writes are not implemented yet.".into()}))
+            Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit and Amend are available. Other writes are not implemented yet.".into()}))
         } else {validate(&self.root)?.or_else(|| {
             recovery_pending.then(|| "RECOVERY_REQUIRED: 중단된 Git 작업을 복구해야 합니다.".into())
         })};

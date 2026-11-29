@@ -1,5 +1,5 @@
 use super::*;
-pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::RecoverCheckout)}
+pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::RecoverCheckout)}
 pub(super) fn pending(root:&Path)->bool {commit_write::pending(root)||external_merge::pending(root)}
 pub(super) fn policy(root:&Path)->Result<Option<String>> {
     let layout=layout::Layout::read(root)?;
