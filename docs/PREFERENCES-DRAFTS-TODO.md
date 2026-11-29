@@ -30,3 +30,7 @@ TODO: dirty settings → native quit → Keep editing → quit again → Discard
 ## Departure coordinator regression evidence
 
 Five focused tests passed on 2026-11-29 for the coordinator used by PreferencesDrafts: clean departure; multiple dirty categories; cancellation acknowledgement and retry; competing request rejection preserving the first destination; and clearing pending state before a throwing action. TypeScript no-emit and diff checks passed. The tests exercise actual coordinator transitions, not native window events or rendered focus behavior; those acceptance items remain pending.
+
+## Browser interaction evidence, 2026-11-29
+
+Vite preview without a local app build: changed Default Branch Name from main to floe-draft-check without saving; Exit showed the discard dialog and focused Keep editing. Keep editing retained the draft and restored focus to Exit. Escape reopened confirmation. Discard closed Preferences and restored the settings toolbar focus. Reopening showed main, proving the draft was not persisted. Screenshot: design/reference/reports/floe-preferences-discard-2026-11-29.png. This covers General/Exit/Escape only, not native shutdown, other panel saves or all navigation entry points.
