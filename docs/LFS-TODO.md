@@ -288,3 +288,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Native StageLfsFiles validates reviewed IDs, prepares each cache object/pointer in the temporary index, rechecks revision, then publishes one index journal. If preparation fails, earlier valid cache objects may remain, but no partially staged index is published.
 - Existing selection invalidation/refresh logic remains; no automatic retry. Whole-file pointer tracking only; newly tracked-file discovery and LFS commit policy remain pending.
 - TODO: multi-file and deletion batches, mixed modes, duplicate/stale IDs, failure on later file, source mutation, corrupt cache, index publication interruption/recovery, full-catalog limits, review cancellation, frontend/native compile and macOS/Windows. Tests/builds not executed.
+
+## New-file LFS attribute resolution (2026-11-29, unverified)
+
+- Explicit Stage tracked LFS file now also accepts new or previously ordinary files whose effective repository attributes are filter/diff/merge=lfs and text=false. libgit2 resolves nested rules using working-tree then index attributes; system attributes are disabled and global attributes are overridden by a private empty file on a separate isolated repository handle. No filter executable runs.
+- Initializes a new index entry and reuses verified clean/cache/index-journal publication. Existing indexed pointers retain the previous path. General snapshot size limits still constrain newly discovered large files; automatic batch discovery of newly tracked files and LFS commit policy remain pending.
+- TODO: new/previously ordinary files, nested glob precedence, info attributes, absent working attributes/index fallback, global/system exclusion, malformed/unsupported attributes, pointer preservation, new-file mode, large-file snapshot limits, compile and macOS/Windows. No tests/builds executed.

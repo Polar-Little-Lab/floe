@@ -1,13 +1,15 @@
-//! Explicit full-file cleaning of an already indexed LFS pointer.
+//! Explicit full-file cleaning for indexed pointers or canonical repository LFS attributes.
 use super::super::*;
 use std::io::{Read,Seek};
 pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->Result<Option<IndexEntry>> {
- let mut entry=index.get_path(path,0).ok_or("LFS_NOT_INDEXED: stage a tracked LFS file")?;
- if !matches!(entry.mode,0o100644|0o100755){return Err("UNSUPPORTED_LFS_MODE".into());}
- let (size,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
- if size>=1024||kind!=git2::ObjectType::Blob{return Err("LFS_NOT_INDEXED_POINTER".into());}
- let blob=repo.find_blob(entry.id).map_err(err)?;
- if std::str::from_utf8(blob.content()).ok().and_then(super::pointer).is_none(){return Err("LFS_NOT_INDEXED_POINTER".into());}
+ let previous=index.get_path(path,0);
+ if previous.as_ref().is_some_and(|entry|!matches!(entry.mode,0o100644|0o100755)){return Err("UNSUPPORTED_LFS_MODE".into());}
+ let indexed_pointer=if let Some(entry)=&previous {
+  let(size,kind)=repo.odb().map_err(err)?.read_header(entry.id).map_err(err)?;
+  if size<1024&&kind==git2::ObjectType::Blob {let blob=repo.find_blob(entry.id).map_err(err)?;std::str::from_utf8(blob.content()).ok().and_then(super::pointer).is_some()}else{false}
+ }else{false};
+ if !indexed_pointer&&!tracked(root,path)?{return Err("LFS_NOT_TRACKED: configure canonical LFS attributes before staging this file".into());}
+ let mut entry=previous.unwrap_or(IndexEntry{ctime:IndexTime::new(0,0),mtime:IndexTime::new(0,0),dev:0,ino:0,mode:0o100644,uid:0,gid:0,file_size:0,id:Oid::zero(),flags:0,flags_extended:0,path:path.to_str().ok_or("UNSUPPORTED_PATH")?.as_bytes().to_vec()});
  let full=rel(root,path)?;
  let meta=match fs::symlink_metadata(&full){Ok(meta)=>meta,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(e)=>return Err(err(e))};
  if !meta.is_file()||is_link(&meta){return Err("UNSUPPORTED_LFS_WORKTREE_FILE".into());}
@@ -23,4 +25,21 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path)->
  entry.id=repo.blob(&bytes).map_err(err)?;entry.file_size=bytes.len() as u32;
  entry.ctime=IndexTime::new(0,0);entry.mtime=IndexTime::new(0,0);entry.dev=0;entry.ino=0;entry.flags=0;entry.flags_extended=0;
  Ok(Some(entry))
+}
+
+/// Use a separate isolated repository handle: no inherited/global attributes or
+/// external filter program is loaded/executed. Repository policy validates the
+/// working attribute files before this helper is called.
+fn tracked(root:&Path,path:&Path)->Result<bool>{
+ let repo=open(root)?;
+ let config_file=tempfile::NamedTempFile::new().map_err(err)?;
+ let attributes_file=tempfile::NamedTempFile::new().map_err(err)?;
+ let mut config=Config::open(config_file.path()).map_err(err)?;
+ config.set_str("core.attributesfile",attributes_file.path().to_str().ok_or("UNSUPPORTED_PATH")?).map_err(err)?;
+ repo.set_config(&config.snapshot().map_err(err)?).map_err(err)?;
+ let flags=git2::AttrCheckFlags::FILE_THEN_INDEX|git2::AttrCheckFlags::NO_SYSTEM;
+ for name in ["filter","diff","merge"] {
+  if !matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,name,flags).map_err(err)?),git2::AttrValue::String("lfs")){return Ok(false);}
+ }
+ Ok(matches!(git2::AttrValue::from_bytes(repo.get_attr_bytes(path,"text",flags).map_err(err)?),git2::AttrValue::False))
 }
