@@ -256,3 +256,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Suggestions explicitly do not implement lfs.url/remote lfsurl/.lfsconfig precedence or SSH authentication; custom servers stay manually editable. Unsupported/credential-bearing/query/fragment URLs are not guessed.
 - API reference: https://github.com/git-lfs/git-lfs/blob/main/docs/api/server-discovery.md . Existing shared FilterSelect reused.
 - TODO: .git suffix/no suffix/trailing slash, duplicate remote URLs, HTTPS ports/encoded paths, unsupported protocols, sanitized URL display, custom server override, stale lock-page clearing, batch running state, native authorization/cancellation, macOS/Windows. No tests/builds/server requests executed.
+
+## Endpoint selection across LFS entry points (2026-11-29, unverified)
+
+- Reused HTTPS endpoint suggestions in single-object transfer from full file content and the LFS object panel, and in combined fetch/checkout Pull. Remote suggestions come from the active repository snapshot; no endpoint is auto-selected or contacted.
+- Single-object suggestions honor the same pending/inspection/review/already-attempted lockout as the URL input. Pull suggestions are unavailable while running and remain hidden in cache-only checkout mode.
+- TODO: pointer file→suggestion→transfer, selected LFS object, Pull versus Checkout visibility, manual URL override, repository switch, pending/cancel/uncertain-write states, macOS/Windows. Tests/builds and remote operations not executed. Existing shared endpoint selector and panel layouts reused.

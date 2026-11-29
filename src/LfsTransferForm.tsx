@@ -1,10 +1,12 @@
+import {LfsEndpointSuggestions} from './LfsEndpointSuggestions';
+import type {RemoteInfo} from './types';
 import {useEffect,useRef,useState} from 'react';
 import type {LfsPointer} from './lfsPointer';
 import type {LfsTransferResult,LfsUploadRecord,LfsUploadObservation} from './lfsTransfer';
 import {LfsUploadRecordView} from './LfsUploadRecordView';
 import {FilterSelect} from './ui/FilterSelect';
 
-export function LfsTransferForm({pointer,disabled,onTransfer,onCancel,onInspect,uploadRecord,uploadError,onReview,onInspectRemote}:{pointer:LfsPointer;disabled:boolean;uploadRecord?:LfsUploadRecord;uploadError?:string;onInspectRemote?:(id:string)=>Promise<LfsUploadObservation|null>;onReview?:(id:string)=>Promise<boolean>;onInspect?:()=>Promise<void>;onTransfer:(pointer:LfsPointer,endpoint:string,requestId:string,mode:'download'|'upload')=>Promise<LfsTransferResult>;onCancel?:(requestId:string)=>Promise<boolean>}) {
+export function LfsTransferForm({pointer,disabled,onTransfer,onCancel,onInspect,uploadRecord,uploadError,onReview,onInspectRemote,remotes=[]}:{remotes?:RemoteInfo[];pointer:LfsPointer;disabled:boolean;uploadRecord?:LfsUploadRecord;uploadError?:string;onInspectRemote?:(id:string)=>Promise<LfsUploadObservation|null>;onReview?:(id:string)=>Promise<boolean>;onInspect?:()=>Promise<void>;onTransfer:(pointer:LfsPointer,endpoint:string,requestId:string,mode:'download'|'upload')=>Promise<LfsTransferResult>;onCancel?:(requestId:string)=>Promise<boolean>}) {
  const [expanded,setExpanded]=useState(false);
  const [endpoint,setEndpoint]=useState('');
  const [mode,setMode]=useState<'download'|'upload'>('download');
@@ -85,6 +87,7 @@ export function LfsTransferForm({pointer,disabled,onTransfer,onCancel,onInspect,
   {expanded&&<form onSubmit={event=>{event.preventDefault();void submitTransfer();}}>
    <FilterSelect label="LFS operation" placeholder="Choose an operation" value={mode} options={[{value:'download',label:'Download to cache'},{value:'upload',label:'Upload cached object'}]} disabled={disabled||pending||inspecting||reviewing||attempted} onChange={value=>{if(value==='download'||value==='upload')setMode(value);}}/>
    <p>{mode==='upload'?'Upload this object from the standard repository cache. Its size and hash are checked in a temporary snapshot before transfer; additional temporary disk space equal to the object size is required.':'Download this object to the standard repository cache.'} Enter your LFS server address, typically ending in /info/lfs. Custom storage settings are not used.</p>
+   <LfsEndpointSuggestions remotes={remotes} value={endpoint} disabled={disabled||pending||inspecting||reviewing||attempted} onChange={value=>{setEndpoint(value);setError('');}}/>
    <label>LFS server URL <input type="url" required placeholder="https://host/owner/repository.git/info/lfs" value={endpoint} disabled={disabled||pending||inspecting||reviewing||attempted} onChange={event=>{setEndpoint(event.target.value);setError('');}}/></label>
    <p>The app will confirm the server and object destination in native dialogs. Enter credentials only in those dialogs.</p>
    <button type="submit" disabled={disabled||pending||inspecting||reviewing||attempted||!endpoint.trim()||(mode==='upload'&&uploadBlocked)}>{pending?(mode==='upload'?'Uploading…':'Downloading…'):(mode==='upload'?'Upload cached object':'Download to cache')}</button>
