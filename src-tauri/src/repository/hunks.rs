@@ -433,6 +433,12 @@ mod tests {
                     "user.name=Test",
                     "-c",
                     "user.email=test@example.invalid",
+                    // This test measures a stable CLI index, not concurrent
+                    // background maintenance racing the snapshot tree walk.
+                    "-c",
+                    "maintenance.auto=false",
+                    "-c",
+                    "gc.auto=0",
                 ])
                 .args(args)
                 .output()
