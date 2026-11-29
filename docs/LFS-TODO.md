@@ -275,3 +275,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Uses existing operation/index/ref guards, rechecks revision after cleaning, and publishes the temporary index through the existing index journal. Recovery accepts supported LFS or signing-only policy for an existing index journal without invoking filters. Working files are not overwritten.
 - Limits: not yet automatic Stage All/hunk integration, newly tracked-file attribute discovery, LFS commit policy, linked LFS staging or interactive cancellation. Current whole-file action is an incremental implementation, not full LFS support.
 - TODO: modified/deleted/already-pointer files, large/empty content, mode preservation, changing source/index/HEAD, duplicate/corrupt cache, disk-full, crash before/after index publication, exact journal recovery, rejection of ordinary blobs/symlinks, frontend/native compile and macOS/Windows. No tests/builds executed. Existing file context-menu styling retained.
+
+## Full-file unstage under LFS policy (2026-11-29, unverified)
+
+- Unstage file, reviewed selection and Unstage All now accept supported LFS configuration. They restore index entries from HEAD using the existing index-only journal; no clean/smudge process runs and working files/cache objects remain unchanged.
+- Staged FileGroup, file context menu and selection-review dialog use a separate unstage capability. Hunk/line operations are not enabled for LFS by this change. Repository recovery/merge/replay/rebase/busy guards remain; linked LFS support is still pending.
+- TODO: staged modified/new/deleted pointers, mixed ordinary/LFS selection, unborn HEAD, stale reviewed selection, original worktree/cache unchanged, journal interruption/recovery, unsupported filters/hooks, frontend/native compile and macOS/Windows. No tests/builds executed. Existing shared staging controls retained.
