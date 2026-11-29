@@ -141,3 +141,10 @@ After reply-unlock, rejection classification and creation-orchestration coverage
 - Confirmed details update only milestone number and show a refresh hint for the title; unrelated metadata is retained. No actual GitHub writes were performed.
 - Reference inspected: official/463e42032b25-github-pr-view-2025_2x.png (right metadata column / Milestone edit). API: https://docs.github.com/en/rest/issues/issues#update-an-issue .
 - TODO: set/change/clear for issue and PR; invalid/nonexistent number; permissions; remote edits; missing/malformed/ignored response; uncertain write recovery; draft navigation and cancel; repeated submit; frontend/native compile and macOS/Windows. Tests/builds deferred.
+
+## Milestone repository picker (2026-11-29, unverified)
+
+- Added bounded GitHub milestone metadata reads through the existing native endpoint-scoped authorization path. Returns typed milestone number/title/open-or-closed state; validates IDs, titles, state and duplicate numbers per page. Reads up to 100 entries/page and 30 pages, including closed milestones.
+- Shared MetadataOptions now supplies search over loaded milestones, refresh and pagination inside MilestoneEditor. Display labels map to native milestone numbers; typed number and clear paths remain available. Existing dirty-draft and uncertain-write safeguards remain unchanged.
+- Reference: previously inspected official/463e42032b25-github-pr-view-2025_2x.png. API source: https://docs.github.com/en/rest/issues/milestones#list-milestones . No live provider requests or writes performed.
+- TODO: open/closed/empty repository, duplicate titles/different numbers, multi-page/limit, refresh after title changes, malformed IDs/state/title, permission/cancellation/network failure, choose→save→refresh title, clear, draft navigation, frontend/native compilation, macOS/Windows. Tests/builds deferred. Number-based pagination can shift when remote milestones change; save still preflights the current item milestone.

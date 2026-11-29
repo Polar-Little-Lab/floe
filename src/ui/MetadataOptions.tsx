@@ -1,5 +1,6 @@
 import {useRef,useState} from 'react';
-export type MetadataOptionsPage={items:string[];nextPage:number|null;limitReached:boolean;defaultBranch?:string|null};
+export type MilestoneOption={number:number;title:string;state:'open'|'closed'};
+export type MetadataOptionsPage={milestones?:MilestoneOption[]|null;items:string[];nextPage:number|null;limitReached:boolean;defaultBranch?:string|null};
 export type LoadMetadataOptions=(page:number)=>Promise<MetadataOptionsPage|null>;
 export function MetadataOptions({title,disabled,selected,onLoad,onSelect,summaryLabel}:{summaryLabel?:string;title:string;disabled:boolean;selected:string[];onLoad:LoadMetadataOptions;onSelect:(value:string)=>void}){
  const [items,setItems]=useState<string[]>([]),[next,setNext]=useState<number|null>(null),[loaded,setLoaded]=useState(false),[limited,setLimited]=useState(false),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');

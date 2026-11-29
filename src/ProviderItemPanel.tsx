@@ -71,7 +71,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
    else setMessage('Read cancelled. Existing details and drafts were kept.');
   }catch(e){if(detail)setStale(true);setError(String(e));}finally{inFlight.current=false;setBusy(false);}
  }
- async function loadMetadataOptions(kind:'labels'|'assignees'|'reviewers'|'branches',page:number){
+ async function loadMetadataOptions(kind:'labels'|'assignees'|'reviewers'|'branches'|'milestones',page:number){
   if(inFlight.current||locked)return null;
   inFlight.current=true;setBusy(true);
   try{const result=await api.githubMetadataOptions(...repositoryScope(repository),kind,page);
