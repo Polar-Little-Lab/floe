@@ -40,3 +40,9 @@ This browser lacks Tauri APIs, so workspace-load errors in the capture are expec
 ## Navigation overflow adjustment
 
 Task navigation now occupies a dedicated full-width row, keeps its tabs on one line and scrolls horizontally when space is limited. Saved views and scope controls retain their own wrapping row, so the View Settings popup is not clipped by the tab scroll container. TODO: verify narrow windows, keyboard tab visibility and docked detail at native window sizes.
+
+## Saved view rename preservation
+
+Manage View now preserves the selected view’s saved conditions by default. Replacing them with the current task type/search/filters requires checking an explicit option; Create View still captures current conditions. The option resets whenever the editor opens. Existing save errors keep the editor open. Reference inspected: official/259605735409-select-workspace-launchpad-2025_2x.png for the saved-view entry and surrounding screen; this functional safeguard is not a claim about the original management dialog.
+
+TODO: modify active filters then rename and reopen the saved view (original conditions retained); opt into replacement (current conditions retained); cancel and reopen (replacement unchecked); save failure (draft retained); removal/reload while editing (no missing view recreated). Native macOS/Windows acceptance remains pending.
