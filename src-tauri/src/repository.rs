@@ -170,6 +170,7 @@ pub struct Snapshot {
     pub signed_write_block: Option<String>,
     pub recovery_pending: bool,
     pub linked_local_writes: bool,
+    pub linked_signed_local_writes: bool,
     pub head_oid: Option<String>,
     pub rebase_draft: Option<rebase::draft::Summary>,
     pub rebase_draft_error: Option<String>,
@@ -685,6 +686,7 @@ impl Session {
             || stash_apply::pending(&self.root)
             || stash_save::pending(&self.root)));
         let linked_policy=if layout.linked&&!layout.submodule {linked_writes::policy(&self.root)?} else {None};
+        let linked_signed_local_writes=layout.linked&&!layout.submodule&&!recovery_pending&&linked_writes::signing_policy(&self.root)?.is_none();
         let linked_local_writes=layout.linked&&!layout.submodule&&linked_policy.is_none()&&!recovery_pending;
         let write_block = if layout.linked&&!layout.submodule {
             Some(linked_policy.unwrap_or_else(||if recovery_pending {"RECOVERY_REQUIRED: recover the interrupted linked worktree operation.".into()} else {"Linked worktree: Stage, Unstage, Commit and Amend are available. Other writes are not implemented yet.".into()}))
@@ -940,6 +942,7 @@ impl Session {
             write_block,
             recovery_pending,
             linked_local_writes,
+            linked_signed_local_writes,
             head_oid: head
                 .as_ref()
                 .and_then(|h| h.target())
@@ -1525,7 +1528,8 @@ impl Session {
         let snap = self.fresh(revision)?;
         if self.layout.linked&&!self.layout.submodule {
             if !linked_writes::supports(&action){return Err("UNSUPPORTED_LINKED_OPERATION".into());}
-            if let Some(reason)=linked_writes::policy(&self.root)? {return Err(format!("READ_ONLY: {reason}"));}
+            let policy=if signer.is_some()||config_policy::staging_action(&action)||matches!(action,Action::RecoverCheckout){linked_writes::signing_policy(&self.root)?}else{linked_writes::policy(&self.root)?};
+            if let Some(reason)=policy {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
         } else if signer.is_some() || config_policy::staging_action(&action) {
@@ -1533,7 +1537,7 @@ impl Session {
         } else if matches!(action,Action::SetLfsTracking{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else{validate(&self.root)?}).is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }

@@ -87,3 +87,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Commit panel now uses the same explicit commit capability for amend selection and submission, including native signed amend where existing linked policy permits it. Existing shared AmendControl is retained; repository capability text lists Amend.
 - Reference inspected: official/b645b1dc80a3-amend-box-2025.png. No visual-fidelity acceptance claimed.
 - TODO: message-only/staged/root/merge-parent/detached amend in linked worktrees; original author/parents; main and sibling index/worktree isolation; duplicate branch ownership refusal; stale HEAD/index; signing cancellation/failure; disk-full and process interruption at journal/ref boundaries; recovery of exact new OID with owner validation; macOS/Windows. No tests/builds/signing executed.
+
+## Linked signing capability (2026-11-29, unverified)
+
+- Linked worktrees now expose a separate signed-local-write capability based on shared OpenPGP configuration plus their existing private layout/attributes/state/branch-ownership checks. Index-only preparation and explicit signed commit/amend use that policy; ordinary unsigned commits still use the original policy.
+- Renderer applies this capability only to staging/commit/amend. It does not enable tag creation or other unsupported linked actions. Native signed write still compares the selected full fingerprint with shared user.signingkey.
+- Recovery may use the compatible signing policy to complete an existing exact-OID journal; it does not invoke a signer or create an unsigned replacement. Journals retain private owner/index checks.
+- TODO: shared configured key, mismatched key, hooks/filters/per-worktree config refusal, unsigned refusal, private-index isolation, signed amend, cancellation, partial-journal recovery, main/sibling branch ownership, settings changes, macOS/Windows. No tests/builds executed.

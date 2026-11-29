@@ -52,3 +52,8 @@
 - Hooks, attributes/filters, incompatible formats/tool overrides, pending recovery and merge/replay/rebase restrictions remain unchanged. Linked worktree policy is unchanged.
 - Reference inspected: official/42772526d94f-stage-file-2025_2x.png; shared controls retained.
 - TODO: full staged→signed commit workflow, selected hunks/lines, additions/deletions/renames, unstage root commit, stale selection/index/HEAD/config, key mismatch after staging, unsigned rejection, recovery/operation guards, macOS/Windows. No tests/builds executed.
+
+## Recovery under signing configuration (2026-11-29, unverified)
+
+- Ordinary-repository commit-journal recovery now accepts the same compatible OpenPGP configuration as explicit signing. Previously the generic signing read-only policy prevented recovery even after a signed commit had produced a journal. Existing recovery validates the saved exact commit OID, parents/author, target/index and layout ownership; it does not sign again. Other recovery types retain their prior policy.
+- TODO: interruption before/after ref publication, changed index/HEAD/config, wrong journal owner, unsupported filters/hooks, foreign locks, corrupt journal, main versus linked worktree. No tests/builds executed.

@@ -1,10 +1,14 @@
 use super::*;
 pub(super) fn supports(action:&Action)->bool {matches!(action,Action::StageHunk{..}|Action::StageLines{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}|Action::Commit{..}|Action::AmendCommit{..}|Action::RecoverCheckout)}
 pub(super) fn pending(root:&Path)->bool {commit_write::pending(root)||external_merge::pending(root)}
-pub(super) fn policy(root:&Path)->Result<Option<String>> {
+pub(super) fn policy(root:&Path)->Result<Option<String>> {policy_for(root,false)}
+pub(super) fn signing_policy(root:&Path)->Result<Option<String>> {policy_for(root,true)}
+fn policy_for(root:&Path,signed:bool)->Result<Option<String>> {
     let layout=layout::Layout::read(root)?;
     if !layout.linked||layout.submodule{return Ok(Some("Linked local writes are unavailable for this repository layout.".into()));}
-    if let Some(reason)=validate(layout.common.parent().ok_or("INVALID_WORKTREE_LINK")?)? {return Ok(Some(reason));}
+    let main_root=layout.common.parent().ok_or("INVALID_WORKTREE_LINK")?;
+    let common_policy=if signed {validate_signed_write(main_root)?}else{validate(main_root)?};
+    if let Some(reason)=common_policy {return Ok(Some(reason));}
     let mut count=0;let mut attrs=false;check_tree(root,&mut count,&mut attrs,0)?;
     if attrs||["config.worktree","info/attributes","info/sparse-checkout"].iter().any(|p|fs::symlink_metadata(layout.private.join(p)).is_ok()) {return Ok(Some("Linked worktree attributes or per-worktree configuration require read-only mode.".into()));}
     for name in ["branchdesk-sequence.json","branchdesk-rebase-draft.json","branchdesk-replay-draft.json","branchdesk-merge-draft.json","branchdesk-checkout","branchdesk-fetch","branchdesk-stash-save","branchdesk-stash-apply"] {
