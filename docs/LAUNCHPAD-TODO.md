@@ -105,3 +105,7 @@ No local builds or tests run; visual/runtime validation pending.
 - Open Launchpad from GitHub Integrations prefills the validated personal PR/Issue repository scope on a new Launchpad mount. Default view and saved workspace selection are preserved; users can select Personal to use that scope.
 - If Launchpad is already open behind Settings, Return to Launchpad preserves its existing scope, view and drafts instead of forcing a remount or retargeting requests.
 - No credentials enter this handoff and opening the screen does not claim remote write permissions. TODO: manual valid scope, remote suggestion, malformed scope rejected, normal Launchpad entry after close, existing draft retention, saved workspace versus personal view. No local build/tests executed.
+
+## Review action reset
+
+A confirmed review or successful item-detail reload now closes the review editor, clears its submitted/discarded text and resets the review action to Comment. Previously Approve/Request changes remained selected after refresh, risking an unintended review type on the next entry. Cancelled/failed reads and writes leave text/action untouched; stale/unknown-outcome safeguards are unchanged. TODO: approve → success → refresh → new review defaults to Comment; request-changes → native cancel/failure retains selection/body; refresh cancelled/failed retains draft; successful refresh after confirmed discard resets selection. TypeScript no-emit and diff checks passed; native/provider runtime verification remains pending.
