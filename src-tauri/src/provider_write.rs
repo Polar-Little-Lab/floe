@@ -55,6 +55,10 @@ pub enum Action {
         number: u64,
         sha: String,
         method: MergeStrategy,
+        #[serde(default,rename="commitTitle",skip_serializing_if="Option::is_none")]
+        commit_title: Option<String>,
+        #[serde(default,rename="commitMessage",skip_serializing_if="Option::is_none")]
+        commit_message: Option<String>,
     },
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -270,14 +274,21 @@ fn request(action: &Action) -> Result<Request, String> {
             number,
             sha: oid,
             method,
+            commit_title,
+            commit_message,
         } => {
             if !sha(oid) {
                 return Err("INVALID_PROVIDER_SHA".into());
             }
+            if matches!(method,MergeStrategy::Rebase)&&(commit_title.is_some()||commit_message.is_some()) {return Err("INVALID_REBASE_MERGE_MESSAGE".into());}
+            if commit_title.as_ref().is_some_and(|title|title.trim().is_empty()||!text(title,256,false))||commit_message.as_ref().is_some_and(|message|!text(message,65536,true)){return Err("INVALID_MERGE_MESSAGE".into());}
+            let mut payload=json!({"sha":oid,"merge_method":method});
+            if let Some(title)=commit_title {payload["commit_title"]=json!(title);}
+            if let Some(message)=commit_message {payload["commit_message"]=json!(message);}
             (
                 reqwest::Method::PUT,
                 format!("pulls/{number}/merge"),
-                json!({"sha":oid,"merge_method":method}),
+                payload,
                 Some(*number),
                 true,
                 false,
@@ -796,6 +807,7 @@ mod tests {
                 number: 7,
                 sha: "a".repeat(40),
                 method: MergeStrategy::Squash,
+                commit_title:None,commit_message:None,
             },
         ]
     }
@@ -887,6 +899,7 @@ mod tests {
                 number: 1,
                 sha: "bad".into(),
                 method: MergeStrategy::Merge,
+                commit_title:None,commit_message:None,
             },
             Action::CreatePull {
                 title: "t".into(),

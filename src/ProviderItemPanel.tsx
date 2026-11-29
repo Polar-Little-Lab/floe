@@ -40,6 +40,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const [detailVersion,setDetailVersion]=useState(0);
  const [detail,setDetail]=useState<ProviderDetail|null>(null),[comment,setComment]=useState('');
  const [event,setEvent]=useState<'COMMENT'|'APPROVE'|'REQUEST_CHANGES'>('COMMENT');
+ const [mergeTitle,setMergeTitle]=useState(''),[mergeMessage,setMergeMessage]=useState('');
  const [method,setMethod]=useState<'merge'|'squash'|'rebase'>('merge');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [finished,setFinished]=useState(false),[unknown,setUnknown]=useState(false),[url,setUrl]=useState('');
@@ -47,7 +48,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const pendingNavigation=useRef<((refresh:boolean)=>void)|null>(null);
  const dirtyChildren=useRef<Record<string,boolean>>({});
  const onDirty=useCallback((id:string,dirty:boolean)=>{dirtyChildren.current[id]=dirty;},[]);
- const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||Object.values(creationMetadata).some(values=>values.length>0)));
+ const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||!!mergeTitle||!!mergeMessage||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||Object.values(creationMetadata).some(values=>values.length>0)));
  const inFlight=useRef(false);
  const needsListRefresh=useRef(false);
  const close=()=>{if(inFlight.current)return;if(hasDraft()){setDiscard('close');return;}onClose(needsListRefresh.current);};
@@ -67,7 +68,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   if(inFlight.current||unknown)return;
   inFlight.current=true;setBusy(true);setError('');setMessage('');
   try{const result=await api.githubItemDetail(...repositoryScope(repository),number!,pull);
-   if(result){setComment('');setEvent('COMMENT');setReviewOpen(false);dirtyChildren.current={};setStale(false);setDetailVersion(value=>value+1);setDetail(result);setEditing(false);setSection('overview');setTitle(result.title);setBody(result.body);setState(result.state);setUrl(result.url);setFinished(false);}
+   if(result){setMergeTitle('');setMergeMessage('');setComment('');setEvent('COMMENT');setReviewOpen(false);dirtyChildren.current={};setStale(false);setDetailVersion(value=>value+1);setDetail(result);setEditing(false);setSection('overview');setTitle(result.title);setBody(result.body);setState(result.state);setUrl(result.url);setFinished(false);}
    else setMessage('Read cancelled. Existing details and drafts were kept.');
   }catch(e){if(detail)setStale(true);setError(String(e));}finally{inFlight.current=false;setBusy(false);}
  }
@@ -101,7 +102,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   if(inFlight.current||locked)return false;
   inFlight.current=true;setBusy(true);setError('');setMessage('');
   try{const result=await api.githubWrite(...repositoryScope(repository),action);
-   if(result){setDetail(previous=>providerConfirmedDetail(previous,action,result));if(action.kind==='setItemState')setState(action.state);if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;if(action.kind==='updateIssue'||action.kind==='updatePull')setEditing(false);setFinished(action.kind!=='setMilestone'&&action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='replyReview'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
+   if(result){if(action.kind==='merge'){setMergeTitle('');setMergeMessage('');}setDetail(previous=>providerConfirmedDetail(previous,action,result));if(action.kind==='setItemState')setState(action.state);if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;if(action.kind==='updateIssue'||action.kind==='updatePull')setEditing(false);setFinished(action.kind!=='setMilestone'&&action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='replyReview'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
    else {setMessage('Cancelled. No change submitted.');return false;}
   }catch(e){const failure=providerWriteFailure(e);setError(failure.message);if(failure.refreshRequired){setStale(true);needsListRefresh.current=true;}if(failure.outcomeUnknown){needsListRefresh.current=true;setUnknown(true);}return false;}
   finally{inFlight.current=false;setBusy(false);}
@@ -141,7 +142,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
    <div hidden={section!=='overview'}>{number&&detail&&<ProviderConversation onDirty={onDirty} onDelete={(commentId,expectedBody)=>write({kind:'deleteComment',number,pull,commentId,expectedBody})} onEdit={(commentId,expectedBody,body)=>write({kind:'updateComment',number,pull,commentId,expectedBody,body})} onSubmit={body=>write({kind:'createComment',number,pull,body})} key={`conversation-${detailVersion}`} repository={repository} number={number} pull={pull} disabled={locked} onBusy={value=>{inFlight.current=value;setBusy(value);}}/>}</div>
    <div hidden={section!=='overview'}>{number&&pull&&detail?.headSha&&detail.baseSha&&<ProviderDiscussion onDirty={onDirty} onReply={(commentId,body)=>write({kind:'replyReview',number,commentId,body})} key={`discussion-${detailVersion}`} repository={repository} number={number} head={detail.headSha} base={detail.baseSha} disabled={locked} onBusy={value=>{inFlight.current=value;setBusy(value);}} onStale={()=>{setStale(true);setError('Pull request changed while loading discussion. Refresh item details before reviewing or merging.');}}/>}</div>
    <div hidden={section!=='checks'}>{number&&pull&&detail?.headSha&&detail.baseSha&&<ProviderChecks active={section==='checks'} key={`checks-${detailVersion}`} repository={repository} number={number} head={detail.headSha} base={detail.baseSha} disabled={locked} onBusy={value=>{inFlight.current=value;setBusy(value);}} onStale={()=>{setStale(true);setError('Pull request changed while loading build status. Refresh item details before reviewing or merging.');}}/>}</div>
-   {number&&pull&&detail?.headSha&&section==='overview'&&<ProviderMergePanel detail={detail} disabled={locked||editing} refreshDisabled={busy||unknown} method={method} onMethod={setMethod} onRefresh={refresh} onMerge={()=>void write({kind:'merge',number,sha:detail.headSha!,method})}/>}
+   {number&&pull&&detail?.headSha&&section==='overview'&&<ProviderMergePanel commitTitle={mergeTitle} commitMessage={mergeMessage} onCommitTitle={setMergeTitle} onCommitMessage={setMergeMessage} detail={detail} disabled={locked||editing} refreshDisabled={busy||unknown} method={method} onMethod={setMethod} onRefresh={refresh} onMerge={()=>void write({kind:'merge',number,sha:detail.headSha!,method,...(method==='rebase'?{}:{...(mergeTitle.trim()?{commitTitle:mergeTitle}:{}),...(mergeMessage?{commitMessage:mergeMessage}:{})})})}/>}
    </div>
    {number&&pull&&detail?.headSha&&<section aria-label="Pull request review and metadata">
     <ChangeStats value={detail}/>

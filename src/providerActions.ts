@@ -13,7 +13,7 @@ export type ProviderAction=
  |{kind:'updateComment';number:number;pull:boolean;commentId:number;expectedBody:string;body:string}
  |{kind:'createComment';number:number;pull:boolean;body:string}
  |{kind:'replyReview';number:number;commentId:number;body:string}
- |{kind:'merge';number:number;sha:string;method:'merge'|'squash'|'rebase'};
+ |{kind:'merge';number:number;sha:string;method:'merge'|'squash'|'rebase';commitTitle?:string;commitMessage?:string};
 export interface ProviderDetail{number:number;title:string;body:string;state:ProviderState;headSha:string|null;baseSha?:string|null;url:string;author?:string|null;headBranch?:string|null;baseBranch?:string|null;reviewers?:string[]|null;assignees?:string[]|null;labels?:string[]|null;milestone?:string|null;milestoneNumber?:number|null;draft?:boolean|null;merged?:boolean|null;mergeable?:boolean|null;changedFiles?:number|null;additions?:number|null;deletions?:number|null;commits?:number|null}
 export interface ProviderReceipt{number:number;url:string;merged:boolean}
 

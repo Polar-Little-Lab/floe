@@ -148,3 +148,10 @@ After reply-unlock, rejection classification and creation-orchestration coverage
 - Shared MetadataOptions now supplies search over loaded milestones, refresh and pagination inside MilestoneEditor. Display labels map to native milestone numbers; typed number and clear paths remain available. Existing dirty-draft and uncertain-write safeguards remain unchanged.
 - Reference: previously inspected official/463e42032b25-github-pr-view-2025_2x.png. API source: https://docs.github.com/en/rest/issues/milestones#list-milestones . No live provider requests or writes performed.
 - TODO: open/closed/empty repository, duplicate titles/different numbers, multi-page/limit, refresh after title changes, malformed IDs/state/title, permission/cancellation/network failure, choose→save→refresh title, clear, draft navigation, frontend/native compilation, macOS/Windows. Tests/builds deferred. Number-based pagination can shift when remote milestones change; save still preflights the current item milestone.
+
+## Pull request merge message (2026-11-29, unverified)
+
+- Merge and squash paths now accept optional commit title/message; blank inputs keep GitHub defaults. Rebase omits these options and retains the draft if the user switches back. Native validation independently rejects message overrides on rebase and bounds title/body/control characters.
+- Draft state lives in the parent item panel, survives tab changes, participates in navigation/refresh protection and clears only after a confirmed write or approved successful detail reload. Existing HEAD/mergeability preflight and unknown-outcome handling are unchanged.
+- Existing PR detail composition and field styling reused; reference: previously inspected official/463e42032b25-github-pr-view-2025_2x.png. API source: https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request .
+- TODO: merge/squash default/custom message, Unicode/size/newline input, rebase omission and draft restoration, stale HEAD, native cancellation, permissions/rules, uncertain response, tab/navigation/refresh protection, frontend/native compile, macOS/Windows. No test/build or real merge executed.
