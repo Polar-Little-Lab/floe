@@ -1,3 +1,4 @@
+import {providerConfirmedDetail} from './providerConfirmedDetail';
 import {providerWriteFailure} from './providerWriteFailure';
 import {ChangeStats} from './ui/ChangeStats';
 import {ProviderMergePanel} from './ProviderMergePanel';
@@ -100,7 +101,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   if(inFlight.current||locked)return false;
   inFlight.current=true;setBusy(true);setError('');setMessage('');
   try{const result=await api.githubWrite(...repositoryScope(repository),action);
-   if(result){if(action.kind==='changeReviewers')setDetail(previous=>previous?{...previous,reviewers:action.remove?action.expectedReviewers.filter(login=>!action.reviewers.some(changed=>changed.toLowerCase()===login.toLowerCase())):[...action.expectedReviewers,...action.reviewers]}:previous);if(action.kind==='setAssignees')setDetail(previous=>previous?{...previous,assignees:action.assignees}:previous);if(action.kind==='setLabels')setDetail(previous=>previous?{...previous,labels:action.labels}:previous);if(action.kind==='setItemState'){setDetail(previous=>previous?{...previous,state:action.state}:previous);setState(action.state);}if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;setEditing(false);setFinished(action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
+   if(result){setDetail(previous=>providerConfirmedDetail(previous,action,result));if(action.kind==='setItemState')setState(action.state);if(action.kind==='review'){setComment('');setEvent('COMMENT');setReviewOpen(false);}needsListRefresh.current=true;setEditing(false);setFinished(action.kind!=='changeReviewers'&&action.kind!=='createComment'&&action.kind!=='updateComment'&&action.kind!=='deleteComment'&&action.kind!=='setItemState'&&action.kind!=='setLabels'&&action.kind!=='setAssignees');setUrl(result.url);setMessage(result.merged?'Pull request merged.':`${kind} #${result.number}: change confirmed by GitHub.`);return true;}
    else {setMessage('Cancelled. No change submitted.');return false;}
   }catch(e){const failure=providerWriteFailure(e);setError(failure.message);if(failure.refreshRequired){setStale(true);needsListRefresh.current=true;}if(failure.outcomeUnknown){needsListRefresh.current=true;setUnknown(true);}return false;}
   finally{inFlight.current=false;setBusy(false);}

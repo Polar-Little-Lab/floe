@@ -109,3 +109,7 @@ No local builds or tests run; visual/runtime validation pending.
 ## Review action reset
 
 A confirmed review or successful item-detail reload now closes the review editor, clears its submitted/discarded text and resets the review action to Comment. Previously Approve/Request changes remained selected after refresh, risking an unintended review type on the next entry. Cancelled/failed reads and writes leave text/action untouched; stale/unknown-outcome safeguards are unchanged. TODO: approve → success → refresh → new review defaults to Comment; request-changes → native cancel/failure retains selection/body; refresh cancelled/failed retains draft; successful refresh after confirmed discard resets selection. TypeScript no-emit and diff checks passed; native/provider runtime verification remains pending.
+
+## Confirmed write projection
+
+Confirmed title/body updates now update the visible item summary immediately; a receipt explicitly confirming a merge changes the badge to Merged/closed. Previously the success message could coexist with the old title or Open badge until refresh. Metadata updates share the same projection, scoped to the matching item number. No projection runs on cancellation/failure, and unrelated server fields still require refresh. Four projection tests and TypeScript no-emit passed. TODO: native update/merge success, cancelled and unknown-outcome requests, refresh after success and provider-normalized content. No remote write was performed for these tests.
