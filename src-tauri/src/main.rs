@@ -1826,7 +1826,7 @@ async fn signed_git_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:Stri
   if signing_settings::read(&dir)?.configuration.as_ref()!=Some(&configuration){return Err("SIGNING_CONFIGURATION_CHANGED".into());}
   let gpg=git_signing::Gpg{program:configuration.program.into(),fingerprint:configuration.fingerprint,program_digest:configuration.program_digest};
   let mut signer=|payload:&[u8]|gpg.sign(payload,||cancellation.cancelled());
-  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.signed_git_write(&revision,action,&mut signer)
+  current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.signed_git_write(&revision,action,&gpg.fingerprint,&mut signer)
  }).await.map_err(|_|"SIGNING_WORKER_FAILED: refresh repository and inspect recovery state".to_string())?
 }
 #[tauri::command]

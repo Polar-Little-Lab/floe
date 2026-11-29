@@ -39,6 +39,26 @@ pub(super) fn requires_read_only(entries: &[(String, String)]) -> bool {
     })
 }
 
+// Only an explicit verified OpenPGP signing operation may relax signing settings.
+// Executable overrides, unsupported formats and short/ambiguous key selectors stay blocked.
+pub(super) fn signed_requires_read_only(entries: &[(String, String)]) -> bool {
+    entries.iter().any(|(key,value)| match key.as_str() {
+        "commit.gpgsign" | "tag.gpgsign" | "tag.forcesignannotated" =>
+            !matches!(value.to_ascii_lowercase().as_str(), "true"|"false"|"yes"|"no"|"on"|"off"|"1"|"0"|""),
+        "gpg.format" => value != "openpgp",
+        "user.signingkey" => !matches!(value.len(),40|64)||!value.bytes().all(|b| b.is_ascii_hexdigit()),
+        _ => requires_read_only(&[(key.clone(),value.clone())]),
+    })
+}
+pub(super) fn require_selected_signing_key(entries:&[(String,String)], fingerprint:&str)->Result<()> {
+    for (key,value) in entries {
+        if key=="user.signingkey" && !value.eq_ignore_ascii_case(fingerprint) {
+            return Err("SIGNING_KEY_MISMATCH: repository user.signingkey differs from the selected full fingerprint".into());
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

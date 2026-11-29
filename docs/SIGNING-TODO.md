@@ -37,3 +37,10 @@
 - Commit details read the gpgsig header; annotated tag details detect signature armor candidates in the complete bounded annotation before preview truncation. Shared SignatureStatus renders presence separately from verification/trust. No green verified badge is inferred from data presence.
 - Reference inspected: official/664663bac725-gpg-icon-2025_2x.png. Existing detail layout and shared styling retained.
 - TODO: unsigned/signed/malformed objects, forged armor in tag prose, SSH signatures, truncated annotation, stale selection, backend/frontend compilation, actual cryptographic verification and trust UI. Tests/builds not executed. SHA-256 alternate signature headers are not supported by this detection.
+
+## Configured signing repositories (2026-11-29, unverified)
+
+- Added separate signed-write capability. Explicit signed commit/amend/annotated-tag writes may honor canonical signing boolean settings, OpenPGP format and full fingerprint user.signingkey. Selected key must match every configured signingkey entry before the native write.
+- Arbitrary GPG executable overrides, SSH/X509 format, short key selectors, hooks, attributes/filters, recovery journals and in-progress operations remain blocked. Ordinary unsigned writes retain their existing policy. No repository configuration is changed.
+- Commit/amend and tag UI use the separate capability only when signing is explicitly selected. Signed-only repositories still need pre-staged content: staging/configuration policy integration remains pending. Linked-worktree policy remains unchanged.
+- TODO: compile/frontend/native checks; true/false/empty/invalid booleans; duplicate/conflicting keys; key mismatch; selected configuration changes; recovery and merge/rebase state; staged commit/amend/tag; unsigned refusal; hooks/filters and unsupported formats; macOS/Windows. No tests, build or signing executed.

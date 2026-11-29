@@ -167,6 +167,7 @@ pub struct Snapshot {
     pub graph_window_size: usize,
     pub write_block: Option<String>,
     pub lfs_checkout_block: Option<String>,
+    pub signed_write_block: Option<String>,
     pub recovery_pending: bool,
     pub linked_local_writes: bool,
     pub head_oid: Option<String>,
@@ -496,9 +497,10 @@ fn check_tree(dir: &Path, count: &mut usize, attrs: &mut bool, depth: usize) -> 
     }
     Ok(())
 }
-fn validate(root: &Path) -> Result<Option<String>> {validate_operation(root,false)}
-fn validate_lfs_checkout(root:&Path)->Result<Option<String>> {validate_operation(root,true)}
-fn validate_operation(root: &Path, lfs_checkout:bool) -> Result<Option<String>> {
+fn validate(root: &Path) -> Result<Option<String>> {validate_operation(root,false,false)}
+fn validate_lfs_checkout(root:&Path)->Result<Option<String>> {validate_operation(root,true,false)}
+fn validate_signed_write(root:&Path)->Result<Option<String>> {validate_operation(root,false,true)}
+fn validate_operation(root: &Path, lfs_checkout:bool, signed:bool) -> Result<Option<String>> {
     let layout = layout::Layout::read(root)?;
     if layout.linked && !layout.submodule {
         validate(layout.common.parent().ok_or("INVALID_WORKTREE_LINK")?)?;
@@ -534,7 +536,7 @@ fn validate_operation(root: &Path, lfs_checkout:bool) -> Result<Option<String>> 
     check_tree(root, &mut count, &mut attrs, 0)?;
     let complex = if lfs_checkout {
         !lfs::checkout_policy::config_supported(&config)||((attrs||git.join("info/attributes").exists())&&!lfs::checkout_policy::attributes_supported(root,&git)?)
-    }else{attrs || git.join("info/attributes").exists() || config_policy::requires_read_only(&config)};
+    }else{attrs || git.join("info/attributes").exists() || if signed {config_policy::signed_requires_read_only(&config)}else{config_policy::requires_read_only(&config)}};
     let active_hooks = git
         .join("hooks")
         .read_dir()
@@ -933,6 +935,7 @@ impl Session {
             graph_offset: self.graph_offset,
             graph_page_size: self.graph_page_size,
             graph_window_size: self.graph_window_size,
+            signed_write_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_signed_write(&self.root)?},
             lfs_checkout_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_lfs_checkout(&self.root)?},
             write_block,
             recovery_pending,
@@ -1511,8 +1514,11 @@ impl Session {
     pub fn mutate(&mut self, revision: &str, action: Action) -> Result<Snapshot> {
         self.mutate_with_signer(revision,action,None)
     }
-    pub fn signed_git_write(&mut self,revision:&str,action:Action,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
+    pub fn signed_git_write(&mut self,revision:&str,action:Action,fingerprint:&str,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
         if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
+        self.fresh(revision)?;
+        let config=remote_remove::entries(&bounded(&self.layout.common.join("config"),65536)?)?;
+        config_policy::require_selected_signing_key(&config,fingerprint)?;
         self.mutate_with_signer(revision,action,Some(signer))
     }
     fn mutate_with_signer(&mut self,revision:&str,action:Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>)->Result<Snapshot>{
@@ -1522,6 +1528,8 @@ impl Session {
             if let Some(reason)=linked_writes::policy(&self.root)? {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
+        } else if signer.is_some() {
+            if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if matches!(action,Action::SetLfsTracking{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {

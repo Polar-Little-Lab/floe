@@ -1,5 +1,5 @@
 //! GPG signing primitive. Call only after native approval of program/key/payload.
-//! Not exposed through IPC until executable selection and signing preferences exist.
+//! Used by explicit signed commit/amend/tag commands with app-local tool selection.
 #![allow(dead_code)]
 use std::{fs,io::{Read,Seek,SeekFrom,Write},path::{Path,PathBuf},process::{Command,Stdio},time::{Duration,Instant}};
 type Result<T>=std::result::Result<T,String>;
