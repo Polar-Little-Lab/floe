@@ -79,6 +79,30 @@ pub(super) fn execute_scope(session: &mut Session, repo: &Repository, revision: 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scoped_ignore_matches_git_without_removing_working_files() {
+        for scope in [Scope::Directory,Scope::Extension] {
+            let d=fixture();fs::create_dir_all(d.path().join("nested")).unwrap();
+            let paths=["nested/selected.log","nested/other.txt","elsewhere.log","keep.txt"];
+            for path in paths {fs::write(d.path().join(path),b"retained bytes\n").unwrap();}
+            let before=fs::read(d.path().join(".git/index")).unwrap();
+            let mut session=Session::new(d.path().into()).unwrap();let snap=session.snapshot().unwrap();
+            session.mutate(&snap.revision,Action::IgnoreMatching{file_id:file_id("nested/selected.log"),scope}).unwrap();
+            assert!(ignored(d.path(),"nested/selected.log"));
+            assert_eq!(ignored(d.path(),"nested/other.txt"),matches!(scope,Scope::Directory));
+            assert_eq!(ignored(d.path(),"elsewhere.log"),matches!(scope,Scope::Extension));
+            assert!(!ignored(d.path(),"keep.txt"));
+            assert_eq!(fs::read(d.path().join(".git/index")).unwrap(),before);
+            for path in paths {assert_eq!(fs::read(d.path().join(path)).unwrap(),b"retained bytes\n");}
+        }
+    }
+    #[test]
+    fn scope_rejects_root_directory_and_missing_extension() {
+        assert!(pattern(Path::new("file.txt"),Scope::Directory).is_err());
+        for name in ["README",".env","file."] {assert!(pattern(Path::new(name),Scope::Extension).is_err());}
+        assert_eq!(pattern(Path::new("nested/file.tar.gz"),Scope::Extension).unwrap(),"*.gz");
+        assert_eq!(pattern(Path::new("a[b]/file.txt"),Scope::Directory).unwrap(),"/a\\[b\\]/");
+    }
     fn fixture() -> tempfile::TempDir {
         let d=tempfile::tempdir().unwrap(); let repo=Repository::init(d.path()).unwrap();
         fs::write(d.path().join("tracked"),b"tracked bytes\n").unwrap();

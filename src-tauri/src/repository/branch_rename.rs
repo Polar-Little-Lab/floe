@@ -591,6 +591,48 @@ fn checkpoint(root: &Path, step: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn linked_rename_recovers_each_published_prefix_without_touching_sibling_head() {
+        // Includes the fully published journal left before final cleanup.
+        for prefix in 0..=7 {
+            let (_temp, main, linked, sibling) = layout::write_isolation_tests::fixture();
+            let repo = open(&linked).unwrap();
+            let old = repo.head().unwrap().shorthand().unwrap().to_owned();
+            let plan = prepare(&linked, &repo, &old, "recovered-linked").unwrap();
+            assert_eq!(plan.changes.len(), 7);
+            let untouched = [layout::private_file(&main,"HEAD").unwrap(),layout::private_file(&sibling,"HEAD").unwrap(),layout::private_file(&main,"index").unwrap(),layout::private_file(&sibling,"index").unwrap(),layout::private_file(&linked,"index").unwrap(),linked.join("hello.txt")];
+            let before: Vec<_> = untouched.iter().map(|path|fs::read(path).unwrap()).collect();
+            let dir = journal(&linked).unwrap();fs::create_dir(&dir).unwrap();
+            fs::write(dir.join("record.json"),serde_json::to_vec(&plan).unwrap()).unwrap();
+            let layout = layout::Layout::read(&linked).unwrap();
+            for change in plan.changes.iter().take(prefix) {
+                let path = metadata_base(&layout,&change.path).join(&change.path);
+                if let Some(bytes)=&change.after {
+                    fs::create_dir_all(path.parent().unwrap()).unwrap();fs::write(path,bytes).unwrap();
+                } else if path.exists() {fs::remove_file(path).unwrap();}
+            }
+            drop(repo);
+            let mut session=Session::new(linked.clone()).unwrap();let snap=session.snapshot().unwrap();
+            assert!(snap.recovery_pending);
+            let restored=session.mutate(&snap.revision,Action::RecoverCheckout).unwrap();
+            assert_eq!(restored.branch,"recovered-linked");assert!(!restored.recovery_pending);
+            assert_eq!(untouched.iter().map(|path|fs::read(path).unwrap()).collect::<Vec<_>>(),before);
+            let repo=open(&linked).unwrap();assert!(repo.find_branch(&old,git2::BranchType::Local).is_err());
+            assert_eq!(repo.head().unwrap().target().unwrap().to_string(),plan.oid);
+        }
+    }
+    #[test]
+    fn linked_rename_refuses_journal_from_another_checkout() {
+        let (_temp,_main,linked,sibling)=layout::write_isolation_tests::fixture();
+        let repo=open(&linked).unwrap();let old=repo.head().unwrap().shorthand().unwrap().to_owned();
+        let plan=prepare(&linked,&repo,&old,"wrong-owner").unwrap();
+        let dir=journal(&sibling).unwrap();fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("record.json"),serde_json::to_vec(&plan).unwrap()).unwrap();
+        let head=layout::private_file(&sibling,"HEAD").unwrap();let before=fs::read(&head).unwrap();
+        assert_eq!(recover(&sibling,&open(&sibling).unwrap()).unwrap_err(),"INVALID_RENAME_JOURNAL_OWNER");
+        assert_eq!(fs::read(head).unwrap(),before);
+        assert!(open(&linked).unwrap().find_branch("wrong-owner",git2::BranchType::Local).is_err());
+    }
     fn fixture() -> (tempfile::TempDir, Repository) {
         let d = tempfile::tempdir().unwrap();
         let repo = Repository::init(d.path()).unwrap();

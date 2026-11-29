@@ -160,3 +160,9 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Added public-session linked branch create → noncurrent rename → delete → current rename, checking private HEAD and preservation of current index/main/sibling checkout bytes.
 - Added linked stop-tracking → unstage roundtrip, checking worktree-byte preservation and original index blob restoration, plus refusal of staged-only content with byte-exact index preservation.
 - These new tests are source additions and have not run. CI run 46316071126 validates the earlier fe853d9 snapshot; it does not contain these new cases. No local Rust build/test performed.
+
+## Recovery and ignore-scope tests added — 2026-11-30
+
+- Added linked branch rename recovery from every metadata-publication prefix (including journal-only and fully-published-before-cleanup states), asserting exact commit target plus private/main/sibling file/index preservation. Added copied-journal owner rejection before reference writes.
+- Added directory/extension ignore cases using Git check-ignore as the matching oracle, retaining file/index bytes; added root-directory/missing-extension rejection and literal glob escaping cases.
+- These tests remain unexecuted source additions. CI 46316071126 is still testing fe853d9 and excludes these additions. Synthetic saved-prefix recovery is distinct from actual process-kill/power-loss validation.
