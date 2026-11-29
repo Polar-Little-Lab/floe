@@ -57,3 +57,9 @@
 
 - Ordinary-repository commit-journal recovery now accepts the same compatible OpenPGP configuration as explicit signing. Previously the generic signing read-only policy prevented recovery even after a signed commit had produced a journal. Existing recovery validates the saved exact commit OID, parents/author, target/index and layout ownership; it does not sign again. Other recovery types retain their prior policy.
 - TODO: interruption before/after ref publication, changed index/HEAD/config, wrong journal owner, unsupported filters/hooks, foreign locks, corrupt journal, main versus linked worktree. No tests/builds executed.
+
+## Branch management with signing configuration (2026-11-30, unverified)
+
+- Canonical supported OpenPGP configuration now permits branch rename and merged-branch deletion as well as creation, in main and linked worktrees. These reference-only operations create no commit/tag object and invoke no signer. Unsupported programs/formats, hooks and attributes remain blocked.
+- Existing branch menu capabilities now use the same reference-management policy. Rename preparation and journal recovery use the signing-compatible policy; branch ownership and merged-only deletion checks remain enforced.
+- TODO after implementation batch: configured full key and commit/tag signing flags; normal/linked branch create/rename/delete; rename interruption/recovery; signed-policy rejection cases; occupied/current/unmerged branches; unchanged commit/tag OIDs and absent signer invocation; frontend/native compile on both platforms. No tests or builds executed.

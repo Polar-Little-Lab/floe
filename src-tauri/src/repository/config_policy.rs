@@ -39,9 +39,9 @@ pub(super) fn requires_read_only(entries: &[(String, String)]) -> bool {
     })
 }
 
-/// Creating a branch preserves an existing commit object; it never creates an unsigned commit.
-pub(super) fn branch_creation_action(action:&Action)->bool {
-    matches!(action,Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..})
+/// Branch reference management preserves existing commit objects; it never creates an unsigned commit.
+pub(super) fn branch_reference_action(action:&Action)->bool {
+    matches!(action,Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::RenameBranch{..}|Action::DeleteBranch{..})
 }
 
 /// Index-only actions neither create commits nor bypass a signature requirement.

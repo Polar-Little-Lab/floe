@@ -165,7 +165,7 @@ pub(super) fn without_packed_ref(bytes: &[u8], old: &str) -> Result<Vec<u8>> {
 }
 pub(super) fn prepare(root: &Path, repo: &Repository, old: &str, new: &str) -> Result<Plan> {
     let layout = layout::Layout::read(root)?;
-    let policy = if layout.linked { linked_writes::policy(root)? } else { validate(root)? };
+    let policy = if layout.linked { linked_writes::signing_policy(root)? } else { validate_signed_write(root)? };
     if let Some(reason) = policy {
         return Err(format!("READ_ONLY: {reason}"));
     }
