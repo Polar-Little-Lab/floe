@@ -101,3 +101,10 @@ Rollback durability follow-up: if registration movement fails and checkout is ex
 - Tag entries in commit context menus, commit details and sidebar plus tag form submission use dedicated tag capabilities; unrelated checkout/branch writes remain disabled. Tags belong to the shared repository and are visible from all linked worktrees.
 - Reference inspected: official/b246bbb574a9-delete-tag-context-menu-2025_2x.png. Existing shared menu/dialog styling retained.
 - TODO: create/delete in linked and detached worktrees; visibility in main/siblings; no index/worktree changes; signed tags and key mismatch/cancellation; duplicate/stale/external ref change; foreign ref locks; recovery-pending refusal; process termination/ref-write failures; macOS/Windows. No tests/builds executed. Single-ref writes retain the existing transaction behavior; no new crash-recovery journal was added for tag operations.
+
+## Linked worktree branch creation (2026-11-29, unverified)
+
+- Added CreateBranch and CreateBranchAt to linked local actions. Existing ref transaction locks HEAD/current target/new branch, checks freshness and rejects existing names; no checkout/index rewrite is performed. The branch is shared by the repository’s worktrees.
+- Toolbar, command palette, commit details/context menu and branch dialog use a separate creation capability. Checkout, rename, deletion and upstream configuration remain under their existing policies. Signing-configured linked repositories still require the ordinary policy for unsigned branch creation.
+- Reference inspected: official/75077748e910-create-new-branch-2025.png. Existing shared dialog and menu structure retained.
+- TODO: HEAD/selected commit/detached creation, duplicate or invalid name, foreign ref lock, main/sibling visibility with unchanged HEAD/index/files, stale selection, pending recovery, unborn HEAD, ref-write failure/interruption, macOS/Windows. No tests/builds executed.
