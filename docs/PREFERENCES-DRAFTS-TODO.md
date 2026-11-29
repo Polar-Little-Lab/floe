@@ -42,3 +42,7 @@ Gitflow reload confirmation has settings-specific text. Shared discard dialogs c
 ## UI draft synchronization
 
 Four focused merge tests passed: clean refresh, unrelated changes, same-field conflict preservation and own-save synchronization. Together with seven coordinator tests, all 11 passed; TypeScript no-emit passed. Corrected the date/time help to describe preview versus Save behavior. TODO: two app windows changing different/same fields, repeated storage events preserving conflict notices, failed Save retaining the draft, discard loading the newest saved settings, and default restoration. Browser/native interaction for this follow-up remains unverified.
+
+## Grouped regression after settings integration
+
+On 2026-11-29, the full frontend suite passed 59 files / 204 tests after Gitflow/busy integration and UI draft reconciliation. No local application build. Native CI and installed-app acceptance are separate gates and remain outstanding for this source version.
