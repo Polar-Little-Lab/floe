@@ -25,13 +25,17 @@ pub(super) fn read(session:&mut Session,revision:&str,path:&str,expected_oid:&st
  let text=std::str::from_utf8(blob.content()).map_err(|_|"LFS_CHECKOUT_NOT_POINTER")?;
  let (oid,size)=super::pointer(text).ok_or("LFS_CHECKOUT_NOT_POINTER")?;
  if oid!=expected_oid||size.to_string()!=expected_size{return Err("STALE_LFS_CHECKOUT_OBJECT".into());}
- let worktree_state=match fs::symlink_metadata(&destination){
+ let mut worktree_state=match fs::symlink_metadata(&destination){
   Err(error) if error.kind()==std::io::ErrorKind::NotFound=>"missing",
   Err(error)=>return Err(err(error)),
   Ok(meta) if !meta.is_file()||is_link(&meta)=>"unsupported",
   Ok(meta) if meta.len()!=blob.size() as u64=>"different",
   Ok(_)=>{if bounded(&destination,1023)?==blob.content(){"pointer"}else{"different"}},
  };
+ if worktree_state=="different"&&super::checkout_transaction::hash(&destination,size).is_ok_and(|value|value==oid){
+  #[cfg(unix)]{use std::os::unix::fs::PermissionsExt;let mode=fs::metadata(&destination).map_err(err)?.permissions().mode()&0o111;if (mode!=0)==(entry.mode==0o100755){worktree_state="hydrated";}}
+  #[cfg(not(unix))]{worktree_state="hydrated";}
+ }
  let cache=super::inspect(&session.root,text).ok_or("LFS_CHECKOUT_NOT_POINTER")?;
  let result=Preview{path:path.into(),index_oid:entry.id.to_string(),oid:oid.into(),size:size.to_string(),executable:entry.mode==0o100755,worktree_state:worktree_state.into(),cache};
  drop(blob);drop(index);drop(repo);session.fresh(revision)?;

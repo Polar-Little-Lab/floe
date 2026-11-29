@@ -5,7 +5,7 @@ use std::io::Read;
 const JOURNAL:&str="branchdesk-lfs-checkout";
 fn journal(root:&Path)->Result<PathBuf>{Ok(layout::Layout::read(root)?.private.join(JOURNAL))}
 pub(crate) fn pending(root:&Path)->bool{journal(root).map(|p|fs::symlink_metadata(p).is_ok()).unwrap_or(true)}
-fn hash(path:&Path,size:u64)->Result<String>{
+pub(super) fn hash(path:&Path,size:u64)->Result<String>{
  let meta=fs::symlink_metadata(path).map_err(err)?;
  if !meta.is_file()||is_link(&meta)||meta.len()!=size{return Err("LFS_CHECKOUT_FILE_CHANGED".into());}
  let mut file=fs::File::open(path).map_err(err)?;let mut sha=Sha256::new();let mut bytes=[0u8;65536];let mut total=0u64;
