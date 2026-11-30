@@ -26,16 +26,23 @@ pub(crate) fn entry(root:&Path,repo:&Repository,index:&git2::Index,path:&Path,at
 /// Use a separate isolated repository handle: no inherited/global attributes or
 /// external filter program is loaded/executed. Repository policy validates the
 /// working attribute files before this helper is called.
-pub(crate) struct Attributes {repo:Repository,_config:tempfile::NamedTempFile,_empty:tempfile::NamedTempFile}
+pub(crate) struct Attributes {repo:Repository,_directory:tempfile::TempDir}
 impl Attributes {
  pub(crate) fn new(root:&Path)->Result<Self>{
   let repo=open(root)?;
-  let config_file=tempfile::NamedTempFile::new().map_err(err)?;
-  let attributes_file=tempfile::NamedTempFile::new().map_err(err)?;
-  let mut config=Config::open(config_file.path()).map_err(err)?;
-  config.set_str("core.attributesfile",attributes_file.path().to_str().ok_or("UNSUPPORTED_PATH")?).map_err(err)?;
+  // libgit2 replaces its config through a lockfile. An open NamedTempFile
+  // handle prevents that replacement on Windows; retain a private directory
+  // instead, with all preparation file handles closed before config writes.
+  let directory=tempfile::Builder::new().prefix("floe-attributes-").tempdir().map_err(err)?;
+  let config_file=directory.path().join("config");
+  let attributes_file=directory.path().join("attributes");
+  fs::write(&config_file,b"").map_err(err)?;
+  fs::write(&attributes_file,b"").map_err(err)?;
+  let mut config=Config::open(&config_file).map_err(err)?;
+  config.set_str("core.attributesfile",attributes_file.to_str().ok_or("UNSUPPORTED_PATH")?).map_err(err)?;
+  #[cfg(windows)] config.set_bool("core.filemode",false).map_err(err)?;
   repo.set_config(&config.snapshot().map_err(err)?).map_err(err)?;
-  Ok(Self{repo,_config:config_file,_empty:attributes_file})
+  Ok(Self{repo,_directory:directory})
  }
  pub(super) fn tracked(&self,path:&Path,index_only:bool)->Result<bool>{
   let flags=(if index_only{git2::AttrCheckFlags::INDEX_ONLY}else{git2::AttrCheckFlags::FILE_THEN_INDEX})|git2::AttrCheckFlags::NO_SYSTEM;
@@ -65,5 +72,20 @@ impl Session {
    if candidate(&repo,&index,path,&attributes)?{files.push(change.id.clone());}
   }
   self.fresh(revision)?;Ok(files)
+ }
+}
+
+#[cfg(test)]
+mod attributes_tests {
+ use super::*;
+ #[test]
+ fn isolated_attributes_config_can_be_replaced_and_reused(){
+  let root=tempfile::tempdir().unwrap();Repository::init(root.path()).unwrap();
+  fs::write(root.path().join(".gitattributes"),b"*.bin filter=lfs diff=lfs merge=lfs -text\n").unwrap();
+  let attributes=Attributes::new(root.path()).unwrap();
+  assert!(attributes.tracked(Path::new("asset.bin"),false).unwrap());
+  assert!(!attributes.tracked(Path::new("plain.txt"),false).unwrap());
+  assert!(attributes.tracked(Path::new("nested/asset.bin"),false).unwrap());
+  #[cfg(windows)] assert!(!attributes.repo.config().unwrap().get_bool("core.filemode").unwrap());
  }
 }

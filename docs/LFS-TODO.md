@@ -338,3 +338,9 @@ No local build or tests were run. Native inspection is later than the active pre
 - Snapshot hashing now opens one index handle for changed-file inspection and lazily creates one isolated attribute resolver only when a large non-pointer-index file needs matching. Indexed-pointer paths retain streaming behavior without requiring attribute setup.
 - Reuse is confined to a single snapshot; later refreshes/operation revision checks create fresh state. No cross-operation cached eligibility is trusted.
 - TODO: mixed small/large files, indexed versus newly tracked objects, attribute/index changes between refreshes, failure cleanup, memory/disk timing, compile and macOS/Windows. Tests/builds not executed and no benchmark result claimed.
+
+## Windows attribute-config replacement fix (2026-11-30)
+
+- Windows CI 46316489376 at 59ff501: 515 native tests passed, 36 failed, 3 ignored. In addition to shared regressions documented in FEATURE-COMPLETION, staging/commit paths failed when libgit2 tried to replace an open NamedTempFile config (Access denied).
+- Attributes now retains a private temporary directory containing closed preparation files. libgit2 can replace config using its own lockfile; the directory remains alive for resolver lifetime. Windows core.filemode=false is retained. Added direct resolver construction/reuse and platform config assertions (not yet run).
+- Requires CI rerun; no local Rust build/test. This is a targeted fix, not a claim that all 36 failures are resolved.
