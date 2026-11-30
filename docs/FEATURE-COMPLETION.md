@@ -57,3 +57,9 @@ Corrections require another grouped CI run. The counts above apply only to the e
 CI 46349956092 at 26a9724 reports successful `npm run check` and native synthetic-repository test steps on both macOS 15 and Windows 2022. The run still failed at Clippy, so dependency-audit/package steps were not completed; installed-app acceptance is still unproven.
 
 Clippy findings corrected without lowering warnings: separated adjacent independent if statements in GPG/LFS locking, marked the unsigned commit test wrapper test-only, extracted a shared lifetime-bounded Signer callback alias, and combined identical commit/index recovery-policy branches. These corrections need CI revalidation. Native suite success does not imply real remote/GPG/GUI acceptance or completion of all non-AI scope.
+
+## Both-platform CI success — 2026-11-30
+
+[Check desktop run 46359643878](https://github.com/Polar-Little-Lab/floe/actions/runs/46359643878) succeeded for source 0682dbc4f1a59b38b049f7aeb00b5117552465ef on macOS 15 and Windows 2022. Job step results confirm npm run check, isolated native tests, strict Clippy, npm high-severity audit and tauri build --no-bundle all succeeded.
+
+This confirms CI compilation/tests for that exact implementation snapshot. It does not produce a new public release or prove installer/notarization, real remote-provider writes, real GPG key execution, visual parity or installed-app end-to-end behavior. The later a699bce LFS workflow tests are not included and remain pending execution. Original feature scope remains incomplete.
