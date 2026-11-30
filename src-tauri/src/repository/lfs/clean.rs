@@ -89,3 +89,51 @@ mod attributes_tests {
   #[cfg(windows)] assert!(!attributes.repo.config().unwrap().get_bool("core.filemode").unwrap());
  }
 }
+
+#[cfg(test)]
+mod workflow_tests {
+ use super::*;
+ fn fixture()->(tempfile::TempDir,PathBuf){
+  let temp=tempfile::tempdir().unwrap();let root=temp.path().canonicalize().unwrap();
+  Repository::init(&root).unwrap();
+  fs::write(root.join(".gitattributes"),b"*.bin filter=lfs diff=lfs merge=lfs -text\n").unwrap();
+  (temp,root)
+ }
+ fn commit()->Action{Action::Commit{message:"LFS fixture".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()}}
+ #[test]
+ fn ordinary_stage_commit_and_unstage_keep_lfs_working_bytes(){
+  let (_temp,root)=fixture();let original=b"binary\0content\n";
+  fs::write(root.join("asset.bin"),original).unwrap();
+  let mut session=Session::new(root.clone()).unwrap();let initial=session.snapshot().unwrap();
+  let staged=session.mutate(&initial.revision,Action::StageAll).unwrap();
+  let repo=open(&root).unwrap();let entry=repo.index().unwrap().get_path(Path::new("asset.bin"),0).unwrap();
+  let blob=repo.find_blob(entry.id).unwrap();
+  let (oid,size)=super::super::pointer(std::str::from_utf8(blob.content()).unwrap()).unwrap();
+  assert_eq!(size,original.len() as u64);
+  assert!(super::super::cache::verify_if_present(&root,&super::super::protocol::Object{oid:oid.into(),size},&||false).unwrap());
+  assert_eq!(fs::read(root.join("asset.bin")).unwrap(),original);
+  session.mutate(&staged.revision,commit()).unwrap();
+  let committed=open(&root).unwrap().head().unwrap().target().unwrap();
+  fs::write(root.join("asset.bin"),b"later\0working version\n").unwrap();
+  let changed=session.snapshot().unwrap();let staged=session.mutate(&changed.revision,Action::Stage{file_id:file_id("asset.bin")}).unwrap();
+  assert_ne!(open(&root).unwrap().index().unwrap().get_path(Path::new("asset.bin"),0).unwrap().id,entry.id);
+  session.mutate(&staged.revision,Action::Unstage{file_id:file_id("asset.bin")}).unwrap();
+  assert_eq!(open(&root).unwrap().index().unwrap().get_path(Path::new("asset.bin"),0).unwrap().id,entry.id);
+  assert_eq!(open(&root).unwrap().head().unwrap().target(),Some(committed));
+  assert_eq!(fs::read(root.join("asset.bin")).unwrap(),b"later\0working version\n");
+ }
+ #[test]
+ fn missing_cached_lfs_object_prevents_commit_without_changing_index(){
+  let (_temp,root)=fixture();
+  let pointer=format!("version https://git-lfs.github.com/spec/v1\noid sha256:{}\nsize 10\n","a".repeat(64));
+  fs::write(root.join("asset.bin"),pointer.as_bytes()).unwrap();
+  let mut session=Session::new(root.clone()).unwrap();let snap=session.snapshot().unwrap();
+  let staged=session.mutate(&snap.revision,Action::StageAll).unwrap();
+  let index=fs::read(root.join(".git/index")).unwrap();
+  assert!(session.mutate(&staged.revision,commit()).unwrap_err().starts_with("LFS_CACHE_REQUIRED:"));
+  assert_eq!(fs::read(root.join(".git/index")).unwrap(),index);
+  assert_eq!(fs::read(root.join("asset.bin")).unwrap(),pointer.as_bytes());
+  assert!(matches!(open(&root).unwrap().head(),Err(e) if e.code()==git2::ErrorCode::UnbornBranch));
+  assert!(!commit_write::pending(&root));
+ }
+}

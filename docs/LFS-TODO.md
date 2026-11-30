@@ -344,3 +344,7 @@ No local build or tests were run. Native inspection is later than the active pre
 - Windows CI 46316489376 at 59ff501: 515 native tests passed, 36 failed, 3 ignored. In addition to shared regressions documented in FEATURE-COMPLETION, staging/commit paths failed when libgit2 tried to replace an open NamedTempFile config (Access denied).
 - Attributes now retains a private temporary directory containing closed preparation files. libgit2 can replace config using its own lockfile; the directory remains alive for resolver lifetime. Windows core.filemode=false is retained. Added direct resolver construction/reuse and platform config assertions (not yet run).
 - Requires CI rerun; no local Rust build/test. This is a targeted fix, not a claim that all 36 failures are resolved.
+
+## Public LFS workflow regression scenarios (2026-11-30)
+
+Added Session-level StageAll → pointer/cache inspection → Commit → changed-file Stage → Unstage coverage with exact binary working-byte preservation and original index-blob restoration. Added missing cached object rejection before an initial commit, preserving index/worktree bytes and absent commit journal. Tests are source additions, not yet executed; active CI 46359643878 targets the earlier 0682dbc snapshot.
