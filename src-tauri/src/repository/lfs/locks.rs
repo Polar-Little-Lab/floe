@@ -107,7 +107,8 @@ pub(crate) fn observe(endpoint:&str,path:&str,original_id:Option<&str>,credentia
   let page=verify(endpoint,cursor.as_deref(),Some(credential))?;
   for lock in page.locks{
    if !ids.insert(lock.id.clone()){return Err("LFS_LOCK_LIST_CHANGED: duplicate lock across pages; inspect again".into());}
-   if lock.path==path{matching+=1;if lock.ownership.as_deref()==Some("ours"){owned+=1;}if original_id==Some(lock.id.as_str()){original=true;}}
+   if lock.path==path{matching+=1;if lock.ownership.as_deref()==Some("ours"){owned+=1;}
+   if original_id==Some(lock.id.as_str()){original=true;}}
   }
   let Some(next)=page.next_cursor else{return Ok((matching,owned,original))};
   if !cursors.insert(next.clone()){return Err("INVALID_LFS_LOCK_CURSOR".into());}cursor=Some(next);

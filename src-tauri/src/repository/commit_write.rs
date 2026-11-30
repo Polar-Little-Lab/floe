@@ -26,6 +26,7 @@ fn target_oid(repo: &Repository, target: &str) -> Result<Option<String>> {
         Err(e) => Err(err(e)),
     }
 }
+#[cfg(test)]
 pub(super) fn execute(
     session: &mut Session,
     repo: &Repository,
@@ -40,7 +41,7 @@ pub(super) fn execute(
 #[allow(clippy::too_many_arguments,dead_code)]
 pub(super) fn execute_with_signer(
     session:&mut Session,repo:&Repository,revision:&str,message:&str,author:&str,email:&str,amend:bool,
-    signer:Option<&mut dyn FnMut(&[u8])->Result<String>>,
+    signer:Option<&mut Signer<'_>>,
 )->Result<()> {
     if message.trim().is_empty()
         || message.len() > 10000

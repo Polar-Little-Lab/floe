@@ -51,3 +51,9 @@ Run 46316489376 at 59ff501: macOS compiled and ran native tests, with 594 passed
 - Updated four PR/detail fixture generators with explicit milestone:null, preserving strict production milestone parsing. Missing fixture fields caused early validation failures and subsequent mock-server request timeouts; no network timeout was relaxed.
 
 Corrections require another grouped CI run. The counts above apply only to the earlier snapshot, not current main or the later signature-verification integration.
+
+## Native suite passes; lint corrections — 2026-11-30
+
+CI 46349956092 at 26a9724 reports successful `npm run check` and native synthetic-repository test steps on both macOS 15 and Windows 2022. The run still failed at Clippy, so dependency-audit/package steps were not completed; installed-app acceptance is still unproven.
+
+Clippy findings corrected without lowering warnings: separated adjacent independent if statements in GPG/LFS locking, marked the unsigned commit test wrapper test-only, extracted a shared lifetime-bounded Signer callback alias, and combined identical commit/index recovery-policy branches. These corrections need CI revalidation. Native suite success does not imply real remote/GPG/GUI acceptance or completion of all non-AI scope.

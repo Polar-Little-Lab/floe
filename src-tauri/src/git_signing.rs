@@ -11,7 +11,8 @@ impl Gpg {
  fn validate(&self)->Result<PathBuf>{
   if !self.program.is_absolute(){return Err("INVALID_SIGNING_CONFIGURATION".into());}
   let path=self.program.canonicalize().map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?;
-  if !fs::metadata(&path).map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?.is_file(){return Err("INVALID_SIGNING_PROGRAM".into());}if crate::signing_settings::program_digest(&path)?!=self.program_digest{return Err("SIGNING_PROGRAM_CHANGED: select the GPG executable again".into());}Ok(path)
+  if !fs::metadata(&path).map_err(|_|"SIGNING_PROGRAM_UNAVAILABLE")?.is_file(){return Err("INVALID_SIGNING_PROGRAM".into());}
+  if crate::signing_settings::program_digest(&path)?!=self.program_digest{return Err("SIGNING_PROGRAM_CHANGED: select the GPG executable again".into());}Ok(path)
  }
  fn command(&self,program:&Path,directory:&Path)->Command{
   let mut command=Command::new(program);

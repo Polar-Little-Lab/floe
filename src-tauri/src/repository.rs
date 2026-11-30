@@ -83,6 +83,7 @@ use uuid::Uuid;
 const FILE_LIMIT: u64 = 5 * 1024 * 1024;
 const MAX_FILES: usize = 2000;
 type Result<T> = std::result::Result<T, String>;
+pub(super) type Signer<'a> = dyn FnMut(&[u8])->Result<String> + 'a;
 fn err(e: impl std::fmt::Display) -> String {
     format!("GIT_ERROR: {e}")
 }
@@ -1535,7 +1536,7 @@ impl Session {
         config_policy::require_selected_signing_key(&config,fingerprint)?;
         self.mutate_with_signer(revision,action,Some(signer))
     }
-    fn mutate_with_signer(&mut self,revision:&str,action:Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>)->Result<Snapshot>{
+    fn mutate_with_signer(&mut self,revision:&str,action:Action,signer:Option<&mut Signer<'_>>)->Result<Snapshot>{
         let snap = self.fresh(revision)?;
         if self.layout.linked&&!self.layout.submodule {
             if !linked_writes::supports(&action){return Err("UNSUPPORTED_LINKED_OPERATION".into());}
@@ -1552,7 +1553,7 @@ impl Session {
         } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root)||external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }
@@ -2387,7 +2388,7 @@ impl Session {
         stash_apply::finish(&self.root)?;
         self.snapshot()
     }
-    fn mutate_ref(&mut self, repo: &Repository, revision: &str, action: Action,signer:Option<&mut dyn FnMut(&[u8])->Result<String>>) -> Result<()> {
+    fn mutate_ref(&mut self, repo: &Repository, revision: &str, action: Action,signer:Option<&mut Signer<'_>>) -> Result<()> {
         let (name, namespace) = match &action {
             Action::CreateBranch { name }
             | Action::CreateRecoveryBranch { name, .. }
