@@ -93,3 +93,8 @@
 - GPG preferences now accept an empty fingerprint to configure only the executable for local-public-key verification. Nonempty fingerprints still require full 40/64-digit hex. Existing settings format is retained; no keys/tools are installed.
 - Signing rejects missing fingerprints both before native approval and inside the GPG signing primitive; no fallback/default signing key is selected. Verification still validates the executable path/digest and accepts the signature’s local public key independently of the signing-key preference.
 - Updated existing settings text/placeholders using shared fields; inspected official/89ea7e3679a2-gpg-browse-button.png. `npx tsc --noEmit` passed. Added native empty/full/short key policy and no-key signing rejection tests, not run. Runtime settings save/reopen, verification without a secret key and signing refusal remain pending on both platforms.
+
+## Verification outcome display (2026-11-30)
+
+- Commit/tag details now show last-check time and object-scoped failure text. Starting a recheck clears previous success; failure/cancellation stores the failed attempt, not the earlier valid fingerprint. The shared display also refuses a success claim if given an error alongside a prior result.
+- `npx tsc --noEmit` passed and SignatureStatus tests passed (5 cases). These assertions cover rendered state, including failed recheck overriding old validity, not real GPG execution or browser event behavior. No local build.

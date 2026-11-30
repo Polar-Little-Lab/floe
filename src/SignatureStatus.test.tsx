@@ -24,3 +24,11 @@ test('verification exposes cancellation while disabling duplicate requests',()=>
  expect(html).toContain('disabled="">Verify OpenPGP signature');
  expect(html).not.toContain('signature verified ·');
 });
+
+test('failed recheck overrides a previous valid result and shows exact-check time',()=>{
+ const html=renderToStaticMarkup(<SignatureStatus present verification={{fingerprint:'A'.repeat(40),primaryFingerprint:null}} error="SIGNATURE_KEY_REVOKED: revoked" checkedAt="2026-11-30T00:00:00.000Z" onVerify={()=>{}}/>);
+ expect(html).toContain('Signature verification did not succeed');
+ expect(html).toContain('role="alert"');expect(html).toContain('SIGNATURE_KEY_REVOKED');
+ expect(html).toContain('dateTime="2026-11-30T00:00:00.000Z"');
+ expect(html).not.toContain('OpenPGP signature verified');expect(html).not.toContain('Signer:');
+});
