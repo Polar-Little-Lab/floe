@@ -82,7 +82,9 @@ pub(super) fn execute_with_signer(
     let tree = repo
         .find_tree(index.write_tree_to(repo).map_err(err)?)
         .map_err(err)?;
-    checkout::inspect_tree(repo, &tree)?;
+    // Commit publishes a ref, not working files. Permit only canonical LFS
+    // attributes here; checkout retains its separate filter restrictions.
+    checkout::inspect_commit_tree(repo, &tree)?;
     if amend && parent.is_none() {
         return Err("NO_COMMIT_TO_AMEND".into());
     }

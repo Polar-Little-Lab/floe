@@ -348,3 +348,9 @@ No local build or tests were run. Native inspection is later than the active pre
 ## Public LFS workflow regression scenarios (2026-11-30)
 
 Added Session-level StageAll → pointer/cache inspection → Commit → changed-file Stage → Unstage coverage with exact binary working-byte preservation and original index-blob restoration. Added missing cached object rejection before an initial commit, preserving index/worktree bytes and absent commit journal. Tests are source additions, not yet executed; active CI 46359643878 targets the earlier 0682dbc snapshot.
+
+## 2026-12-01 — LFS commit tree validation fix
+
+CI 46592661471 failed the stage → commit → unstage workflow on both platforms: ordinary commit tree inspection rejected canonical `.gitattributes` after the LFS preflight succeeded. Commit-only tree inspection now permits bounded canonical LFS attributes while retaining path, mode, case-collision and blob limits. Checkout inspection remains unchanged. Existing LFS pointer/cache preflight remains required.
+
+TODO: rerun the existing workflow regression on macOS and Windows with the next completed implementation batch; verify unsupported attributes remain rejected. No local build or test was run for this fix.

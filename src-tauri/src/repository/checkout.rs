@@ -246,6 +246,12 @@ fn safe_name(path: &str) -> bool {
     })
 }
 pub(crate) fn inspect_tree(repo: &Repository, tree: &git2::Tree<'_>) -> Result<()> {
+    inspect_tree_policy(repo, tree, false)
+}
+pub(crate) fn inspect_commit_tree(repo: &Repository, tree: &git2::Tree<'_>) -> Result<()> {
+    inspect_tree_policy(repo, tree, true)
+}
+fn inspect_tree_policy(repo: &Repository, tree: &git2::Tree<'_>, commit: bool) -> Result<()> {
     let mut failure = None;
     let mut seen = std::collections::HashSet::new();
     let mut count = 0;
@@ -266,7 +272,10 @@ pub(crate) fn inspect_tree(repo: &Repository, tree: &git2::Tree<'_>) -> Result<(
             return git2::TreeWalkResult::Abort;
         }
         if !matches!(e.filemode(), 0o040000 | 0o100644 | 0o100755)
-            || name.eq_ignore_ascii_case(".gitattributes")
+            || (name.eq_ignore_ascii_case(".gitattributes")
+                && (!commit || name != ".gitattributes" || !repo.find_blob(e.id()).is_ok_and(|blob|
+                    blob.size() <= 1024 * 1024
+                        && lfs::checkout_policy::attributes_bytes(blob.content()).unwrap_or(false))))
         {
             failure = Some("UNSUPPORTED_CHECKOUT_MODE_OR_ATTRIBUTES");
             return git2::TreeWalkResult::Abort;

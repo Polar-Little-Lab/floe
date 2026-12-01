@@ -14,7 +14,7 @@ pub(crate) fn config_supported(entries:&[(String,String)])->bool {
 fn attributes(path:&Path)->Result<bool>{
  let bytes=bounded(path,1024*1024)?;attributes_bytes(&bytes)
 }
-pub(super) fn attributes_bytes(bytes:&[u8])->Result<bool>{
+pub(crate) fn attributes_bytes(bytes:&[u8])->Result<bool>{
  if bytes.len()>1024*1024{return Err("LFS_ATTRIBUTES_LIMIT".into());}
  let text=std::str::from_utf8(bytes).map_err(err)?;
  for line in text.lines(){
