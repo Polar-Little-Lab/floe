@@ -3702,6 +3702,33 @@ mod tests {
         (ours, target)
     }
     #[test]
+    fn signed_merge_preserves_both_parents_and_exact_signed_payload() {
+        let d=fixture();let (ours,theirs)=diverged_merge_fixture(d.path(),false);
+        let mut session=Session::new(d.path().into()).unwrap();let before=session.snapshot().unwrap();
+        let mut signed_bytes=Vec::new();
+        // Synthetic signature checks transaction plumbing, not cryptography.
+        let armor="-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";
+        let mut signer=|payload:&[u8]|{signed_bytes=payload.to_vec();Ok(armor.to_string())};
+        session.signed_git_write(&before.revision,Action::MergeCommit{name:"feature/switch".into(),message:"Signed merge".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()},&"A".repeat(40),&mut signer).unwrap();
+        let repo=open(d.path()).unwrap();let commit=repo.head().unwrap().peel_to_commit().unwrap();
+        assert_eq!(commit.parent_count(),2);assert_eq!(commit.parent_id(0).unwrap(),ours);assert_eq!(commit.parent_id(1).unwrap(),theirs);
+        let (signature,payload)=repo.extract_signature(&commit.id(),None).unwrap();
+        assert_eq!(&*payload,signed_bytes.as_slice());assert_eq!(&*signature,armor.as_bytes());
+    }
+    #[test]
+    fn failed_merge_signer_preserves_head_index_and_working_files() {
+        let d=fixture();let (ours,_)=diverged_merge_fixture(d.path(),false);
+        let index=fs::read(d.path().join(".git/index")).unwrap();
+        let worktree=fs::read(d.path().join("hello.txt")).unwrap();
+        let mut session=Session::new(d.path().into()).unwrap();let before=session.snapshot().unwrap();
+        let mut signer=|_:&[u8]|Err("SIGNING_CANCELLED".to_string());
+        let error=session.signed_git_write(&before.revision,Action::MergeCommit{name:"feature/switch".into(),message:"Cancelled merge".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()},&"A".repeat(40),&mut signer).unwrap_err();
+        assert_eq!(error,"SIGNING_CANCELLED");assert_eq!(open(d.path()).unwrap().head().unwrap().target(),Some(ours));
+        assert_eq!(fs::read(d.path().join(".git/index")).unwrap(),index);
+        assert_eq!(fs::read(d.path().join("hello.txt")).unwrap(),worktree);
+        assert!(!checkout::pending(d.path()));assert!(!d.path().join(".git/index.lock").exists());
+    }
+    #[test]
     fn merge_commit_preserves_both_parents_and_recovers_write_boundaries() {
         for step in [None, Some(0), Some(1), Some(2), Some(3), Some(4)] {
             let d = fixture();

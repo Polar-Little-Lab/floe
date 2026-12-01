@@ -105,3 +105,7 @@
 - Native signed-command allowlist and frontend API now include mergeCommit/continueMerge. Merge preview exposes an explicit signing checkbox and cancellation; the checkbox component is shared with ordinary commit options. Reference inspected: official/b0282299fb62-merge-options_2x.png for merge controls, alongside previously inspected GPG references. No UI parity claim.
 - `npx tsc --noEmit` and existing merge-preview/API tests passed (7 tests, 2 files). Native compilation, real GPG, cancelled signer, stale revision after pinentry, two-parent signature extraction and interrupted signed merge recovery remain TODO.
 - Limits: existing preview/start-conflict policy may still block repositories with signing configuration; linked merge, externally-started merge signing, replay/rebase signing and automatic signing remain incomplete. Existing blockers were not bypassed to enable the checkbox. No local build.
+
+## Signed merge transaction scenarios (2026-12-01)
+
+Added native Session-level tests for exact payload/signature extraction and both-parent preservation using a synthetic signer, plus signer cancellation preserving HEAD/index/worktree and leaving no checkout journal or index lock. These test transaction wiring, not cryptographic validity. Native execution remains pending; no local build/test performed.
