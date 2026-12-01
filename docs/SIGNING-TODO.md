@@ -109,3 +109,9 @@
 ## Signed merge transaction scenarios (2026-12-01)
 
 Added native Session-level tests for exact payload/signature extraction and both-parent preservation using a synthetic signer, plus signer cancellation preserving HEAD/index/worktree and leaving no checkout journal or index lock. These test transaction wiring, not cryptographic validity. Native execution remains pending; no local build/test performed.
+
+## Configured signing merge flow (2026-12-01, native unverified)
+
+- Merge preview now marks compatible nonlinked signing-policy repositories as requiring signing instead of treating that policy alone as a general blocker. Other policy failures and dirty/conflict conditions remain blockers.
+- Merge draft start/resolution/abort and fast-forward may use the signing-compatible policy because they create no unsigned commit. Final unsigned merge actions remain rejected; signed actions use the selected-key check. Preview preselects and locks required signing and disables submission when signing is unavailable.
+- Expanded native signed-merge test to include configured commit.gpgsign/full key, preview capability and unsigned refusal; not executed. Typecheck and existing merge/API tests passed before the additional required-signing render case; final targeted check follows. External/linked merges and replay/rebase signing remain incomplete.

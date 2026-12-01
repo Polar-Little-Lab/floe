@@ -28,7 +28,7 @@ export interface FileContent {lfsUploadRecord?:import("./lfsTransfer").LfsUpload
 
 export interface ConflictVersion {id:string;path:string;oid:string}
 export interface MergeConflict {ancestor:ConflictVersion|null;ours:ConflictVersion|null;theirs:ConflictVersion|null}
-export interface MergePlan {revision:string;currentBranch:string;targetBranch:string;headOid:string;targetOid:string;baseOid:string|null;kind:'upToDate'|'fastForward'|'mergeCommit'|'conflicts'|'unrelated'|'multipleBases';blockers:string[];files:Change[];conflicts:MergeConflict[];diff:DiffResult|null}
+export interface MergePlan {requiresSigning?:boolean;revision:string;currentBranch:string;targetBranch:string;headOid:string;targetOid:string;baseOid:string|null;kind:'upToDate'|'fastForward'|'mergeCommit'|'conflicts'|'unrelated'|'multipleBases';blockers:string[];files:Change[];conflicts:MergeConflict[];diff:DiffResult|null}
 
 export type ReplayKind = 'cherryPick'|'revert';
 export interface ReplayPlan { originallyEmpty?:boolean; resolvedEmpty?:boolean|null; revision:string; head:string; target:string; parent:string|null; kind:ReplayKind; resultTree:string|null; conflicts:MergeConflict[]; blockers:string[]; empty:boolean; diff:DiffResult }

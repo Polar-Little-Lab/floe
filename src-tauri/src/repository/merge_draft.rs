@@ -57,7 +57,7 @@ pub(super) fn start(session: &mut Session, revision: &str, name: &str) -> Result
     }
     let plan = merge::preview(session, revision, name)?;
     let snapshot = session.fresh(revision)?;
-    if plan.kind != "conflicts" || !snapshot.changes.is_empty() || snapshot.write_block.is_some() {
+    if plan.kind != "conflicts" || !snapshot.changes.is_empty() || snapshot.signed_write_block.is_some() {
         return Err("MERGE_DRAFT_REQUIRES_CLEAN_CONFLICTED_PLAN".into());
     }
     write(

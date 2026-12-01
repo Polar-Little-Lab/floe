@@ -18,6 +18,7 @@ pub struct MergeConflict {
 #[serde(rename_all = "camelCase")]
 pub struct MergePlan {
     pub revision: String,
+    pub requires_signing: bool,
     pub current_branch: String,
     pub target_branch: String,
     pub head_oid: String,
@@ -125,13 +126,14 @@ pub(super) fn preview(session: &mut Session, revision: &str, name: &str) -> Resu
         target_oid: theirs.id().to_string(),
         base_oid: None,
         kind: String::new(),
+        requires_signing: !session.layout.linked && snap.write_block.is_some() && snap.signed_write_block.is_none(),
         blockers: Vec::new(),
         files: Vec::new(),
         conflicts: Vec::new(),
         diff: None,
     };
-    if let Some(block) = snap.write_block {
-        plan.blockers.push(block);
+    if !plan.requires_signing {
+        if let Some(block) = snap.write_block {plan.blockers.push(block);}
     }
     if !snap.changes.is_empty() {
         plan.blockers

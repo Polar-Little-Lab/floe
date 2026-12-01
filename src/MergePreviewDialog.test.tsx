@@ -44,3 +44,11 @@ test('remote merge labels hide internal selector and blocked conflicts cannot st
  const html=renderToStaticMarkup(<MergePreviewDialog plan={plan} onClose={()=>{}} onStart={()=>{}}/>);
  expect(html).toContain('origin/main');expect(html).not.toContain('remote:refs/remotes/');expect(html).toContain('<button disabled="">Start conflict resolution</button>');
 });
+
+test('signing-required merge preselects signing and blocks unsupported signing environments',()=>{
+ const plan:MergePlan={requiresSigning:true,revision:'r',currentBranch:'main',targetBranch:'topic',headOid:'1',targetOid:'2',baseOid:'3',kind:'mergeCommit',blockers:[],files:[],conflicts:[],diff:null};
+ const html=renderToStaticMarkup(<MergePreviewDialog plan={plan} onClose={()=>{}} onCommit={()=>{}} defaultIdentity={{name:'Fixture',email:'fixture@example.invalid'}}/>);
+ expect(html).toContain('requires an explicitly signed merge commit');
+ expect(html).toMatch(/<input(?=[^>]*type="checkbox")(?=[^>]*checked="")(?=[^>]*disabled="")[^>]*>/);
+ expect(html).toContain('disabled="">Create merge commit');
+});

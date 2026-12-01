@@ -1548,7 +1548,7 @@ impl Session {
             // Commit-time staged-tree preflight runs below, under operation/index guards.
         } else if matches!(action,Action::UntrackFile{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
             if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
-        } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_reference_action(&action) {
+        } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_reference_action(&action) || config_policy::merge_preparation_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
@@ -3704,7 +3704,12 @@ mod tests {
     #[test]
     fn signed_merge_preserves_both_parents_and_exact_signed_payload() {
         let d=fixture();let (ours,theirs)=diverged_merge_fixture(d.path(),false);
+        let mut config=Config::open(&d.path().join(".git/config")).unwrap();
+        config.set_bool("commit.gpgsign",true).unwrap();config.set_str("user.signingkey",&"A".repeat(40)).unwrap();drop(config);
         let mut session=Session::new(d.path().into()).unwrap();let before=session.snapshot().unwrap();
+        let plan=merge::preview(&mut session,&before.revision,"feature/switch").unwrap();
+        assert!(plan.requires_signing);assert!(plan.blockers.is_empty());
+        assert!(session.mutate(&before.revision,Action::MergeCommit{name:"feature/switch".into(),message:"Unsigned refusal".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()}).is_err());
         let mut signed_bytes=Vec::new();
         // Synthetic signature checks transaction plumbing, not cryptography.
         let armor="-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";

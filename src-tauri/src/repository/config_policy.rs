@@ -44,6 +44,11 @@ pub(super) fn branch_reference_action(action:&Action)->bool {
     matches!(action,Action::CreateBranch{..}|Action::CreateBranchAt{..}|Action::CreateRecoveryBranch{..}|Action::RenameBranch{..}|Action::DeleteBranch{..})
 }
 
+/// Preparation stores only a merge draft; fast-forward reuses existing objects.
+pub(super) fn merge_preparation_action(action:&Action)->bool {
+    matches!(action,Action::StartMerge{..}|Action::ResolveMerge{..}|Action::AbortMerge|Action::FastForwardMerge{..})
+}
+
 /// Index-only actions neither create commits nor bypass a signature requirement.
 pub(super) fn staging_action(action:&Action)->bool {
     matches!(action, Action::UntrackFile{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}
