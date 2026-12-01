@@ -1530,7 +1530,7 @@ impl Session {
         self.mutate_with_signer(revision,action,None)
     }
     pub fn signed_git_write(&mut self,revision:&str,action:Action,fingerprint:&str,signer:&mut dyn FnMut(&[u8])->Result<String>)->Result<Snapshot>{
-        if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
+        if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}|Action::MergeCommit{..}|Action::ContinueMerge{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
         self.fresh(revision)?;
         let config=remote_remove::entries(&bounded(&self.layout.common.join("config"),65536)?)?;
         config_policy::require_selected_signing_key(&config,fingerprint)?;
@@ -1553,7 +1553,7 @@ impl Session {
         } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
             if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root)||external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root)||external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root)||checkout::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }
@@ -1945,7 +1945,7 @@ impl Session {
                 {
                     return Err("STALE_MERGE_DRAFT".into());
                 }
-                checkout::merge_commit(
+                checkout::merge_commit_with_signer(
                     self,
                     &repo,
                     revision,
@@ -1956,7 +1956,7 @@ impl Session {
                         email: &email,
                     },
                     &mut lock,
-                    None,
+                    signer,
                 )?;
                 drop(lock);
                 merge_draft::archive(&self.root)?;
@@ -2078,7 +2078,7 @@ impl Session {
                 author,
                 email,
             } => {
-                checkout::merge_commit(
+                checkout::merge_commit_with_signer(
                     self,
                     &repo,
                     revision,
@@ -2089,7 +2089,7 @@ impl Session {
                         email: &email,
                     },
                     &mut lock,
-                    None,
+                    signer,
                 )?;
             }
             Action::Rebase {

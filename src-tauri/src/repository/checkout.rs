@@ -485,6 +485,7 @@ enum Mode<'a> {
     SequenceRewind(&'a str),
     Rebase(&'a rebase::execution::Prepared),
 }
+#[cfg(test)]
 pub(super) fn merge_commit(
     session: &mut Session,
     repo: &Repository,
@@ -502,6 +503,12 @@ pub(super) fn merge_commit(
         fail_after,
         Mode::Merge(input),
     )
+}
+pub(super) fn merge_commit_with_signer(
+    session:&mut Session,repo:&Repository,revision:&str,input:&MergeInput<'_>,
+    lock:&mut IndexLock,signer:Option<&mut Signer<'_>>,
+)->Result<()> {
+    execute_inner_with_signer(session,repo,revision,input.name,lock,None,Mode::Merge(input),signer)
 }
 pub(super) struct ReplayInput<'a> {
     pub complete_draft: bool,
@@ -580,6 +587,13 @@ fn execute_inner(
     fail_after: Option<usize>,
     mode: Mode<'_>,
 ) -> Result<()> {
+    execute_inner_with_signer(session,repo,revision,branch,lock,fail_after,mode,None)
+}
+#[allow(clippy::too_many_arguments)]
+fn execute_inner_with_signer(
+    session:&mut Session,repo:&Repository,revision:&str,branch:&str,
+    lock:&mut IndexLock,fail_after:Option<usize>,mode:Mode<'_>,signer:Option<&mut Signer<'_>>,
+)->Result<()> {
     let sequence_rewind = matches!(mode, Mode::SequenceRewind(_));
     let complete_replay_draft = matches!(&mode, Mode::Replay(input) if input.complete_draft);
     let fast_forward = !matches!(mode, Mode::Checkout | Mode::Detached(_));
@@ -800,9 +814,15 @@ fn execute_inner(
             .find_tree(merged.write_tree_to(repo).map_err(err)?)
             .map_err(err)?;
         inspect_tree(repo, &tree)?;
-        let oid = repo
-            .commit(None, &sig, &sig, input.message, &tree, &[&old, &target])
-            .map_err(err)?;
+        let oid = if let Some(sign)=signer {
+            let buffer=repo.commit_create_buffer(&sig,&sig,input.message,&tree,&[&old,&target]).map_err(err)?;
+            let armor=sign(&buffer)?;
+            // Pinentry may take time: never publish against an obsolete snapshot.
+            session.fresh(revision)?;
+            repo.commit_signed(std::str::from_utf8(&buffer).map_err(err)?,&armor,None).map_err(err)?
+        } else {
+            repo.commit(None,&sig,&sig,input.message,&tree,&[&old,&target]).map_err(err)?
+        };
         repo.find_commit(oid).map_err(err)?
     } else {
         target

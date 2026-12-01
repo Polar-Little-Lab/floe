@@ -98,3 +98,10 @@
 
 - Commit/tag details now show last-check time and object-scoped failure text. Starting a recheck clears previous success; failure/cancellation stores the failed attempt, not the earlier valid fingerprint. The shared display also refuses a success claim if given an error alongside a prior result.
 - `npx tsc --noEmit` passed and SignatureStatus tests passed (5 cases). These assertions cover rendered state, including failed recheck overriding old validity, not real GPG execution or browser event behavior. No local build.
+
+## Explicit merge-commit signing (2026-12-01, native unverified)
+
+- Added signer injection to the existing two-parent merge publication path, including ContinueMerge from a resolved app draft. Signed payload contains the same merged tree, message and both parents. Signature failure returns before checkout journal/ref/worktree publication; revision is rechecked after signing. Recovery reuses the journal’s exact signed OID and may use the supported signing-config policy.
+- Native signed-command allowlist and frontend API now include mergeCommit/continueMerge. Merge preview exposes an explicit signing checkbox and cancellation; the checkbox component is shared with ordinary commit options. Reference inspected: official/b0282299fb62-merge-options_2x.png for merge controls, alongside previously inspected GPG references. No UI parity claim.
+- `npx tsc --noEmit` and existing merge-preview/API tests passed (7 tests, 2 files). Native compilation, real GPG, cancelled signer, stale revision after pinentry, two-parent signature extraction and interrupted signed merge recovery remain TODO.
+- Limits: existing preview/start-conflict policy may still block repositories with signing configuration; linked merge, externally-started merge signing, replay/rebase signing and automatic signing remain incomplete. Existing blockers were not bypassed to enable the checkbox. No local build.
