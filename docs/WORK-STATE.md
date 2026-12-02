@@ -3,6 +3,7 @@
 Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtime state. Replace this checkpoint after a meaningful batch; verify relevant Git/CI facts before acting.
 
 ## Current work
+- Latest implemented source: 93d3e13, LFS toolbar → tracking preferences → objects/transfers panel; 16c33f6 keeps Clone/Init mode inside approved navigation and retains Launchpad on dialog cancellation.
 - Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape close, and Actions search/Enter to Commit Signing. Native/dirty-form acceptance still pending.
 - Latest screen connections: repository ISSUES → Launchpad, searchable existing settings pages, top-level provider draft guards and guarded Escape. Grouped TypeScript + 223 tests / 63 files passed; interactive draft cases remain TODO.
 - Repository: Polar-Little-Lab/floe, direct main; no PR. Non-AI macOS/Windows GitKraken reference app. Full scope remains incomplete.
@@ -14,6 +15,8 @@ Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtim
 - Latest test fix: 377dbeb, explicit byte slices in signature assertions. Added synthetic signed-merge cancellation, concurrent metadata change and interruption recovery tests; these do not verify real cryptography.
 
 ## Verification checkpoint
+- Grouped frontend at 93d3e13: TypeScript and 223 tests / 63 files passed. No local package build.
+- CI 46903061259 retry: macOS job 143552297428 is now actually running native synthetic tests; Windows success remains. Same tested SHA cf58695, not latest UI source. Do not restart while live.
 - CI 46903061259 at cf58695 completed: Windows success, macOS cancelled. This covers the fixture configuration corrections but predates sidebar/Actions/parent navigation changes. macOS remains unverified. Check annotation confirms hosted runner capacity failure before any step started; rerun only unsuccessful jobs on this same SHA.
 - Frontend after Launchpad shared empty-state and integration navigation changes: TypeScript check + 223 tests / 63 files passed. These do not cover actual GPG/native mutations or every new UI interaction.
 - CI 46895638827 failed to compile new tests (ambiguous AsRef); native tests did not run. Corrected in 377dbeb.

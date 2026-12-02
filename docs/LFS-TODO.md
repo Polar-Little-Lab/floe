@@ -370,3 +370,5 @@ The LFS file context action, command-palette bulk staging, selected-file confirm
 ## Existing LFS screen connections (2026-12-02)
 
 The LFS toolbar menu now links to existing tracking preferences; tracking preferences links to the existing objects/transfers/recovery panel. Both reuse current controls and navigation guards. Unsaved pattern text uses Preferences discard/keep protection; busy state blocks departure. Opening objects does not automatically upload/download or modify attributes. Toolbar order retains the observed transfer operations; the settings shortcut is a FLOE addition, not a claim of exact GitKraken menu parity. References inspected: official/0519f9b00328-lfs-actions-2025_2x.png and official/5bf13256180b-lfs-preferences-2025_2x.png. TODO: toolbar→tracking; pattern draft Keep/Discard; objects panel opens current repo and closing returns underlying workspace; native busy/read-only/linked cases. TypeScript/diff checks; no local package build.
+
+Grouped frontend verification at 93d3e13: TypeScript and 223 tests / 63 files passed. New native LFS screen-navigation cases remain unverified; no additional package build.
