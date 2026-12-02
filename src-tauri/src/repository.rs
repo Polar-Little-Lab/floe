@@ -4482,8 +4482,8 @@ mod tests {
         assert_eq!(commit.parent_id(0).unwrap(), old);
         assert_eq!(commit.parent_id(1).unwrap(), incoming);
         let (signature, content) = repo.extract_signature(&commit.id(), None).unwrap();
-        assert_eq!(signature.as_ref(), armor.as_bytes());
-        assert_eq!(content.as_ref(), payload.as_slice());
+        assert_eq!(&signature[..], armor.as_bytes());
+        assert_eq!(&content[..], payload.as_slice());
     }
 
     #[test]
@@ -4618,7 +4618,7 @@ mod tests {
             assert!(after.external_merge.is_none());
             let commit = repo.head().unwrap().peel_to_commit().unwrap();
             assert_eq!(commit.id().to_string(), expected);
-            if signed {assert_eq!(repo.extract_signature(&commit.id(), None).unwrap().0.as_ref(), armor.as_bytes());}
+            if signed {assert_eq!(&repo.extract_signature(&commit.id(), None).unwrap().0[..], armor.as_bytes());}
             assert_eq!(commit.parent_id(0).unwrap(), old);
             assert_eq!(commit.parent_id(1).unwrap(), incoming);
             assert_eq!(
