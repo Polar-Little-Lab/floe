@@ -385,3 +385,11 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## Pull / Fetch menu (2026-12-03)
 - official/035c981a3a21-fetch-menu-2025_2x.png: radio rows, selected green band, toolbar-aligned dropdown. Shared PanelTools now supports opt-in close-on-change; Pull retains existing mode persistence and repository-settings option.
 - Actual preview verified menu layout and outside-click dismissal when opening commit search. Shared label column styling initially stacked radio/text; scoped row layout corrected and visually rechecked. TypeScript passed. Native operation semantics are unchanged and not rerun.
+
+- Worktree follow-up: synthetic branch→create form → View worktrees → Create worktree preserved name/location/selected branch; submit reached callback with all three values. No native folder picker or repository mutation invoked. Added worktree-create.png to evidence index.
+
+### 2026-12-03 inline Stash composer
+- Reference: official/61aa97bcbf05-stash-commit-panel-2025.png, 8ee4f32cb7d1-custom-stash-wip_2x.png, 09ecffde8786-custom-stash-panel_2x.png. Commit/Stash tabs now share the right-hand composer; existing toolbar modal and inline form use the same save callback. Existing single-line/1000 UTF-8-byte backend message boundary retained; no unsupported rich stash description.
+- Draft survives Commit/Stash switching; include-untracked and keep-index controls use shared floating PanelTools. Repository switch resets this session-only stash draft, explicitly disclosed. Detached/unborn/empty/read-only snapshots cannot submit.
+- Actual browser preview: typed name, switched tabs and returned, toggled untracked option and observed scope text; Commit layout retained. No native mutation was performed. Evidence: design/reports/fidelity-2026-12-03/stash-compose.png.
+- Grouped validation: TypeScript and 226 frontend tests passed. TODO native save/failure draft retention, keep-index and untracked scope, detached/unborn gating, modal/inline handoff.

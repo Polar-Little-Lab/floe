@@ -18,19 +18,18 @@ Updated 2026-12-03. Navigation aid; verify live remote/runtime state when needed
 - Light-theme GitHub mark visibility repaired.
 
 ## Latest commits / remote
-- Remote main **a10d0f5** contains all screen batches through changed-file tree controls, including **223d0c2** conflict editor, **f736492** file toolbar, **8344823** Profiles, **b117ea9** workspace groups, **318e3db** Gitflow.
-- Local later commits await grouped push: **505f8bc** remote form, **c944476** rebase editor, **f7b2fc6** provider detail, **c53b0f7** focused worktree create. Current light-theme batch follows them.
-- Do not push each small batch: check.yml cancels live same-ref runs. Accumulate changes while current CI runs, then push a substantial batch; don't duplicate workflow_dispatch.
+- Remote main **69e2a21** contains all previous UI batches, including remote/rebase/provider/worktree forms, LFS preferences, Pull menu and screenshot evidence.
+- Current inline Stash composer batch follows it; grouped push after live CI completes. check.yml cancels live same-ref runs; do not dispatch duplicate runs.
 
 ## Evidence
-- Consolidated frontend suite through Pull/LFS/worktree batches: **226 tests / 63 files passed**. TypeScript passed through Pull/LFS/worktree changes. No local package build.
+- Consolidated frontend suite through Pull/LFS/worktree batches: **226 tests / 63 files passed**. TypeScript passed through inline Stash composer changes. No local package build.
 - CI **46925686584 @94c4876** succeeded on macOS and Windows.
-- Grouped CI **46929530064 @a10d0f5** succeeded on macOS and Windows. The next grouped push contains later UI commits.
+- Grouped CI **46929530064 @a10d0f5** succeeded on macOS and Windows. CI **46932514176 @69e2a21** is in progress (02:22 KST).
 - Browser checks covered actual Preferences/Launchpad/New Tab/graph/diff/menus and synthetic provider/remote/rebase/Gitflow/forms. Temporary fixture files/tabs removed. Native writes remain TODO.
 - Tried direct original GitKraken UI at ~02:04 KST; macOS locked. Continue stored-reference/source work; don't ask for unlock unless dependent work requires it.
 
 ## Runtime / handoff
-- Vite http://127.0.0.1:1421/ (exec session 52454). CUA tab7 binding fidelityTab; currently graph search, Dark restored. Re-read CUA docs after compaction and get fresh state. Screenshot binding fidelityFs is node:fs/promises for screenshots only.
+- Vite http://127.0.0.1:1421/ (exec session 52454). CUA tab7 binding fidelityTab; currently Commit composer, Dark restored. Re-read CUA docs after compaction and get fresh state. Screenshot binding fidelityFs is node:fs/promises for screenshots only.
 - Actual screenshots /tmp/floe-*-fidelity.png. Latest light-preferences/light-launchpad actual; provider-detail/rebase-editor/remote-form/Gitflow/workspace screenshots are synthetic presentation evidence. Command-palette screenshot refreshed. All captured evidence copied to design/reports/fidelity-2026-12-03/ with actual-vs-synthetic index.
 - Installed native app remains old **1564349**, ad hoc signed. Current source is not installed.
 

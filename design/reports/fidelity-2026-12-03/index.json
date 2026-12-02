@@ -168,5 +168,15 @@
     "file": "workspace-groups.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "worktree-create.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "stash-compose.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
   }
 ]
