@@ -1,3 +1,4 @@
+import {ProviderServiceStrip} from './ui/ProviderServiceStrip';
 import {ProviderItemSummary,ProviderRepositorySummary,ProviderPeople} from './ui/ProviderItemSummary';
 import {MetadataFilter} from './ui/MetadataFilter';
 import {Tag,Users,FileText} from './OriginalIcons';
@@ -44,7 +45,7 @@ export function LaunchpadIssues({disabled=false,preferences}:{disabled?:boolean;
     {select('label',label,setLabel,labels.map(value=>({value,title:value})))}
     {select('milestone',milestone,setMilestone,milestones.map(m=>({value:m.number,title:`${m.title} (#${m.number})`})))}
   </ProviderFilterBar>
-  {state.loaded&&!state.loading&&!state.items.length&&<p>{state.nextPage!==null?'No issues in loaded pages. More pages are available.':'No open issues.'}</p>}
+  {state.loaded&&!state.loading&&!state.items.length&&<><p>{state.nextPage!==null?'No issues in loaded pages. More pages are available.':'No open issues.'}</p><ProviderServiceStrip/></>}
   {state.loaded&&state.items.length>0&&!visible.length&&<p>No matching loaded issues.</p>}
   <TaskGroup id={`single:issues:${state.repository}`} title={state.repository?`${state.repository} · Issues`:'Issues'} count={visible.length} warning={!!state.error}>
   {!visible.length&&<ProviderTable label="Issues" rows={[]} empty={<><h3>{state.loaded?'No matching issues':'Your issues appear here'}</h3><p>{state.loaded?'Change the filters or choose another repository.':'Select a workspace or enter owner/repository above to load issues.'}</p></>}/> }

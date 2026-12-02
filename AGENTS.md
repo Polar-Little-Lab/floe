@@ -1,6 +1,7 @@
 # FLOE development
 
 ## Priorities
+- Current user focus (2026-12-02): connect already implemented functionality to GitKraken-based screens/menus. Defer new backend feature expansion; prioritize Settings, Launchpad and repository navigation.
 - User workflow: implement feature batches directly on main without opening PRs. Defer test execution until the implementation batch is complete; keep outstanding validation in TODO documents. Do not trigger repeated builds for small edits.
 - Match observed GitKraken screen composition, navigation and entry points, including Settings and Launchpad. Reuse shared components and existing button styling. AI features are excluded.
 - Inspect a relevant original capture before changing a screen; do not claim visual fidelity without comparison. Keep reference provenance.
