@@ -4469,8 +4469,8 @@ mod tests {
         let (old, incoming) = resolved_external_fixture(d.path());
         fs::write(d.path().join(".git/MERGE_MSG"), "Custom subject\n\nBody\n# Conflicts:\n# hello.txt\n").unwrap();
         let repo = open(d.path()).unwrap();
-        repo.config().unwrap().set_bool("commit.gpgsign", true).unwrap();
-        repo.config().unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
+        Config::open(&d.path().join(".git/config")).unwrap().set_bool("commit.gpgsign", true).unwrap();
+        Config::open(&d.path().join(".git/config")).unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
         let mut session = Session::new(d.path().into()).unwrap();
         let snap = session.snapshot().unwrap();
         assert_eq!(snap.external_merge.as_ref().unwrap().message.as_deref(), Some("Custom subject\n\nBody\n"));
@@ -4579,9 +4579,8 @@ mod tests {
             let d = fixture();
             let (old, incoming) = resolved_external_fixture(d.path());
             if signed {
-                let repo = open(d.path()).unwrap();
-                repo.config().unwrap().set_bool("commit.gpgsign", true).unwrap();
-                repo.config().unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
+                Config::open(&d.path().join(".git/config")).unwrap().set_bool("commit.gpgsign", true).unwrap();
+                Config::open(&d.path().join(".git/config")).unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
             }
             let armor = "-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";
             let mut signer = |_:&[u8]| Ok(armor.to_string());

@@ -137,3 +137,7 @@ TypeScript check and existing frontend suite passed (223 tests / 63 files) at 75
 Follow-up regression coverage: external merge interruption points 0–4 now run both unsigned and with synthetic signatures under signing configuration, verifying recovery retains the journal's exact signed object. A signer callback that changes MERGE_MSG must produce STALE_STATE without changing HEAD/index or creating a finish journal. These additions postdate CI 46895638827 and remain unexecuted until the next grouped run.
 
 CI 46895638827 stopped at test compilation on both platforms: the new signature assertions used ambiguous `as_ref()` inference. Replaced those assertions with explicit byte slices, including the follow-up recovery assertion. No native tests ran in that CI attempt. A new grouped run must cover the correction and follow-up recovery tests.
+
+## CI fixture configuration correction (2026-12-02)
+
+CI 46896992566 at 377dbeb ran native tests: macOS 615 passed / 2 failed / 8 ignored; Windows 561 passed / 2 failed / 3 ignored. Both failures occurred while setting commit.gpgsign on the deliberately read-only configuration returned by repository::open, before exercising signed merge completion/recovery. Tests now write only their synthetic .git/config directly. The newer combined LFS/signing fixture had the same setup error and is corrected too. Production isolated configuration remains unchanged. Re-run via grouped CI; no local build or native test claimed.

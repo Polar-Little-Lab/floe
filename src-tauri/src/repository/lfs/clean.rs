@@ -126,7 +126,7 @@ mod workflow_tests {
  fn lfs_and_signing_configuration_stage_commit_and_amend_together(){
   let (_temp,root)=fixture();let repo=open(&root).unwrap();
   let fingerprint="A".repeat(40);
-  {let mut config=repo.config().unwrap();config.set_bool("commit.gpgsign",true).unwrap();config.set_str("user.signingkey",&fingerprint).unwrap();config.set_str("filter.lfs.clean","git-lfs clean -- %f").unwrap();config.set_str("filter.lfs.smudge","git-lfs smudge -- %f").unwrap();config.set_str("filter.lfs.process","git-lfs filter-process").unwrap();config.set_bool("filter.lfs.required",true).unwrap();}
+  {let mut config=Config::open(&root.join(".git/config")).unwrap();config.set_bool("commit.gpgsign",true).unwrap();config.set_str("user.signingkey",&fingerprint).unwrap();config.set_str("filter.lfs.clean","git-lfs clean -- %f").unwrap();config.set_str("filter.lfs.smudge","git-lfs smudge -- %f").unwrap();config.set_str("filter.lfs.process","git-lfs filter-process").unwrap();config.set_bool("filter.lfs.required",true).unwrap();}
   fs::write(root.join("asset.bin"),b"signed binary\0payload\n").unwrap();
   let mut session=Session::new(root.clone()).unwrap();let initial=session.snapshot().unwrap();
   assert!(initial.lfs_checkout_block.is_some());assert!(initial.signed_write_block.is_some());assert!(initial.signed_lfs_write_block.is_none());
