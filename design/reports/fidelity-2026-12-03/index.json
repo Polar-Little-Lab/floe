@@ -188,5 +188,10 @@
     "file": "commit-comparison.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "submodule-sidebar.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
