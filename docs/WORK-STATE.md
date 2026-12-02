@@ -3,6 +3,7 @@
 Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtime state. Replace this checkpoint after a meaningful batch; verify relevant Git/CI facts before acting.
 
 ## Current work
+- Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape close, and Actions search/Enter to Commit Signing. Native/dirty-form acceptance still pending.
 - Latest screen connections: repository ISSUES → Launchpad, searchable existing settings pages, top-level provider draft guards and guarded Escape. Grouped TypeScript + 223 tests / 63 files passed; interactive draft cases remain TODO.
 - Repository: Polar-Little-Lab/floe, direct main; no PR. Non-AI macOS/Windows GitKraken reference app. Full scope remains incomplete.
 - Implementation first, then grouped verification. GitKraken screen composition and shared components remain prerequisites. See AGENTS.md for durable constraints.
