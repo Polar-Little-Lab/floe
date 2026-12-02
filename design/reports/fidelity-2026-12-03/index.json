@@ -203,5 +203,10 @@
     "file": "graph-tag-menu.png",
     "evidence": "actual Vite app preview",
     "nativeAcceptance": false
+  },
+  {
+    "file": "provider-create.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]

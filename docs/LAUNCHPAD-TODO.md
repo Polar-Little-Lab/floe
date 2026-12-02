@@ -411,3 +411,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 graph reference context menus
 - Graph tag/branch labels now open their matching reference menus, rather than the enclosing commit menu. Sidebar and graph tags share one action factory; branch graph labels use the existing branch menu. Unrecognized/remote labels retain the existing commit menu. Reference: e44e384e3354-tag-branch_2x.png and the already-captured branch menu.
 - Actual Vite preview verified right-click v0.2.0 opens Tag actions; Escape closes and restores graph focus; right-click feature/sidebar opens Branch actions. No mutations. TODO native enabled actions, reference updates and keyboard/sidebar equivalence.
+
+### 2026-12-03 provider creation surface
+- Reference: official/07cc617344af-pull-request-create_2x.png. Create PR/Issue now shares ProviderCreateScreen/WorkspaceScreen docked on the right. Provider strip, aligned source/target repository and branch columns, title/description, metadata and draft controls retain existing behavior. MarkdownEditor accepts a display-only label without changing accessible control names.
+- Synthetic fixture mounted the real ProviderItemPanel (no API mock/write): typed title, Close opened existing discard guard, Keep editing preserved the title. Browser demo Launchpad correctly kept provider operations disabled when workspace loading is unavailable; it is not native provider acceptance. TODO native create/metadata partial failure, Issue layout, guard and keyboard acceptance within actual app. Fixture removed.

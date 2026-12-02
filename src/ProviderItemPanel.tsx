@@ -1,3 +1,4 @@
+import {ProviderCreateScreen} from './ui/ProviderCreateScreen';
 import {InlineEditButton} from './ui/InlineEditButton';
 import {ProviderDetailSummary} from './ui/ProviderDetailSummary';
 import {ProviderIcon} from './ui/ProviderIcon';
@@ -132,10 +133,10 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
    {number&&detail&&section==='overview'&&!editing&&<section aria-label="Item description"><div className="provider-discussion-heading"><h3>Description</h3><InlineEditButton label="Edit description" disabled={locked} onClick={()=>setEditing(true)}/></div><MarkdownContent text={detail.body||'No description provided.'}/></section>}
    <div hidden={number!==undefined&&(!editing||section!=='overview')}><form onSubmit={e=>{e.preventDefault();if(!validTitle||locked)return;if(number)void write({kind:pull?'updatePull':'updateIssue',number,title,body,state});else void create();}}>
     <fieldset disabled={locked}>
-    {!number&&pull&&<><div className="setting-row"><label>From Repo<input value={repository} readOnly/></label><span>→</span><label>To Repo<input value={repository} readOnly/></label></div>
+    {!number&&pull&&<><div className="provider-repository-pair"><label>From Repo<input value={repository} readOnly/></label><span>→</span><label>To Repo<input value={repository} readOnly/></label></div>
      <div className="provider-branch-pair"><ProviderBranchPicker label="Source branch" value={head} onChange={setHead} disabled={locked} onLoad={page=>loadMetadataOptions('branches',page)}/><ProviderBranchPicker label="Target branch" value={base} onChange={value=>{baseEdited.current=true;setBase(value);}} disabled={locked} onLoad={page=>loadMetadataOptions('branches',page)}/></div><p className="history-base">Push the source branch to GitHub before creating a pull request.</p></>}
-    <label>Title<input className="wide-input" aria-label="Item title" value={title} maxLength={256} required onChange={e=>setTitle(e.target.value)}/></label>
-    <MarkdownEditor label="Item description" value={body} onChange={setBody} disabled={locked}/>
+    <label>Title<input className="wide-input" aria-label="Item title" placeholder={pull?'Pull request title':'Issue title'} value={title} maxLength={256} required onChange={e=>setTitle(e.target.value)}/></label>
+    <MarkdownEditor label="Item description" displayLabel="Description" value={body} onChange={setBody} disabled={locked}/>
     {!number&&<div className="provider-create-metadata">{(['reviewers','assignees','labels'] as const).filter(key=>pull||key!=='reviewers').map(key=><MetadataSelection key={key} title={key==='reviewers'?'Reviewers':key==='assignees'?'Assignees':'Labels'} values={creationMetadata[key]} disabled={locked} onChange={values=>setCreationMetadata(previous=>({...previous,[key]:values}))} onLoad={page=>loadMetadataOptions(key,page)}/>)}<MilestoneEditor number={creationMetadata.milestone??null} title={null} disabled={locked} onLoadOptions={page=>loadMetadataOptions('milestones',page)} onDirty={onDirty} onSave={async(_previous,milestone)=>{setCreationMetadata(previous=>({...previous,milestone}));return true;}}/></div>}
     {!number&&pull&&<label><input type="checkbox" checked={draft} onChange={e=>setDraft(e.target.checked)}/>Submit as draft</label>}
     {number&&<label>State<select aria-label="Item state" value={state} onChange={e=>setState(e.target.value as ProviderState)}><option value="open">Open</option><option value="closed">Closed</option></select></label>}
@@ -165,5 +166,5 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  </>;
  if(openCreated&&createdNumber)return <ProviderItemPanel registerNavigationGuard={registerNavigationGuard} repository={repository} pull={pull} number={createdNumber} onClose={()=>onClose(true)}/>;
  if(number)return <DetailWorkspaceScreen label={`${kind} #${number}`} title={`GitHub ${kind}`} icon={<ProviderIcon name="GitHub"/>} busy={busy} onClose={close} actions={<button disabled={busy||unknown} onClick={refresh}>{detail?'Refresh item':'Load item details'}</button>}>{content}</DetailWorkspaceScreen>;
- return <div className="modal-backdrop"><section className="modal worktrees-dialog provider-item-panel" role="dialog" aria-modal="true" aria-label={`Create ${kind}`}><header className="modal-header"><h2>Create {kind}</h2><button data-modal-close disabled={busy} onClick={close} aria-label="Close provider panel">×</button></header>{content}</section></div>;
+ return <ProviderCreateScreen pull={pull} busy={busy} onClose={close}>{content}</ProviderCreateScreen>;
 }
