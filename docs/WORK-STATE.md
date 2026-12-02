@@ -1,40 +1,33 @@
 # FLOE current checkpoint
 
-Updated 2026-12-03. Navigation aid; verify live remote/runtime state when needed.
+Updated 2026-12-03. Verify live remote/CI state before continuing.
 
-## Current scope and deadline
-- Direct main, Polar-Little-Lab/floe; no PR. Existing non-AI functions → GitKraken-reference screens and shared components. Defer backend expansion.
-- User requested 3 more hours of screen matching. Start **00:19:34 KST**, stop **03:19:34 KST (2026-12-02 18:19:34 UTC)**. Pause the active broad goal at this deadline under the user's explicit timebox; do not mark full parity complete.
-- CI-only builds/packages. No current local-build authorization. No personal-repository/provider writes for UI checks.
-- Inspect original captures before screen changes. Scope details and evidence are in docs/LAUNCHPAD-TODO.md and docs/PREFERENCES-DRAFTS-TODO.md.
+## Scope and timebox
+- Direct main, Polar-Little-Lab/floe; no PR. Existing non-AI functions → GitKraken-reference screens and shared components. No backend expansion in this session.
+- User authorized 3 hours: **00:19:34–03:19:34 KST**, ending **2026-12-02 18:19:34 UTC**. Stop and pause the active broad goal at that deadline; do not claim full product parity.
+- CI-only builds/packages. No local build or release replacement in this session. No personal-repository/provider writes for UI checks.
 
-## Implemented in this session
-- Preferences and Launchpad base layout; shared profile avatar/provider marks/category icons; General/UI/Gitflow/signing controls; integrations service rail; External Tools groups; Profiles list/editor/dropdown.
-- New Tab home, Clone/Create/Open forms, reference branch tree and picker, branch/commit menus, inline create branch; working/commit/stash panels and tree expansion.
-- Diff/File View/Blame shared toolbar and real line gutters; File History left/detail right; graph search overlay/match traversal and command palette.
-- Shared Merge/Replay/Rebase A/B/Output conflict editor using existing read/write callbacks; complete-source editing and saved-output display. Whole-file resolution only, no hunk/AI claim.
-- Provider tables/status/actions, workspace repository groups, PR/Issue detail summary and metadata pencil controls.
-- Gitflow sidebar Start/Finish panel; remote Add/Edit sidebar form and header +; worktree sidebar actions and focused branch→create flow.
-- Light-theme GitHub mark visibility repaired.
-- Inline Commit/Stash composer, tag folders/actions, graph branch/tag menus, remote branch preview menus, submodule sidebar, full comparison/replay workspaces, docked PR/Issue creation, repository tab close menus with draft-preserving bulk close, PR merge strategy split button, bounded graph reference badges/overflow menu.
+## Implemented screen groups
+- Preferences: General/UI/editor layout, Profiles, integrations rail, External Tools, Gitflow/signing/LFS settings. Unsupported controls remain disabled.
+- Launchpad: provider tables, filters, workspace groups/editor, dedicated Repository Management navigation, aligned repository rows and shared menus. Folder → management; Launchpad returns to task view. Existing task view is retained when reselecting Launchpad.
+- Repository: branch/tag/remote/Stash/tab menus, graph reference overflow, branch picker, inline branch/Stash composition, working/commit/file panels, status totals, diff/blame/history, search and command palette.
+- Existing advanced flows: comparison/replay/conflict workspaces, Gitflow Start/Finish, focused worktree creation, submodule sidebar and remote configuration.
+- Providers: docked create form, PR/Issue detail/metadata, merge strategy split button, shared comment cards/actions and local-initial avatars.
+- Final implementation through **72cde5a**; **0e712ec** refreshes the stale root README while preserving its historical content in docs/archive/.
 
-## Latest commits / remote
-- Main UI through **d2e0cc0**: Stash/remote branch menus, repository tab close flows, PR merge split button and graph reference grouping. Grouped push follows this checkpoint.
-- CI **46934021822 @329ac72** completed successfully on macOS and Windows; next run will cover these later UI batches.
-- Group pushes after live CI completes; check.yml cancels same-ref live runs. Don't dispatch duplicate runs.
+## Validation and remote
+- Frontend after final implementation: **229 tests / 64 files passed**, `npx tsc --noEmit` and diff whitespace checks passed. No local package build.
+- Remote main currently **dcf4881**. CI **46935027567 @dcf4881**: macOS successful, Windows still running at this checkpoint. Later UI commits are queued for one grouped push after this live run completes, avoiding cancellation.
+- Prior both-platform successes: **46934021822 @329ac72**, **46932514176 @69e2a21**, **46929530064 @a10d0f5**, **46925686584 @94c4876**.
+- These runs prove their own source snapshot only. A later push needs its own CI result; no new public release is implied.
 
-## Evidence
-- Consolidated frontend suite through graph-reference batch: **229 tests / 64 files passed**; TypeScript passed. No local package build.
-- CI **46925686584 @94c4876**, **46929530064 @a10d0f5**, **46932514176 @69e2a21** succeeded on macOS and Windows. **46934021822 @329ac72** also succeeded on both platforms.
-- Actual browser checks covered Preferences/Launchpad/New Tab/graph/diff/menus/Stash composer; synthetic fixtures covered provider/forms/conflict/replay/comparison/submodules/tabs. Fixtures removed. No provider/native writes performed.
-- Mac locked when direct original GitKraken access was attempted ~02:04 KST. Continue stored-reference/source work.
+## Evidence / runtime
+- `design/reports/fidelity-2026-12-03/`: **52 captures**, 24 actual Vite app previews and 28 synthetic component fixtures, each indexed with nativeAcceptance:false. `final-graph.png` is the final main-screen preview. All referenced files exist; temporary fixture source/pages removed.
+- Existing callbacks were exercised in isolated presentation fixtures; native Git/provider writes were not performed. Details and unexecuted checks: docs/LAUNCHPAD-TODO.md and docs/PREFERENCES-DRAFTS-TODO.md.
+- Vite http://127.0.0.1:1421/ (exec session 52454), CUA tab7/fidelityTab marked for handoff. Main graph, LOCAL expanded, Tree layout, Dark theme. Re-read CUA docs after compaction.
+- Installed native app remains old **1564349**, ad-hoc signed. Current source is not installed. Mac was locked when original native GitKraken access was attempted ~02:04 KST; stored captures were used thereafter.
 
-## Runtime / handoff
-- Vite http://127.0.0.1:1421/ (exec session 52454). CUA tab7 binding fidelityTab; currently main repository preview, Dark restored. Re-read CUA docs after compaction and get fresh state. Screenshot binding fidelityFs is node:fs/promises for screenshots only.
-- Actual screenshots /tmp/floe-*-fidelity.png. Latest light-preferences/light-launchpad actual; provider-detail/rebase-editor/remote-form/Gitflow/workspace screenshots are synthetic presentation evidence. Command-palette screenshot refreshed. All captured evidence copied to design/reports/fidelity-2026-12-03/ with actual-vs-synthetic index.
-- Installed native app remains old **1564349**, ad hoc signed. Current source is not installed.
-
-## Remaining
-- Continue useful reference-backed UI batches, then grouped frontend check/push and observe final CI within deadline. No pixel-perfect/full-product-parity claim.
-- Native entry-point/dirty/busy/restart/provider acceptance, additional providers, advanced/linked Git restrictions, release validation remain incomplete; see focused TODOs. No reliable overall percentage.
-- Preserve old local build residue: modified src-tauri/Cargo.lock root package ordering and untracked src-tauri/permissions/autogenerated TOMLs. Don't stage/delete these with UI changes.
+## Remaining and preservation
+- Native keyboard/focus, dirty/busy/restart and failure-state acceptance; real provider actions; linked/advanced Git and LFS restrictions; installed macOS/Windows and release acceptance remain separate TODOs. No overall completion percentage or pixel-perfect claim.
+- Preserve old local build residue: modified src-tauri/Cargo.lock and untracked src-tauri/permissions/autogenerated TOMLs. Do not stage/delete them with UI changes.
+- Developer evidence, skills and analysis engines stay out of application runtime/resources. Tauri resources do not include design/.
