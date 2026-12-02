@@ -56,3 +56,15 @@ test('empty preview distinguishes originally empty and already-applied changes w
  const original=render(plan);expect(original).toContain('원래부터 파일 변경이 없습니다');expect(original).toContain('Keep empty replay commit');expect(original).not.toContain('checked=""');expect(original).not.toContain('aria-label="Apply replay"');
  expect(render({...plan,originallyEmpty:false})).toContain('작업의 결과가 현재 HEAD와 같습니다');expect(render({...plan,blockers:['DIRTY_WORKTREE']})).not.toContain('Keep empty replay commit');
 });
+
+test('Revert menu entry selects revert while an existing draft retains its operation',()=>{
+ const plan:ReplayPlan={revision:'r',head:'h',target:commit.oid,parent:null,kind:'revert',resultTree:'tree',conflicts:[],blockers:[],empty:false,diff:{text:'',truncated:false,hunks:[]}};
+ const html=renderToStaticMarkup(<ReplayPreviewDialog {...props} initialKind="revert" plan={plan} onApply={()=>{}}/>);
+ expect(html).toContain('value="revert" selected=""');
+ expect(html).toContain(`This reverts commit ${commit.oid}.`);
+ expect(html).toContain('Apply revert');
+ const draft={version:1,branch:'main',head:'h',source:commit.oid,kind:'cherryPick' as const,mainline:null,resolutions:{}};
+ const resumed=renderToStaticMarkup(<ReplayPreviewDialog {...props} initialKind="revert" draft={draft}/>);
+ expect(resumed).toContain('value="cherryPick" selected=""');
+ expect(resumed).not.toContain('This reverts commit');
+});

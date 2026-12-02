@@ -3,3 +3,10 @@
 .reference-group-heading{display:flex;align-items:center}.reference-group-heading>.side-group{flex:1;min-width:0}.reference-group-heading>button:last-child{margin-right:8px}.reference-folder-children{padding-left:16px}.reference-folder-heading{width:100%;text-align:left}.reference-folder-heading>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.reference-folder-heading>small{color:var(--muted);margin-right:8px}.reference-folder-heading:disabled{opacity:1}
 
 .integrations-preferences{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:24px}.integrations-preferences>nav{align-self:start}.integrations-preferences>section{min-width:0}
+
+/* Commit menu grouping from live/006-commit-context-menu.jpg. */
+.commit-context-menu.without-heading{border-radius:12px;background:var(--canvas);padding:7px}
+.context-menu-separator{height:1px;background:var(--line);margin:6px 8px}
+.commit-context-menu.without-heading .commit-context-close:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+.commit-context-menu [role=menuitem]{line-height:1.35}
+.commit-context-menu [role=menuitem]:disabled{color:var(--muted)}
