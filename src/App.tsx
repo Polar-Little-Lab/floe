@@ -1,4 +1,4 @@
-import type {LaunchpadViewRequest} from './LaunchpadTasks';
+import type {LaunchpadTaskView,LaunchpadViewRequest} from './LaunchpadTasks';
 import type {ProviderLeaveGuard} from './ProviderNavigation';
 import {SigningOption} from './SigningOption';
 import {SignatureStatus,type SignatureVerification} from './SignatureStatus';
@@ -176,7 +176,7 @@ export default function App(){
  const leaveLaunchpad=(action:()=>void)=>{if(operation.current)return;if(launchpadLeaveGuard.current)launchpadLeaveGuard.current(action);else action();};
  const [launchpad,setLaunchpad]=useState(false);
  const launchpadViewRequest=useRef<LaunchpadViewRequest['current']>(null);
- const [launchpadInitialView,setLaunchpadInitialView]=useState<'issues'|'pulls'|undefined>();
+ const [launchpadInitialView,setLaunchpadInitialView]=useState<LaunchpadTaskView|undefined>();
  const [launchpadRepository,setLaunchpadRepository]=useState<string|undefined>();
  const [openMode,setOpenMode]=useState<'open'|'create'|'clone'>('open');
  const [openDialog,setOpenDialog]=useState(false);
@@ -239,7 +239,7 @@ export default function App(){
  const [settingsPage,setSettingsPage]=useState<PreferencesPage>('general');
  const showPreferences=(page:PreferencesPage='general')=>leaveLaunchpad(()=>leavePreferences(()=>{setLaunchpad(false);setSettingsPage(page);setSettings(true);}));
  const showLaunchpad=()=>leavePreferences(()=>{if(!launchpad){setLaunchpadRepository(undefined);setLaunchpadInitialView(undefined);}setSettings(false);setLaunchpad(true);if(native)void loadRecent();});
- const showRepositoryTasks=(view:'issues'|'pulls')=>{if(operation.current)return;leavePreferences(()=>{if(launchpad){launchpadViewRequest.current?.(view,()=>setSettings(false));return;}setLaunchpadInitialView(view);setLaunchpadRepository(isDemo?undefined:githubRemoteSuggestions(repo.remotes??[])[0]?.repository);setSettings(false);setLaunchpad(true);if(native)void loadRecent();});};
+ const showRepositoryTasks=(view:LaunchpadTaskView)=>{if(operation.current)return;leavePreferences(()=>{if(launchpad){launchpadViewRequest.current?.(view,()=>setSettings(false));return;}setLaunchpadInitialView(view);setLaunchpadRepository(isDemo?undefined:githubRemoteSuggestions(repo.remotes??[])[0]?.repository);setSettings(false);setLaunchpad(true);if(native)void loadRecent();});};
  const [tagsExpanded,setTagsExpanded]=useState(false); const [tagDialog,setTagDialog]=useState<string|null>(null); const [tagName,setTagName]=useState(''); const [tagAnnotated,setTagAnnotated]=useState(false); const [tagMessage,setTagMessage]=useState('');
  const [compareInitial,setCompareInitial]=useState<{base:string;target:string}|null>(null);
  const [comparison,setComparison]=useState<CommitComparison|null>(null);
@@ -580,7 +580,12 @@ export default function App(){
   {actionsOpen&&<CommandPalette onClose={()=>setActionsOpen(false)} commands={[
    {label:'Open repository…',keywords:'열기 저장소',disabled:busy,action:()=>leaveLaunchpad(open)},
    ...(['clone','create'] as const).map(mode=>({label:mode==='clone'?'Clone repository…':'Init repository…',keywords:mode==='clone'?'clone remote URL 복제 원격':'init create initialize 생성 초기화',disabled:busy||!native,action:()=>leaveLaunchpad(()=>open(mode))})),
-   ...(['pulls','issues'] as const).map(view=>({label:view==='pulls'?'View pull requests…':'View issues…',keywords:'launchpad github review PR 이슈 리뷰',disabled:busy,action:()=>showRepositoryTasks(view)})),
+   ...([
+    {view:'pulls',label:'View pull requests…',keywords:'github review PR 리뷰'},
+    {view:'issues',label:'View issues…',keywords:'github issues 이슈'},
+    {view:'wips',label:'View work in progress…',keywords:'WIP working changes 작업 변경'},
+    {view:'repositories',label:'View repositories…',keywords:'recent favorites open saved 저장소 최근 즐겨찾기'},
+   ] satisfies {view:LaunchpadTaskView;label:string;keywords:string}[]).map(item=>({label:item.label,keywords:`launchpad ${item.keywords}`,disabled:busy,action:()=>showRepositoryTasks(item.view)})),
    {label:'Launchpad…',keywords:'recent tabs 최근',disabled:busy,action:showLaunchpad},
    {label:'Open patch file…',keywords:'review diff patch 파일 패치 검토',disabled:busy||!native,action:()=>void run(async()=>{const patch=await api.openPatchPreview();if(patch)setPatchPreview(patch);})},
    {label:'Browse files at HEAD…',keywords:'tree files repository 폴더 파일 전체',disabled:isDemo||busy||!repo.headOid,action:()=>{if(repo.headOid)void run(async()=>setTreeBrowser({snapshot:repo,listing:await api.commitTree(repo,repo.headOid!),content:null}));}},

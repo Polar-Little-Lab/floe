@@ -7,14 +7,14 @@ import {api} from './api';
 import type {OpenRepositoryPath} from './workspaceWips';
 import {OpenRepositoryWips} from './OpenRepositoryWips';
 import {WorkspaceScreen} from './ui/WorkspaceScreen';
-import {LaunchpadTasks,type LaunchpadViewRequest} from './LaunchpadTasks';
+import {LaunchpadTasks,type LaunchpadTaskView,type LaunchpadViewRequest} from './LaunchpadTasks';
 import {useEffect,useState} from 'react';
 import {RepositoryListSection} from './ui/RepositoryListSection';
 const PIN_KEY='branchdesk.repository-pins.v1';
 function readPins():string[]{try{const value=JSON.parse(localStorage.getItem(PIN_KEY)??'[]');return Array.isArray(value)?[...new Set(value.filter((path):path is string=>typeof path==='string'&&path.length>0&&path.length<=32768&&!path.includes('\0')))].slice(0,50):[];}catch{return [];}}
 import {Folder,GitBranch,Plus,Rocket} from './OriginalIcons';
 import type {RepositoryTab} from './RepositoryTabs';
-type LaunchpadProps={viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:'issues'|'pulls';onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
+type LaunchpadProps={viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:LaunchpadTaskView;onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
 export function Launchpad(props:LaunchpadProps){return <ProviderNavigation leaveGuard={props.leaveGuard}><LaunchpadContent {...props}/></ProviderNavigation>;}
 function LaunchpadContent({viewRequest,initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
  const navigation=useProviderNavigation();
