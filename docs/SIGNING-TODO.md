@@ -133,3 +133,5 @@ TODO: custom message/body and comment cleanup; absent/empty MERGE_MSG; oversized
 ## 2026-12-02 — Grouped verification started
 
 TypeScript check and existing frontend suite passed (223 tests / 63 files) at 755ae7d. These do not establish interactive UI or real GPG acceptance. Added synthetic external-merge tests for configured signing refusal of unsigned completion, cleaned MERGE_MSG, exact signed payload and parent preservation, and cancelled signer preserving index/merge metadata/worktree. Native execution pending CI; fake armor tests cover transaction plumbing, not cryptographic verification.
+
+Follow-up regression coverage: external merge interruption points 0–4 now run both unsigned and with synthetic signatures under signing configuration, verifying recovery retains the journal's exact signed object. A signer callback that changes MERGE_MSG must produce STALE_STATE without changing HEAD/index or creating a finish journal. These additions postdate CI 46895638827 and remain unexecuted until the next grouped run.

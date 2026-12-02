@@ -4487,6 +4487,25 @@ mod tests {
     }
 
     #[test]
+    fn external_merge_refuses_metadata_changes_during_signing() {
+        let d = fixture();
+        let (old, _) = resolved_external_fixture(d.path());
+        let before = fs::read(d.path().join(".git/index")).unwrap();
+        let mut session = Session::new(d.path().into()).unwrap();
+        let snap = session.snapshot().unwrap();
+        let mut signer = |_:&[u8]| {
+            fs::write(d.path().join(".git/MERGE_MSG"), "Changed by another tool\n").unwrap();
+            Ok("-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n".to_string())
+        };
+        let result = session.signed_git_write(&snap.revision, Action::ContinueExternalMerge {message:"Merge".into(),author:"Merger".into(),email:"merge@example.invalid".into()}, &"A".repeat(40), &mut signer);
+        assert!(result.unwrap_err().starts_with("STALE_STATE"));
+        assert_eq!(fs::read(d.path().join(".git/index")).unwrap(), before);
+        assert_eq!(fs::read_to_string(d.path().join(".git/MERGE_MSG")).unwrap(), "Changed by another tool\n");
+        assert_eq!(open(d.path()).unwrap().head().unwrap().target(), Some(old));
+        assert!(!merge_finish::pending(d.path()));
+    }
+
+    #[test]
     fn external_merge_cancelled_signing_preserves_metadata_and_index() {
         let d = fixture();
         let (old, _) = resolved_external_fixture(d.path());
@@ -4553,14 +4572,21 @@ mod tests {
     }
     #[test]
     fn external_merge_continue_interruptions_roll_forward_without_duplicate_commit() {
-        for step in 0..=4 {
+        for (step, signed) in (0..=4).flat_map(|step| [(step, false), (step, true)]) {
             let d = fixture();
             let (old, incoming) = resolved_external_fixture(d.path());
+            if signed {
+                let repo = open(d.path()).unwrap();
+                repo.config().unwrap().set_bool("commit.gpgsign", true).unwrap();
+                repo.config().unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
+            }
+            let armor = "-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";
+            let mut signer = |_:&[u8]| Ok(armor.to_string());
             let mut session = Session::new(d.path().into()).unwrap();
             let s = session.snapshot().unwrap();
             let repo = open(d.path()).unwrap();
             let lock = IndexLock::acquire(d.path()).unwrap();
-            assert!(merge_finish::execute(
+            assert!(merge_finish::execute_with_signer(
                 &mut session,
                 &repo,
                 &s.revision,
@@ -4570,7 +4596,8 @@ mod tests {
                     author: "A",
                     email: "a@example.invalid"
                 },
-                Some(step)
+                Some(step),
+                if signed {Some(&mut signer)} else {None},
             )
             .unwrap_err()
             .contains("INJECTED"));
@@ -4591,6 +4618,7 @@ mod tests {
             assert!(after.external_merge.is_none());
             let commit = repo.head().unwrap().peel_to_commit().unwrap();
             assert_eq!(commit.id().to_string(), expected);
+            if signed {assert_eq!(repo.extract_signature(&commit.id(), None).unwrap().0.as_ref(), armor.as_bytes());}
             assert_eq!(commit.parent_id(0).unwrap(), old);
             assert_eq!(commit.parent_id(1).unwrap(), incoming);
             assert_eq!(
