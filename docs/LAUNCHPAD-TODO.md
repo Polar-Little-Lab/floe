@@ -363,3 +363,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - References: official/ebe449fd1f21-add-remote_2x.png and 1752a23049b7-remote_2x.png. REMOTE header hover/focus + entry opens a sidebar-adjacent Add/Edit Remote form. Existing URL operation retained; hosted pickers visibly unavailable. Separate push URL remains accessible in disclosure.
 - Shared useSidebarPanelPosition now positions both Remote and Gitflow panels. Existing endpoint replacement and credential-entry notices retained.
 - Synthetic browser fixture: name/fetch URL/separate push URL reached the exact callback, no network or repository writes. TypeScript passed. Native save/cancel/revision failure acceptance remains TODO.
+
+## Rebase conflict screen reuse (2026-12-03)
+- live/027-merge-editor.jpg: Rebase resolution now opens the same A/B/Output editor as Merge and Replay. Existing bounded rebase contents are presented directly without extra reads or invented object IDs. Quick resolution remains available in a disclosure.
+- Shared editor can load a complete source version into editable output; saved whole-file side/text/delete output is displayed when available. Existing write callbacks, busy gates, pending-step and Continue/Abort rules retained.
+- Synthetic browser fixture: open editor → Edit this version → Save edited resolution updated saved state and cleared dirty indication. Existing rebase/merge/replay tests: 19 passed; TypeScript passed. Native rebase conflict application/restart remains TODO.
