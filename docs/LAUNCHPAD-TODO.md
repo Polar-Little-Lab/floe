@@ -184,3 +184,7 @@ Grouped frontend check after these connections: TypeScript and all 223 tests / 6
 ## Repository sidebar Issues entry
 
 The existing ISSUES sidebar control now opens the implemented Launchpad Issues view instead of the unavailable notice. A newly opened Launchpad receives the current repository's first supported GitHub remote suggestion; no automatic provider request is made. Existing Launchpad instances retain their view/drafts. Normal Launchpad and Integrations entry reset the one-time view override and keep the saved default. Saved workspace selection remains authoritative over personal repository scope. Reference inspected: live/033-expanded-sidebar.jpg. TypeScript/diff checks passed. TODO: native repo with one/multiple/no GitHub remotes, Issues view entry, normal reopen uses default, retained Launchpad/drafts, active-operation guard, selected workspace scope. No local build.
+
+## Actions settings entry points
+
+Existing Integrations, Commit Signing, LFS tracking, Commit, Profiles and Keyboard Shortcuts pages are searchable from the shared Actions palette. Each routes through showPreferences and its existing leave/draft guard; opening settings does not execute writes or relax repository capability checks. Reference inspected: live/011-command-palette.jpg (searchable Actions entry). TODO: keyboard search/Enter for each category, busy disabled commands, draft discard/keep navigation, no-repository guidance. No new provider or Git backend capability.
