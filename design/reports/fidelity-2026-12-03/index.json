@@ -218,5 +218,10 @@
     "file": "repository-tab-menu.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "provider-merge.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
