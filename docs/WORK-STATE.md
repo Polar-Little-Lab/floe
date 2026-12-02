@@ -12,9 +12,9 @@ Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtim
 - Latest test fix: 377dbeb, explicit byte slices in signature assertions. Added synthetic signed-merge cancellation, concurrent metadata change and interruption recovery tests; these do not verify real cryptography.
 
 ## Verification checkpoint
-- Frontend at f2454ba: TypeScript check + 223 tests / 63 files passed. These do not cover actual GPG/native mutations or every new UI interaction.
+- Frontend after Launchpad shared empty-state and integration navigation changes: TypeScript check + 223 tests / 63 files passed. These do not cover actual GPG/native mutations or every new UI interaction.
 - CI 46895638827 failed to compile new tests (ambiguous AsRef); native tests did not run. Corrected in 377dbeb.
-- CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 has both Windows and macOS running the synthetic-repository test step (frontend checks passed). No native test outcome yet. Inspect that exact run before dispatching another.
+- CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 is now completed with failure. Job logs still need inspection; do not treat the native changes as verified.
 - Earlier fully green native baseline: CI 46359643878 at 0682dbc; it does not cover later changes.
 - One-time user-authorized local macOS build at 1564349 succeeded; FLOE window opened in demo mode. No notarization. Later source changes are not in that running app. Default CI-only policy resumes.
 

@@ -174,3 +174,9 @@ Browser preview evidence (2026-12-02): PR empty state → GitHub opens Integrati
 ## Shared empty-state integration entry
 
 PR and Issue feeds now share ProviderFeedEmpty. Initial Issue screens expose the same GitHub settings entry as PR screens, fixing the missing entry before a first load. Loaded-empty results keep it in the table empty state rather than duplicating a separate service strip. Filtered-out existing results describe filters instead of suggesting missing integration. Additional pages are distinguished from an exhausted empty feed. Original reference: official/83adb16ca28b-connect-integration-launchpad-2025_2x.png. TypeScript and diff checks passed; no package build. TODO: initial Issue → GitHub → return, loaded-empty and paginated-empty feeds, filtered/snoozed rows, loading/error presentation, native dirty-form guards.
+
+## Integration navigation availability
+
+Returning to an already open Launchpad is a screen-only operation and no longer depends on native credential API availability. Native check/forget controls retain their original availability gates. Integration access-check/credential-removal operations now register with the shared Preferences leave guard, preventing close or repository navigation from discarding an in-flight result. The return handler also checks the synchronous operation latch. TODO: preview Return to Launchpad, native check/forget then Escape/close/tab switch, cancellation/error restores navigation, and unrelated settings drafts still prompt. Existing GitKraken Launchpad integration reference reused; no style or backend change.
+
+Grouped frontend check after these connections: TypeScript and all 223 tests / 63 files passed. These tests do not prove the newly listed native/interactive acceptance cases.

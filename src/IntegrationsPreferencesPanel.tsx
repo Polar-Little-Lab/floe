@@ -1,3 +1,4 @@
+import {usePreferencesDraft} from './ui/PreferencesDrafts';
 import {useEffect,useRef,useState} from 'react';
 import {ScreenNavigation,SettingField,SettingsSection} from './ui/WorkspaceScreen';
 import {repositoryScope} from './providerPullRequests';
@@ -5,8 +6,9 @@ import {FilterSelect} from './ui/FilterSelect';
 import type {RepositorySuggestion} from './launchpadRepositoryScope';
 import type {MetadataOptionsPage} from './ui/MetadataOptions';
 const providers=['GitHub','GitHub Enterprise Server','GitLab','GitLab Self-Managed','Bitbucket','Bitbucket Server','Azure DevOps','Jira Cloud','Jira Server','Trello'];
-export function IntegrationsPreferencesPanel({suggestions,disabled,onCheck,onForget,onLaunchpad,launchpadOpen=false}:{suggestions:RepositorySuggestion[];disabled:boolean;launchpadOpen?:boolean;onLaunchpad?:(repository:string)=>void;onForget?:(owner:string,repo:string)=>Promise<boolean>;onCheck:(owner:string,repo:string)=>Promise<MetadataOptionsPage|null>}){
+export function IntegrationsPreferencesPanel({suggestions,disabled,navigationDisabled=disabled,onCheck,onForget,onLaunchpad,launchpadOpen=false}:{suggestions:RepositorySuggestion[];disabled:boolean;navigationDisabled?:boolean;launchpadOpen?:boolean;onLaunchpad?:(repository:string)=>void;onForget?:(owner:string,repo:string)=>Promise<boolean>;onCheck:(owner:string,repo:string)=>Promise<MetadataOptionsPage|null>}){
  const [repository,setRepository]=useState(suggestions[0]?.repository??''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+ usePreferencesDraft(false,busy);
  const working=useRef(false),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  let parsed:string[]|null=null;try{parsed=repositoryScope(repository.trim());}catch{/* Explain only after input. */}
@@ -24,7 +26,7 @@ export function IntegrationsPreferencesPanel({suggestions,disabled,onCheck,onFor
  <SettingField label="Authentication">
  <p>Credentials are requested in the native access dialog for this repository. Tokens are not entered or displayed in this settings page.</p>
  <button disabled={disabled||busy||!parsed} onClick={()=>void check()}>{busy?'Working…':'Check GitHub access'}</button>{onForget&&<button disabled={disabled||busy||!parsed} onClick={()=>void forget()}>Forget saved GitHub credential</button>}</SettingField>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</SettingsSection>
- {onLaunchpad&&<SettingField label="Launchpad"><button disabled={disabled||busy||(!launchpadOpen&&!parsed)} onClick={()=>{if(launchpadOpen||parsed)onLaunchpad(parsed?.join('/')??'');}}>{launchpadOpen?'Return to Launchpad':'Open Launchpad'}</button><p>{launchpadOpen?'Return to the existing view and retain its drafts.':'Prefill the personal pull request and issue repository field. Your default view and saved workspace selection are preserved.'}</p></SettingField>}
+ {onLaunchpad&&<SettingField label="Launchpad"><button disabled={navigationDisabled||busy||(!launchpadOpen&&!parsed)} onClick={()=>{if(!navigationDisabled&&!working.current&&(launchpadOpen||parsed))onLaunchpad(parsed?.join('/')??'');}}>{launchpadOpen?'Return to Launchpad':'Open Launchpad'}</button><p>{launchpadOpen?'Return to the existing view and retain its drafts.':'Prefill the personal pull request and issue repository field. Your default view and saved workspace selection are preserved.'}</p></SettingField>}
  </section>
  </div>;
 }
