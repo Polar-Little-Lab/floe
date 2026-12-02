@@ -315,3 +315,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Create branch uses an inline graph-anchored form instead of the central modal. Existing mutation, refresh-on-failure, current-checkout semantics and modal guard remain. Enter submits and Escape cancels unless busy.
 - TypeScript and existing StashPanel selection/escaping case passed. Synthetic fixture confirmed presentation, anchor placement and Escape dismissal; fixture removed. Screenshots /tmp/floe-stash-fidelity.png and /tmp/floe-inline-branch-fidelity.png.
 - TODO: native branch creation/failure/retry from toolbar and commit menu, virtualized/offscreen anchor, stash writes and area/filter interaction. No native mutation performed.
+
+## 2026-12-03 reference context menus
+- Compared official/1b16f25e2590-gkd-10-5-create-worktree.png. Local branch context menu follows upstream, merge/rebase, checkout, worktree and branch grouping; action text states the actual source/target direction. Current-branch Pull/Push and Create branch here reuse existing handlers. Non-current Pull/Push stay disabled with an explanation.
+- Reference row menus suppress redundant headings; long menus fit upward within the viewport. Browser demo confirmed full menu and Escape returns to its branch trigger. /tmp/floe-branch-menu-fidelity.png. Native network/branch writes remain TODO.

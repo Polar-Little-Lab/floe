@@ -23,14 +23,16 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 0dd4c63 provider-table batch: shared status symbols, compact initials and panel/action split groups across PR/Issue/workspace tables. Floating PanelTools prevents table clipping. Synthetic preview only; no provider requests.
 
-- Current revision/branch batch: shared commit/stash header and message, file status symbol, compact stash actions and graph-anchored create-branch form. Source callbacks unchanged; synthetic presentation proof.
+- 02dc9fb revision/branch batch: shared commit/stash header and message, file status symbol, compact stash actions and graph-anchored create-branch form. Source callbacks unchanged; synthetic presentation proof.
+
+- Current context-menu batch: branch menu groups and actual direction labels, existing current-branch Pull/Push, create-branch entry, viewport-fit context menus.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.
 - Browser preview compared General, UI Customization, Integrations, External Tools, Launchpad, commit menu, branch tree and New Tab. New Tab → Integrations → close retains Home; Cmd+T works in preview. Branch filter exposes collapsed folder and clearing restores its collapse state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.
-- Current grouped CI **46917525373** at **bc91de8** was dispatched and is live; poll this exact run, do not restart/duplicate while live. New Tab batch is newer and not covered by it.
+- Grouped CI **46917525373** at **bc91de8** completed successfully on macOS and Windows. Later screen batches are not covered by this SHA.
 - Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently New Tab. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
 - Installed native app is older one-time local build at 1564349, ad hoc signed. Latest source is not installed.
 
