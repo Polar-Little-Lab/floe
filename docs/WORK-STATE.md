@@ -33,7 +33,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 94c4876 file-history batch: left history / right content layout from live/030, compact shared history filters/actions, grouped blame attribution from live/031. Synthetic presentation and existing targeted tests only.
 
-- Current conflict-editor batch: shared A/B/Output surface for existing Merge/Replay read and draft-save routes; dirty text guard, optional ancestor, truthful nontext/partial states. live/027 reference, synthetic preview only.
+- 223d0c2 conflict-editor batch: shared A/B/Output surface for existing Merge/Replay read and draft-save routes; dirty text guard, optional ancestor, truthful nontext/partial states. live/027 reference, synthetic preview only.
+
+- Current file-content batch: shared navigation toolbar across Diff/File View/Blame, compact copy/find/line tools, adaptive wrapped toolbar height; 480px synthetic presentation check.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.

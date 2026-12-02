@@ -1,0 +1,10 @@
+.file-content-view>.file-content-toolbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;background:var(--canvas);font-size:11px;flex-wrap:wrap}
+.file-content-toolbar>button{width:26px;height:26px}
+.file-content-toolbar>button[aria-pressed=true]{background:var(--selected)}
+.file-content-toolbar .panel-tools-content{font-size:12px}
+.file-content-toolbar .panel-tools-content small{padding:4px;max-width:250px;white-space:normal}
+.file-content-toolbar .panel-tools-content input{min-width:0}
+.file-content-view>.content-search-toolbar{position:sticky;top:var(--editor-toolbar-height,34px);background:var(--panel);z-index:2;min-height:34px}
+.file-content-view>.content-search-toolbar>input{flex:1;min-width:80px}
+.file-content-view>.content-search-toolbar>span{white-space:nowrap}
+.file-content-view>.code-line{min-height:22px}
