@@ -297,3 +297,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## 2026-12-03 toolbar branch picker
 - Compared live/025-branch-picker.jpg. Toolbar branch label now opens a searchable dropdown with current branch highlight; existing checkout and current-commit navigation are wired. Sidebar entry remains available.
 - Preview verified search filtering and Escape restores trigger focus. Demo checkout stays disabled. Native dirty/worktree-occupied checkout acceptance remains TODO.
+
+## 2026-12-03 diff composition
+- Compared live/003-diff-unstaged.jpg. File path/whole-file stage/close remain in header. Edit, file/diff/history, hunk arrows and layout controls now share one compact toolbar; secondary file navigation, before-file/image/reveal and patch tools remain in disclosures. Search opens via toolbar or Cmd/Ctrl+F.
+- Validated unified patches now show before/after file line numbers derived from the parser, including context. Raw patch headers are hidden by default but retained and available from Diff actions; searching exposes them. Unsupported/limited patches retain raw text/line fallback. Backend hunk/line identifiers are unchanged.
+- Frontend suite 224/63 passed before two new gutter regression cases; targeted DiffView/lineSelection/splitDiff 20 tests passed including new cases. Browser confirmed search results, Escape/return focus, Unified/Split and restore. Screenshot /tmp/floe-diff-fidelity.png.
+- TODO: native stage/unstage from header/hunks, export patch, long paths/narrow panels, multi-file provider diffs. No actual repository mutation or local package build used for this batch.

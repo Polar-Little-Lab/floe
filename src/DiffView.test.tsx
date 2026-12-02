@@ -52,3 +52,19 @@ test('stage and unstage controls use backend hunk indices in unified and split v
  expect(renderToStaticMarkup(<DiffView diff={diff} busy={false}/>)).not.toContain('hunk-action');
  expect(renderToStaticMarkup(<DiffView diff={{...diff,truncated:true}} busy={false} hunkAction="Stage" onHunk={()=>{}}/>)).not.toContain('hunk-action');
 });
+
+// File line numbers must come from validated hunk bounds, not raw patch offsets.
+test('unified gutters preserve separate before/after numbers for context and edits',()=>{
+ const text='diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -7,2 +11,2 @@\n context\n-old\n+new\n';
+ const html=renderToStaticMarkup(<DiffView busy={false} diff={{text,truncated:false}}/>);
+ const row=(index:number)=>html.match(new RegExp(`<div data-diff-row="${index}"[^>]*>([\\s\\S]*?)</div>`))?.[1]??'';
+ expect(row(4)).toContain('before-line-no">7</span>');expect(row(4)).toContain('after-line-no">11</span>');
+ expect(row(5)).toContain('before-line-no">8</span>');expect(row(5)).toContain('after-line-no"></span>');
+ expect(row(6)).toContain('before-line-no"></span>');expect(row(6)).toContain('after-line-no">12</span>');
+ expect(html).toMatch(/data-diff-row="0" hidden=""/);expect(html).toContain('Show patch headers');
+});
+test('unvalidated hunks keep raw patch rows visible and do not invent file numbers',()=>{
+ const html=renderToStaticMarkup(<DiffView busy={false} diff={{text:'@@ -1 +1 @@\n-old\n+new\n+extra\n',truncated:false}}/>);
+ expect(html).not.toContain('before-line-no');expect(html).not.toMatch(/data-diff-row="\d+" hidden/);
+ expect(html).toContain('+extra');
+});

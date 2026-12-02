@@ -31,7 +31,7 @@ export function splitDiff(text:string,truncated=false):SplitResult {
    const body=line.slice(1);
    if(line.startsWith('-')&&oldLeft>0){const cell:DiffCell={number:oldLine++,text:body,kind:'remove'};sourceLines.set(cell,sourceIndex);removed.push(cell);oldLeft--;last=[cell];}
    else if(line.startsWith('+')&&newLeft>0){const cell:DiffCell={number:newLine++,text:body,kind:'add'};sourceLines.set(cell,sourceIndex);added.push(cell);newLeft--;last=[cell];}
-   else if(line.startsWith(' ')&&oldLeft>0&&newLeft>0){flush();const left:DiffCell={number:oldLine++,text:body,kind:'context'},right:DiffCell={number:newLine++,text:body,kind:'context'};rows.push({kind:'lines',left,right});oldLeft--;newLeft--;last=[left,right];}
+   else if(line.startsWith(' ')&&oldLeft>0&&newLeft>0){flush();const left:DiffCell={number:oldLine++,text:body,kind:'context'},right:DiffCell={number:newLine++,text:body,kind:'context'};sourceLines.set(left,sourceIndex);sourceLines.set(right,sourceIndex);rows.push({kind:'lines',left,right});oldLeft--;newLeft--;last=[left,right];}
    else return failure();
   }else{
    // A body-looking line outside declared hunk bounds is never assigned invented numbers.
