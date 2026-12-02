@@ -1838,7 +1838,7 @@ async fn verify_git_signature(window:WebviewWindow,app:tauri::AppHandle,repo_id:
 #[tauri::command]
 async fn signed_git_write(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,revision:String,action:Action,request_id:String)->Result<Snapshot,String>{
  window_check(&window)?;
- if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}|Action::MergeCommit{..}|Action::ContinueMerge{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
+ if !matches!(action,Action::Commit{..}|Action::AmendCommit{..}|Action::CreateAnnotatedTag{..}|Action::MergeCommit{..}|Action::ContinueMerge{..}|Action::ContinueExternalMerge{..}){return Err("INVALID_SIGNED_GIT_ACTION".into());}
  let guard=OperationGuard::acquire(&app)?;let cancellation=app.state::<lfs_transfer::Transfers>().begin(request_id)?;
  tauri::async_runtime::spawn_blocking(move||{
   let _guard=guard;let dir=app.path().app_data_dir().map_err(|_|"SIGNING_PATH_FAILED")?;

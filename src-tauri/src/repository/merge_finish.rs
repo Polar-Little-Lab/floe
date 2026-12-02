@@ -33,12 +33,23 @@ pub(super) fn auto_merge(repo: &Repository) -> Result<Option<String>> {
         Err(e) => Err(err(e)),
     }
 }
+#[cfg(test)]
 pub(super) fn execute(
     session: &mut Session,
     repo: &Repository,
     revision: &str,
     input: &checkout::MergeInput<'_>,
     fail: Option<usize>,
+) -> Result<()> {
+    execute_with_signer(session, repo, revision, input, fail, None)
+}
+pub(super) fn execute_with_signer(
+    session: &mut Session,
+    repo: &Repository,
+    revision: &str,
+    input: &checkout::MergeInput<'_>,
+    fail: Option<usize>,
+    signer: Option<&mut Signer<'_>>,
 ) -> Result<()> {
     if session.root.join(".git/MERGE_AUTOSTASH").exists() {
         return Err("UNSUPPORTED_MERGE_AUTOSTASH".into());
@@ -78,16 +89,17 @@ pub(super) fn execute(
     } else {
         format!("{}\n", input.message)
     };
-    let new = repo
-        .commit(
-            None,
-            &signature,
-            &signature,
-            &message,
-            &tree,
-            &[&old, &incoming],
-        )
-        .map_err(err)?;
+    let new = if let Some(sign) = signer {
+        let buffer = repo.commit_create_buffer(&signature, &signature, &message, &tree, &[&old, &incoming]).map_err(err)?;
+        let content = std::str::from_utf8(buffer.as_ref()).map_err(err)?;
+        let armor = sign(content.as_bytes())?;
+        // Pinentry can take arbitrarily long: refuse a changed repository before
+        // recording a recovery checkpoint or publishing the signed merge.
+        session.fresh(revision)?;
+        repo.commit_signed(content, &armor, None).map_err(err)?
+    } else {
+        repo.commit(None, &signature, &signature, &message, &tree, &[&old, &incoming]).map_err(err)?
+    };
     let mut files = Vec::new();
     for name in META {
         let path = session.root.join(".git").join(name);

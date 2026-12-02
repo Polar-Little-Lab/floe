@@ -46,7 +46,7 @@ pub(super) fn branch_reference_action(action:&Action)->bool {
 
 /// Preparation stores only a merge draft; fast-forward reuses existing objects.
 pub(super) fn merge_preparation_action(action:&Action)->bool {
-    matches!(action,Action::StartMerge{..}|Action::ResolveMerge{..}|Action::AbortMerge|Action::FastForwardMerge{..})
+    matches!(action,Action::StartMerge{..}|Action::ResolveMerge{..}|Action::AbortMerge|Action::FastForwardMerge{..}|Action::StageExternalResolution{..}|Action::AbortExternalMerge)
 }
 
 /// Index-only actions neither create commits nor bypass a signature requirement.

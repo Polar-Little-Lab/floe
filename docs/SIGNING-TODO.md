@@ -115,3 +115,11 @@ Added native Session-level tests for exact payload/signature extraction and both
 - Merge preview now marks compatible nonlinked signing-policy repositories as requiring signing instead of treating that policy alone as a general blocker. Other policy failures and dirty/conflict conditions remain blockers.
 - Merge draft start/resolution/abort and fast-forward may use the signing-compatible policy because they create no unsigned commit. Final unsigned merge actions remain rejected; signed actions use the selected-key check. Preview preselects and locks required signing and disables submission when signing is unavailable.
 - Expanded native signed-merge test to include configured commit.gpgsign/full key, preview capability and unsigned refusal; not executed. Typecheck and existing merge/API tests passed before the additional required-signing render case; final targeted check follows. External/linked merges and replay/rebase signing remain incomplete.
+
+## 2026-12-02 — External merge signing implementation
+
+ContinueExternalMerge now supports the native signed-write approval/configuration/cancellation path. The merge commit signs the exact two-parent commit buffer, rechecks repository revision after signing, and records the resulting object in the existing roll-forward journal. Signing-compatible policy allows staging external resolutions and abort; unsigned completion remains blocked when ordinary writes are blocked by signing settings. Recovery accepts the signing-compatible policy for merge-finish journals.
+
+ExternalMergePanel reuses SigningOption and exposes cancellation. Reference inspected: `design/reference/screenshots/live/026-merge-conflicts.jpg`; this incremental control wiring does not establish complete visual parity.
+
+Deferred verification: signed two-parent payload; configured-key mismatch; cancellation preserves HEAD/index/MERGE_*; repository metadata changed during pinentry; interruption at every merge-finish checkpoint; recovery retains exact signed OID; UI required-signing and cancellation; macOS/Windows regression and real GPG key execution. Linked-worktree merges and LFS merges remain unsupported. No tests or builds were run for this implementation batch. The earlier local build predates these changes.
