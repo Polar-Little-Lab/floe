@@ -232,3 +232,7 @@ Open, Clone and Init now share finishRepositoryOpen: first activate the confirme
 ## Unsupported entry disclosure
 
 Cloud Patches, Teams and Upgrade retain their existing reference positions but are now disabled with specific explanations instead of opening a generic unavailable notice. The icon-only create-cloud-patch control also has an accessible label. No backend implementation is claimed. Source scan found all exported top-level feature components referenced, but that static reachability check does not prove end-to-end usability or full parity. TODO: disabled/tooltips/accessibility inspection and confirmation that implemented sidebar groups remain enabled.
+
+## General Preferences retained-view handoff
+
+With the parent provider departure guard now connected, all showPreferences entries retain the mounted Launchpad behind Preferences instead of clearing it. Search, selected task view, scope and repository query survive normal settings close. Provider item editors still follow their existing guard (Keep cancels departure, approved departure closes the editor); this is not a promise to retain discarded drafts. Explicit Gitflow-open, commit-template application and repository-identity editing leave Launchpad for the repository action. TODO: top Settings/Profile/Actions→close preserves view/search, dirty editor Keep/Discard, commit-template applies to visible repository, Gitflow/identity targets, busy settings, Escape and focus return. This supersedes the earlier generic-settings-unmount limitation.
