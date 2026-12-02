@@ -13,10 +13,12 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 - 3bd51fa: shared source rail and labeled Clone/Initialize form, compact Open dialog. Existing full-path/credential semantics retained. Provider creation/pickers remain unavailable.
 - 146e9b0: shared slash-folder reference tree in local/remote lists, alphabetical siblings, filtered folders expose matches, expanded LOCAL fills sidebar body.
 - bc91de8: shared settings divider variants, input/preview rows and action groups across General/UI/Gitflow/signing.
-- Current New Tab batch: + / Actions / Cmd-Ctrl-T opens reference repository home; shared Open/Clone/Create actions, recent rows, integration/settings resources. Settings round-trip retains Home; successful repository activation exits. Underlying repo controls inert; no native feature added.
+- e94cfa5 New Tab batch: + / Actions / Cmd-Ctrl-T opens reference repository home; shared Open/Clone/Create actions, recent rows, integration/settings resources. Settings round-trip retains Home; successful repository activation exits. Underlying repo controls inert; no native feature added.
+
+- Current repository panel batch: shared PanelTools, compact commit details/metadata/actions, collapsed working-file groups and selection/filter tools, graph selection entry via Graph options and conditional paging. Reference live/002 and 005.
 
 ## Evidence and live processes
-- Frontend consolidated suite after New Tab batch: **224 tests / 63 files passed**; TypeScript passed. No local package build.
+- Frontend consolidated suite after repository panel batch: **224 tests / 63 files passed**; TypeScript passed. No local package build.
 - Browser preview compared General, UI Customization, Integrations, External Tools, Launchpad, commit menu, branch tree and New Tab. New Tab → Integrations → close retains Home; Cmd+T works in preview. Branch filter exposes collapsed folder and clearing restores its collapse state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.
