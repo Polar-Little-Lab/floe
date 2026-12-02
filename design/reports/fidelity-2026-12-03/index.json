@@ -233,5 +233,10 @@
     "file": "workspace-editor.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "provider-comments.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]

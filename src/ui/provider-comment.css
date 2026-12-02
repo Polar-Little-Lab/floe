@@ -1,0 +1,15 @@
+/* Author/header then shaded body: official/463e42032b25-github-pr-view-2025_2x.png. */
+article.provider-comment-card{border:0;padding:12px 0;margin:0}
+article.provider-comment-card>header{gap:7px;font-size:12px;min-height:28px;margin-bottom:6px;flex-wrap:wrap}
+.provider-comment-card>header>strong{font-weight:400;overflow-wrap:anywhere;min-width:0}
+.provider-comment-card>header>span:not(.provider-avatar),.provider-comment-card>header>time{color:var(--muted);font-size:11px}
+.provider-comment-card>header>.panel-tools{margin-left:auto}
+.provider-comment-card>header>.panel-tools>summary{font-size:20px;min-width:20px;padding:2px}
+.provider-comment-card>.markdown-content{background:var(--panel);border-radius:2px;padding:10px 14px;margin:0 0 0 23px;font-size:13px;line-height:1.6}
+.provider-comment-card>.markdown-content>p:first-child{margin-top:0}
+.provider-comment-card>.markdown-content>p:last-child{margin-bottom:0}
+.provider-comment-card>.history-base{margin-left:23px}
+.provider-comment-thread article.provider-comment-card{padding:10px 14px}
+.provider-comment-thread .provider-comment-card>.markdown-content{background:var(--canvas)}
+.provider-comment-card .copy-text-control{display:flex;align-items:center;gap:8px}
+.provider-comment-card .copy-text-control>small{font-size:11px;color:var(--muted)}

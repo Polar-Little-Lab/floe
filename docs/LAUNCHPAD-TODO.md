@@ -442,3 +442,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 workspace edit surface
 - Reference: official/7537e5a7be42-gkd-10-2-edit-workspace.png. Editor header, identity grid, description and save action now follow the captured composition. Color selection reuses FilterSelect with inline swatches and keyboard options. Repository membership is expanded for creation and available under a counted disclosure while editing; local-only scope and draft retention remain explicit.
 - Synthetic fixture verified color selection, existing repository text retained after expansion, and exact state passed to the existing save callback. No native persistence writes. TODO native workspace reload, invalid membership error path and draft preservation across navigation. Fixture removed.
+
+### 2026-12-03 provider comment presentation
+- Reference: official/463e42032b25-github-pr-view-2025_2x.png. Shared comment card now has author header, shaded Markdown body, and upper-right action menu. Existing conversation Edit/Delete callbacks moved into the same menu; code/review comments retain URL-copy action. Provider summary and people list reuse local-initial ProviderAvatar without new network image loading.
+- Shared PanelTools restores trigger focus when a clicked action closes its panel and focus is still inside it; actions that have already moved focus elsewhere are respected.
+- Synthetic fixture verified Edit callback and menu closure. Native provider edit/delete confirmation, permissions, cancellation and stale-body conflict remain TODO. Temporary fixture removed.

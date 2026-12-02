@@ -11,3 +11,5 @@ These files are developer evidence only. They are outside Vite public/src inputs
 - `graph-references.png`: synthetic reference overflow fixture; one badge plus count and full-name menu, no native operation.
 
 - `workspace-editor.png`: synthetic existing workspace edit form; shared color picker, compact edit layout.
+
+- `provider-comments.png`: synthetic comment cards and connected edit menu; no provider write.

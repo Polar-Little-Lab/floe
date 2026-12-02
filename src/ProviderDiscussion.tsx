@@ -1,3 +1,7 @@
+import type {ReactNode} from 'react';
+import {PanelTools} from './ui/PanelTools';
+import {ProviderAvatar} from './ui/ProviderAvatar';
+import './ui/provider-comment.css';
 import {DiscardDraftDialog} from './ui/DiscardDraftDialog';
 import {useDraftPresence,type DraftPresence} from './useDraftPresence';
 import {MarkdownEditor} from './ui/MarkdownEditor';
@@ -11,10 +15,10 @@ import {CopyTextButton} from './CopyTextButton';
 import {DiffView} from './DiffView';
 import './provider-discussion.css';
 type Props={onDirty?:DraftPresence;repository:string;number:number;head:string;base:string;disabled:boolean;onBusy:(busy:boolean)=>void;onStale:()=>void;onReply:(commentId:number,body:string)=>void|Promise<boolean>};
-export function ProviderCommentCard({entry,head}:{entry:DiscussionEntry;head?:string}){
+export function ProviderCommentCard({entry,head,actions}:{entry:DiscussionEntry;head?:string;actions?:ReactNode}){
  const {preferences}=useUIPreferences();
- return <article className="provider-comment" aria-label={`Comment ${entry.id}`}>
-  <header><strong>{entry.author??'Deleted account'}</strong><span>{entry.state?.replaceAll('_',' ')}</span><time>{entry.createdAt?formatUIDate(entry.createdAt,preferences):'Not submitted'}</time><CopyTextButton text={entry.url} label={`Copy comment ${entry.id} URL`}/></header>
+ return <article className="provider-comment provider-comment-card" aria-label={`Comment ${entry.id}`}>
+  <header><svg className="provider-comment-symbol" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 2.5h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7l-4 3v-3H2V3.5a1 1 0 0 1 1-1Z"/></svg><ProviderAvatar name={entry.author}/><strong>{entry.author??'Deleted account'}</strong><span>{entry.state?entry.state.replaceAll('_',' ').toLowerCase():'commented'}</span><time dateTime={entry.createdAt??undefined}>{entry.createdAt?formatUIDate(entry.createdAt,preferences):'Not submitted'}</time><PanelTools floating label={`Actions for comment ${entry.id}`} icon={<span aria-hidden="true">⋮</span>}>{actions}<div data-keep-tools-open><CopyTextButton text={entry.url} label={`Copy comment ${entry.id} URL`}/></div></PanelTools></header>
   {head&&entry.commitSha&&entry.commitSha!==head&&<p className="history-base">Commented on an earlier commit: {entry.commitSha.slice(0,12)}</p>}
   <MarkdownContent text={entry.body||'No review message.'}/>
  </article>;
