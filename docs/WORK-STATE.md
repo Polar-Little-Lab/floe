@@ -3,6 +3,7 @@
 Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtime state. Replace this checkpoint after a meaningful batch; verify relevant Git/CI facts before acting.
 
 ## Current work
+- Latest screen connections: repository ISSUES → Launchpad, searchable existing settings pages, top-level provider draft guards and guarded Escape. Grouped TypeScript + 223 tests / 63 files passed; interactive draft cases remain TODO.
 - Repository: Polar-Little-Lab/floe, direct main; no PR. Non-AI macOS/Windows GitKraken reference app. Full scope remains incomplete.
 - Implementation first, then grouped verification. GitKraken screen composition and shared components remain prerequisites. See AGENTS.md for durable constraints.
 - Current priority: connect implemented functions to GitKraken-reference screens; defer backend expansion.
@@ -12,6 +13,7 @@ Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtim
 - Latest test fix: 377dbeb, explicit byte slices in signature assertions. Added synthetic signed-merge cancellation, concurrent metadata change and interruption recovery tests; these do not verify real cryptography.
 
 ## Verification checkpoint
+- CI 46903061259 at cf58695 completed: Windows success, macOS cancelled. This covers the fixture configuration corrections but predates sidebar/Actions/parent navigation changes. macOS remains unverified; inspect cancellation before rerun.
 - Frontend after Launchpad shared empty-state and integration navigation changes: TypeScript check + 223 tests / 63 files passed. These do not cover actual GPG/native mutations or every new UI interaction.
 - CI 46895638827 failed to compile new tests (ambiguous AsRef); native tests did not run. Corrected in 377dbeb.
 - CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 is now completed with failure. Job logs still need inspection; do not treat the native changes as verified.

@@ -196,3 +196,9 @@ The application-wide shortcut listener now ignores default-prevented events. A n
 ## Parent navigation draft guard
 
 Launchpad exposes its existing ProviderNavigation request through a lifecycle-managed ref. Top-level Settings/Profile/Actions-preferences entries and repository tab select/close/open buttons now use that guard before leaving. Dirty provider forms can cancel; busy provider operations retain their existing blocking behavior. Internal Launchpad callbacks keep their original guard and are not wrapped twice. General settings still intentionally unmount Launchpad after approved departure; this change protects unsaved forms, not view retention. The explicit integration handoff remains the retained-view path. TypeScript/diff checks passed. TODO: each header entry with clean/dirty/busy PR and Issue forms, keep/discard, nested settings draft guard, unmount clears bridge, and single prompt for internal navigation. No build or native/provider mutation.
+
+## Launchpad Escape departure
+
+Unhandled Escape now routes through the same live Launchpad leave guard as header navigation, before the global repository-panel reset. Nested modal handling remains owned by modalFocus and default-prevented events remain ignored. A cancelled or blocked provider departure therefore leaves Launchpad mounted. TODO: no-panel Escape closes Launchpad only; dirty form Escape → Keep retains text; Discard closes; busy prevents departure; nested modal Escape closes only that modal; Preferences Escape returns through its own guard.
+
+Grouped validation after sidebar/Actions/parent-navigation/Escape wiring: TypeScript and 223 tests / 63 files passed. Interactive cases above remain outstanding.
