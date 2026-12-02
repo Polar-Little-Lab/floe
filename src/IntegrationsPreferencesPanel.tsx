@@ -24,7 +24,7 @@ export function IntegrationsPreferencesPanel({suggestions,disabled,onCheck,onFor
  <SettingField label="Authentication">
  <p>Credentials are requested in the native access dialog for this repository. Tokens are not entered or displayed in this settings page.</p>
  <button disabled={disabled||busy||!parsed} onClick={()=>void check()}>{busy?'Working…':'Check GitHub access'}</button>{onForget&&<button disabled={disabled||busy||!parsed} onClick={()=>void forget()}>Forget saved GitHub credential</button>}</SettingField>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</SettingsSection>
- {onLaunchpad&&<SettingField label="Launchpad"><button disabled={disabled||busy||!parsed} onClick={()=>{if(parsed)onLaunchpad(parsed.join('/'));}}>{launchpadOpen?'Return to Launchpad':'Open Launchpad'}</button><p>{launchpadOpen?'Return to the existing view and retain its drafts.':'Prefill the personal pull request and issue repository field. Your default view and saved workspace selection are preserved.'}</p></SettingField>}
+ {onLaunchpad&&<SettingField label="Launchpad"><button disabled={disabled||busy||(!launchpadOpen&&!parsed)} onClick={()=>{if(launchpadOpen||parsed)onLaunchpad(parsed?.join('/')??'');}}>{launchpadOpen?'Return to Launchpad':'Open Launchpad'}</button><p>{launchpadOpen?'Return to the existing view and retain its drafts.':'Prefill the personal pull request and issue repository field. Your default view and saved workspace selection are preserved.'}</p></SettingField>}
  </section>
  </div>;
 }
