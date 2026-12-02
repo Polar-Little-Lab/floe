@@ -244,3 +244,7 @@ Confirmed Actions → View repositories selects REPOSITORIES; entering `retained
 ## Shared destination catalog
 
 Launchpad tabs and Actions now use one typed destination catalog for PRs, Issues, WIPs, All, Snoozed and Repositories. This connects the existing All/Snoozed views and prevents tab/command destination drift. Display order and existing screen components remain unchanged; no saved preference schema change. TODO: all/snoozed commands from closed and mounted Launchpad, scope and snooze preservation, same-view no-op and guarded different-view navigation.
+
+## Start-view settings destination
+
+General Preferences options and persisted-value validation reuse the shared destination catalog. Save and Open Launchpad now passes the selected view into guarded destination navigation, including when Launchpad is already mounted; previously it could reopen the retained old view despite saving a different default. Failed save does not navigate. Normal top-tab entry still preserves an already-open view. TODO: choose each destination, save failure, already mounted versus closed Launchpad, other unsaved settings, workspace busy, and persisted default after reopen. Existing preference keys/IDs remain unchanged.
