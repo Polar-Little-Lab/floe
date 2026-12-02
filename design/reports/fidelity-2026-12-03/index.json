@@ -208,5 +208,10 @@
     "file": "provider-create.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "remote-branch-menu.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]

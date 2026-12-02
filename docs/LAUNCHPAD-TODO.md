@@ -419,3 +419,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 stash context menu
 - References: official/bd32b713a274-stash-options_2x.png and 8daf928d4bda-stash-left-2025.png. Stash rows use ReferenceRow and Apply/Pop/Delete ordering, plus existing details/copy actions. Apply/Pop preserve the existing toolbar default of restoring staged state, disclosed in tooltips; the details panel still offers the option.
 - Fixed preview-only hard-coded stash count: header now reports actual snapshot length and expanded empty state says No stashes. TypeScript passed. TODO native menu opening and operation/confirmation behavior; actual browser demo has no stash records, so enabled stash-menu acceptance was not performed.
+
+### 2026-12-03 remote branch menu connections
+- Extended the shared reference menu composition to remote branches: existing Merge/Rebase preview, local branch creation, comparison and copy actions. Current and target branch names are explicit. Backend merge::reference_name was checked to accept the existing remote:refs/remotes contract; no backend changes.
+- Synthetic browser fixture confirmed Merge passes remote:refs/remotes/origin/feature/navigation intact (including nested branch name). Native preview/apply and stale refs remain TODO. Temporary fixture removed; screenshot is synthetic.

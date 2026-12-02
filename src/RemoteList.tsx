@@ -4,7 +4,7 @@ import {referenceMatcher} from './referenceFilter';
 import type {RemoteInfo} from './types';
 import {ReferenceRow} from './ui/ReferenceRow';
 import {ChevronDown,ChevronRight,GitBranch,X} from './OriginalIcons';
-export function RemoteList({remotes,allowUnloaded=false,visibleOids=[],busy=false,filter='',onCreateBranch,onForgetCredential,onPushPreview,onRebase,onHead,onPrune,onTagPolicy,onPull,onFetch,onInspect,onSelect,onEdit,onRemove,onRename}:{remotes:RemoteInfo[];onCreateBranch?:(remote:string,branch:string,oid:string)=>void;allowUnloaded?:boolean;onForgetCredential?:(name:string,push:boolean,index:number)=>void;onPushPreview?:(name:string)=>void;onRebase?:(upstream:string)=>void;onHead?:(name:string)=>void;onPrune?:(name:string)=>void;onTagPolicy?:(name:string)=>void;visibleOids?:string[];busy?:boolean;filter?:string;onPull?:(name:string)=>void;onFetch?:(name:string)=>void;onInspect?:(name:string)=>void;onSelect?:(oid:string)=>void;onEdit?:(name:string)=>void;onRemove?:(name:string)=>void;onRename?:(name:string)=>void}) {
+export function RemoteList({remotes,allowUnloaded=false,visibleOids=[],busy=false,filter='',onCreateBranch,onForgetCredential,onPushPreview,onRebase,onMerge,onCompare,onCopy,currentBranch='current branch',onHead,onPrune,onTagPolicy,onPull,onFetch,onInspect,onSelect,onEdit,onRemove,onRename}:{remotes:RemoteInfo[];currentBranch?:string;onMerge?:(upstream:string)=>void;onCompare?:(oid:string)=>void;onCopy?:(text:string)=>void;onCreateBranch?:(remote:string,branch:string,oid:string)=>void;allowUnloaded?:boolean;onForgetCredential?:(name:string,push:boolean,index:number)=>void;onPushPreview?:(name:string)=>void;onRebase?:(upstream:string)=>void;onHead?:(name:string)=>void;onPrune?:(name:string)=>void;onTagPolicy?:(name:string)=>void;visibleOids?:string[];busy?:boolean;filter?:string;onPull?:(name:string)=>void;onFetch?:(name:string)=>void;onInspect?:(name:string)=>void;onSelect?:(oid:string)=>void;onEdit?:(name:string)=>void;onRemove?:(name:string)=>void;onRename?:(name:string)=>void}) {
 
  const [collapsed,setCollapsed]=useState<string[]>([]),[details,setDetails]=useState<string|null>(null);
  const visible=new Set(visibleOids);const matches=referenceMatcher(filter);
@@ -23,8 +23,13 @@ export function RemoteList({remotes,allowUnloaded=false,visibleOids=[],busy=fals
     {label:'Remote details…',disabled:busy,action:()=>setDetails(remote.name)}
    ]}/>
    {expanded&&<div className="remote-tree-branches">{<ReferenceTree items={branches} filtering={!!filter.trim()} renderRow={(b,label)=>b.symbolicTarget?<div className="remote-symbolic" key={b.name}>{b.name} → {b.symbolicTarget}</div>:<ReferenceRow key={b.name} label={label} icon={<GitBranch size={13}/>} accessibleLabel={`View remote branch ${remote.name}/${b.name}`} title={b.oid&&(allowUnloaded||visible.has(b.oid))?'View remote commit':'Commit is outside the loaded graph'} disabled={busy||!onSelect||!b.oid||(!allowUnloaded&&!visible.has(b.oid))} busy={busy} onSelect={()=>{if(b.oid)onSelect?.(b.oid);}} menuLabel={`Remote branch actions ${remote.name}/${b.name}`} actions={[
-    {label:'Create local branch…',disabled:busy||!onCreateBranch||!b.oid||b.name==='HEAD',action:()=>{if(b.oid)onCreateBranch?.(remote.name,b.name,b.oid);}},
-    {label:'Rebase current branch onto this…',disabled:busy||!onRebase||!b.oid||b.name==='HEAD',action:()=>onRebase?.(`remote:refs/remotes/${remote.name}/${b.name}`)}
+
+    {label:`Merge ${remote.name}/${b.name} into ${currentBranch}…`,disabled:busy||!onMerge||!b.oid||b.name==='HEAD',action:()=>onMerge?.(`remote:refs/remotes/${remote.name}/${b.name}`)},
+    {label:`Rebase ${currentBranch} onto ${remote.name}/${b.name}…`,disabled:busy||!onRebase||!b.oid||b.name==='HEAD',action:()=>onRebase?.(`remote:refs/remotes/${remote.name}/${b.name}`)},
+    {separatorBefore:true,label:'Create local branch…',disabled:busy||!onCreateBranch||!b.oid||b.name==='HEAD',action:()=>{if(b.oid)onCreateBranch?.(remote.name,b.name,b.oid);}},
+    {label:'Compare with HEAD',separatorBefore:true,disabled:busy||!onCompare||!b.oid,action:()=>{if(b.oid)onCompare?.(b.oid);}},
+    {label:'Copy remote branch name',separatorBefore:true,disabled:busy||!onCopy,action:()=>onCopy?.(`${remote.name}/${b.name}`)},
+    {label:'Copy target SHA',disabled:busy||!onCopy||!b.oid,action:()=>{if(b.oid)onCopy?.(b.oid);}}
    ]}/>}/>}</div>}
   </section>;
  })}
