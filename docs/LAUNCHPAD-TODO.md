@@ -254,3 +254,7 @@ Browser check at 16d107a (2026-12-03): with Launchpad already open, General → 
 ## Active-screen keyboard boundary
 
 While Launchpad is open, the underlying repository toolbar, graph/staging workspace and status bar are inert. Top repository tabs, global settings and the global Actions shortcut remain available. The repository commit-search shortcut no longer opens a hidden repository search behind Launchpad. This changes interaction availability, not the reference layout or native permission checks. TODO: Tab/Shift-Tab stays in active Launchpad/header, Actions keyboard entry, provider modal focus, Settings round-trip, closing Launchpad restores repository controls, repository search works after close. Existing full Launchpad reference composition applies.
+
+## Empty-feed reference composition
+
+PR/Issue empty feeds now opt into a shared card presentation instead of rendering an empty table header. The card uses left-aligned heading/explanation and compact horizontal provider buttons that wrap on narrow windows, based on official/83adb16ca28b-connect-integration-launchpad-2025_2x.png. Populated tables, other table consumers and existing service-navigation behavior retain their paths. No visual parity claim until rendered comparison. TODO: initial/loaded-empty/filter-empty PR and Issues, narrow/light themes, service settings click and return, loading/error presentation, populated table columns unchanged.

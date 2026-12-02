@@ -160,3 +160,13 @@
 .provider-person-initial{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--toolbar);color:var(--accent);font-size:10px}.provider-people-empty{color:var(--muted);font-size:11px}
 
 @media(max-width:1100px){.launchpad-navigation-bar>.screen-navigation{flex:0 1 auto}}
+
+/* Launchpad empty hosting-service card: official connect-integration reference. */
+.provider-empty-panel{margin:36px auto 24px;padding:28px 36px;max-width:1168px;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--panel);text-align:left}
+.provider-empty-panel h3{margin:0 0 18px;font-size:20px;font-weight:500;color:var(--text)}
+.provider-empty-panel p{margin:0 0 12px;line-height:1.6;color:var(--muted)}
+.provider-empty-panel .provider-service-strip{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 0;margin:0;border:0}
+.provider-empty-panel .provider-service-strip>button{flex-direction:row;gap:7px;padding:6px 10px}
+.provider-empty-panel .provider-service-strip img{width:14px;height:14px}
+.provider-empty-panel .provider-service-strip>button>span{font-size:11px}
+@media(max-width:700px){.provider-empty-panel{padding:20px;margin:20px 0}}
