@@ -1,0 +1,19 @@
+.provider-summary{position:relative;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.provider-summary>small{display:block;font-size:12px;color:var(--muted)}
+.provider-summary>h2{font-weight:400;font-size:24px;margin:5px 0 10px;overflow-wrap:anywhere}
+.provider-summary-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.provider-summary-line>.provider-state{border-radius:2px;padding:2px 7px;font-size:12px;line-height:18px;color:#fff;background:var(--green)}
+.provider-summary-line>.provider-state.closed{background:var(--red)}.provider-summary-line>.provider-state.merged{background:#8559af}.provider-summary-line>.provider-state.draft{background:var(--muted);color:var(--canvas)}
+.provider-summary .provider-branch-summary{font-size:12px;line-height:1.8;min-width:0;overflow-wrap:anywhere}.provider-summary .provider-branch-summary code{background:var(--selected);padding:2px 4px;color:var(--text);border-radius:2px;font:inherit}
+.provider-summary-actions{display:flex;gap:8px;margin-left:auto;align-items:center}.provider-summary-actions>.panel-tools{margin:0}
+.provider-item-screen .screen-heading{padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.provider-item-screen .screen-heading h1{font-size:19px;font-weight:400;gap:10px}.provider-item-screen .screen-heading .provider-service-icon{width:21px;height:21px}
+.provider-item-screen .screen-content>.provider-detail-columns{margin-top:0}
+.provider-detail-main>[aria-label="Item description"]{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.provider-detail-columns .provider-discussion-heading h3{font-size:13px;font-weight:600}
+.provider-detail-columns .inline-edit-button{width:25px;height:25px;min-width:25px;padding:4px;color:var(--muted)}.provider-detail-columns .inline-edit-button:hover{color:var(--text)}
+.provider-detail-columns .provider-metadata-section{padding:18px 0;border-bottom:1px solid var(--line)}
+.provider-detail-columns .provider-metadata-section>ul{padding:0;list-style:none;font-size:12px}.provider-detail-columns .provider-metadata-section .history-base{font-size:11px}
+.provider-review-navigation>button{height:30px;border:1px solid var(--accent);background:color-mix(in srgb,var(--selected) 70%,transparent);font-size:12px;border-radius:2px}.provider-review-navigation>button:nth-child(2){border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,transparent)}
+.provider-reviewed-commit{font-size:10px;color:var(--muted);margin:8px 0}.provider-reviewed-commit code{overflow-wrap:anywhere}
+.provider-detail-columns .provider-metadata-section{border-top:0;margin-top:0;padding:14px 0}.provider-summary-line>.provider-state{margin-right:0}.provider-detail-columns .provider-metadata-section h3{margin:0}.provider-detail-columns .provider-metadata-section>ul,.provider-detail-columns .provider-metadata-section>p{margin:6px 0 0}.provider-item-screen .provider-detail-columns .inline-edit-button{padding:4px}

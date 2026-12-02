@@ -368,3 +368,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - live/027-merge-editor.jpg: Rebase resolution now opens the same A/B/Output editor as Merge and Replay. Existing bounded rebase contents are presented directly without extra reads or invented object IDs. Quick resolution remains available in a disclosure.
 - Shared editor can load a complete source version into editable output; saved whole-file side/text/delete output is displayed when available. Existing write callbacks, busy gates, pending-step and Continue/Abort rules retained.
 - Synthetic browser fixture: open editor → Edit this version → Save edited resolution updated saved state and cleared dirty indication. Existing rebase/merge/replay tests: 19 passed; TypeScript passed. Native rebase conflict application/restart remains TODO.
+
+## PR / Issue detail composition (2026-12-03)
+- official/463e42032b25-github-pr-view-2025_2x.png: shared detail summary (number/title/status/branches), GitHub header mark, refresh in header, compact item action menu, common pencil edit controls for description and metadata. Removed duplicate repository/copy rows; repository stays in action details. Reviewed commit remains in disclosure.
+- Synthetic expanded detail checked against reference; metadata sections use a single divider and compact right rail. Edit labels opens the existing edit form. Native provider loading/writes and dirty navigation remain TODO; no GitHub request or write was made in this check.

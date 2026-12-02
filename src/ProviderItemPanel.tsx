@@ -1,3 +1,7 @@
+import {InlineEditButton} from './ui/InlineEditButton';
+import {ProviderDetailSummary} from './ui/ProviderDetailSummary';
+import {ProviderIcon} from './ui/ProviderIcon';
+import {PanelTools} from './ui/PanelTools';
 import {MilestoneEditor} from './ui/MilestoneEditor';
 import {providerConfirmedDetail} from './providerConfirmedDetail';
 import {providerWriteFailure} from './providerWriteFailure';
@@ -14,7 +18,6 @@ import {ProviderMetadata} from './ProviderMetadata';
 import {MarkdownEditor} from './ui/MarkdownEditor';
 import {MarkdownContent} from './ui/MarkdownContent';
 import {DetailWorkspaceScreen} from './ui/DetailWorkspaceScreen';
-import {GitBranch} from './OriginalIcons';
 import {ProviderChecks} from './ProviderChecks';
 import {ProviderDiscussion} from './ProviderDiscussion';
 import {ProviderPullFiles} from './ProviderPullFiles';
@@ -115,19 +118,18 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const content=<>
   {discard&&<DiscardDraftDialog onCancel={()=>{pendingNavigation.current=null;setDiscard(null);}} onDiscard={()=>{const action=discard;setDiscard(null);if(action==='navigate'){const proceed=pendingNavigation.current;pendingNavigation.current=null;proceed?.(needsListRefresh.current);}else if(action==='close')onClose(needsListRefresh.current);else{void load();}}}/>}
   {!number&&pull&&<ProviderServiceStrip/>}
-  <p>GitHub · {repository}</p>
-  {number&&<button disabled={busy||unknown} onClick={refresh}>{detail?'Refresh item':'Load item details'}</button>}
+  {!number&&<p>GitHub · {repository}</p>}
   {busy&&<p role="status">Waiting for native confirmation or GitHub…</p>}
   {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
   {stale&&!unknown&&<p role="status">Refresh this item to load current GitHub state before submitting another change. Your drafts remain until you confirm a refresh.</p>}
   {unknown&&<p role="alert">GitHub may have applied this change. Submission is disabled in this panel. Inspect the item on GitHub before starting another operation.</p>}
   {needsListRefresh.current&&<p className="history-base">Closing this panel refreshes the list from GitHub. No write is retried.</p>}
   {createdNumber&&<section aria-label="Created item"><p>{kind} #{createdNumber} exists. Creation will not be repeated.</p>{(['reviewers','assignees','labels'] as const).filter(key=>creationMetadata[key].length>0).map(key=><p key={key}>{appliedMetadata.includes(key)?'Applied':'Not confirmed'} {key}: {creationMetadata[key].join(', ')}</p>)}{creationMetadata.milestone!=null&&<p>{appliedMetadata.includes('milestone')?'Applied':'Not confirmed'} milestone: #{creationMetadata.milestone}</p>}<button disabled={busy} onClick={()=>setOpenCreated(true)}>Open created {kind}</button></section>}
-  {url&&<CopyTextButton text={url} label="Copy GitHub item URL" disabled={busy}/>}
-   {number&&detail&&<header className="provider-summary"><small>#{detail.number}</small><h2>{detail.title}</h2><span className={`provider-state ${detail.state}`}>{detail.merged?'Merged':detail.state==='closed'?'Closed':detail.draft?'Draft':'Open'}</span><p className="provider-branch-summary">{detail.author??'Unknown author'}{pull&&detail.headBranch&&detail.baseBranch?<>{' · '}<code>{detail.headBranch}</code> → <code>{detail.baseBranch}</code></>:null}</p><details className="provider-more-actions"><summary aria-label="Item actions">Actions</summary><button disabled={locked||editing||detail.merged===true} onClick={()=>void write({kind:'setItemState',number,pull,expectedState:detail.state,state:detail.state==='open'?'closed':'open'})}>{detail.state==='open'?`Close ${kind}`:`Reopen ${kind}`}</button><CopyTextButton text={detail.url} label="Copy item URL"/></details>{section!=='overview'&&<button disabled={busy} onClick={()=>setSection('overview')}>Back to overview</button>}</header>}
+  {url&&!number&&<CopyTextButton text={url} label="Copy GitHub item URL" disabled={busy}/>}
+   {number&&detail&&<ProviderDetailSummary detail={detail} pull={pull} actions={<>{section!=='overview'&&<button disabled={busy} onClick={()=>setSection('overview')}>Back to overview</button>}<PanelTools label="Item actions"><button disabled={locked||editing||detail.merged===true} onClick={()=>void write({kind:'setItemState',number,pull,expectedState:detail.state,state:detail.state==='open'?'closed':'open'})}>{detail.state==='open'?`Close ${kind}`:`Reopen ${kind}`}</button><CopyTextButton text={detail.url} label="Copy item URL"/><span>{repository}</span></PanelTools></>}/>}
   {(!number||detail)&&<div className={number?"provider-detail-columns":undefined}><div className="provider-detail-main">
 
-   {number&&detail&&section==='overview'&&!editing&&<section aria-label="Item description"><div className="provider-discussion-heading"><h3>Description</h3><button disabled={locked} onClick={()=>setEditing(true)}>Edit description</button></div><MarkdownContent text={detail.body||'No description provided.'}/></section>}
+   {number&&detail&&section==='overview'&&!editing&&<section aria-label="Item description"><div className="provider-discussion-heading"><h3>Description</h3><InlineEditButton label="Edit description" disabled={locked} onClick={()=>setEditing(true)}/></div><MarkdownContent text={detail.body||'No description provided.'}/></section>}
    <div hidden={number!==undefined&&(!editing||section!=='overview')}><form onSubmit={e=>{e.preventDefault();if(!validTitle||locked)return;if(number)void write({kind:pull?'updatePull':'updateIssue',number,title,body,state});else void create();}}>
     <fieldset disabled={locked}>
     {!number&&pull&&<><div className="setting-row"><label>From Repo<input value={repository} readOnly/></label><span>→</span><label>To Repo<input value={repository} readOnly/></label></div>
@@ -149,7 +151,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
    {number&&pull&&detail?.headSha&&<section aria-label="Pull request review and metadata">
     <ChangeStats value={detail}/>
     <div className="provider-review-navigation"><button disabled={busy||editing||!detail.baseSha} onClick={()=>setSection('files')}>Review Code</button><button disabled={locked||editing||detail.state!=='open'} onClick={()=>{setSection('overview');setReviewOpen(true);}}>Submit a Review</button><button disabled={busy||editing||!detail.baseSha} onClick={()=>setSection('checks')}>Build Status</button></div>
-    <p className="history-base">Reviewed commit: {detail.headSha}</p>
+    <details className="provider-reviewed-commit"><summary>Reviewed commit</summary><code>{detail.headSha}</code></details>
     <fieldset disabled={locked||detail.state!=='open'}>
      <div hidden={!reviewOpen}><h3>Review</h3><MarkdownEditor label="Review comment" value={comment} onChange={setComment} disabled={locked||detail.state!=='open'} rows={4}/>
      <select aria-label="Review action" value={event} onChange={e=>setEvent(e.target.value as typeof event)}><option value="COMMENT">Comment</option><option value="APPROVE">Approve</option><option value="REQUEST_CHANGES">Request changes</option></select>
@@ -162,6 +164,6 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   </div>}
  </>;
  if(openCreated&&createdNumber)return <ProviderItemPanel registerNavigationGuard={registerNavigationGuard} repository={repository} pull={pull} number={createdNumber} onClose={()=>onClose(true)}/>;
- if(number)return <DetailWorkspaceScreen label={`${kind} #${number}`} title={`GitHub ${kind}`} icon={<GitBranch size={22}/>} busy={busy} onClose={close}>{content}</DetailWorkspaceScreen>;
+ if(number)return <DetailWorkspaceScreen label={`${kind} #${number}`} title={`GitHub ${kind}`} icon={<ProviderIcon name="GitHub"/>} busy={busy} onClose={close} actions={<button disabled={busy||unknown} onClick={refresh}>{detail?'Refresh item':'Load item details'}</button>}>{content}</DetailWorkspaceScreen>;
  return <div className="modal-backdrop"><section className="modal worktrees-dialog provider-item-panel" role="dialog" aria-modal="true" aria-label={`Create ${kind}`}><header className="modal-header"><h2>Create {kind}</h2><button data-modal-close disabled={busy} onClick={close} aria-label="Close provider panel">×</button></header>{content}</section></div>;
 }
