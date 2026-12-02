@@ -50,3 +50,9 @@ On 2026-11-29, the full frontend suite passed 59 files / 204 tests after Gitflow
 ## Identity reload and clear
 
 Reload identity and Clear saved identity now confirm before discarding edited name/email fields. Failed native reads/writes preserve input; successful operations apply returned state once. A synchronous latch prevents duplicate calls, and completed operations do not notify the parent after unmount. Initial identity loading blocks departure and Reload until the read settles; failures allow a manual retry. TypeScript no-emit passed. TODO: dirty reload keep/discard, read failure retaining fields, dirty clear cancellation/failure, successful clear, repeated clicks, initial read failure/retry, and native shutdown during an identity operation. No developer-machine identity was modified.
+
+## External application operation coordination — 2026-12-02
+
+External Tools now registers its busy state with the shared Preferences departure guard. Editor/terminal launches and manual installed-editor refresh share the same synchronous operation latch. Refresh remains available without an open repository; launch still requires one. Completion callbacks ignore an unmounted panel. Existing screen controls/styles are unchanged.
+
+TODO: launch/refresh → attempt settings departure; rapid repeated refresh; launch failure and retry; unmount before completion; no-repository refresh; native macOS/Windows launch. Not executed in this batch.
