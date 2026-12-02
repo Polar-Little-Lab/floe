@@ -1,3 +1,6 @@
+import {RepositorySourceNavigation} from './ui/RepositorySourceNavigation';
+import {SettingField} from './ui/WorkspaceScreen';
+import './ui/repository-setup.css';
 import {readGeneralPreferences} from './generalPreferences';
 import { RecentRepositories } from './RecentRepositories';
 import { useEffect,useRef,useState } from 'react';
@@ -13,18 +16,23 @@ export function OpenRepositoryDialog({path,busy,waitingLong=false,error,onPath,o
  useEffect(()=>{if(!busy)input.current?.focus();},[busy]);
  const title=mode==='clone'?'Clone repository':mode==='create'?'Create repository':'Open repository';
  const disabled=busy||!path.trim()||(mode==='create'&&!branch.trim())||(mode==='clone'&&!url.trim());
- return <div className="modal-backdrop"><form className="modal" role="dialog" aria-modal="true" aria-label={title} onSubmit={e=>{e.preventDefault();if(disabled)return;if(mode==='create')onCreate?.(branch);else if(mode==='clone')onClone?.(url,cloneBranch);else onOpen();}}>
-  <div className="modal-header"><h2>{title}</h2><button type="button" disabled={busy} aria-label="Close open repository" data-modal-close onClick={onClose}><X size={18}/></button></div>
+ return <div className="modal-backdrop"><form className={`modal repository-setup${mode==='open'?' repository-open':''}`} role="dialog" aria-modal="true" aria-label={title} onSubmit={e=>{e.preventDefault();if(disabled)return;if(mode==='create')onCreate?.(branch);else if(mode==='clone')onClone?.(url,cloneBranch);else onOpen();}}>
+  <div className="modal-header"><h2>{mode==='clone'?'Clone a Repository':mode==='create'?'Initialize a Repository':title}</h2><button type="button" disabled={busy} aria-label="Close open repository" data-modal-close onClick={onClose}><X size={18}/></button></div>
   {(onCreate||onClone)&&<div className="segments"><button type="button" disabled={busy} aria-pressed={mode==='open'} onClick={()=>setMode('open')}>Open existing</button>{onCreate&&<button type="button" disabled={busy} aria-pressed={mode==='create'} onClick={()=>setMode('create')}>Create new</button>}{onClone&&<button type="button" disabled={busy} aria-pressed={mode==='clone'} onClick={()=>setMode('clone')}>Clone remote</button>}</div>}
-  {mode==='clone'&&<><label>Repository URL<input className="wide-input" aria-label="Clone URL" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="https://host/owner/repository.git" value={url} maxLength={2048} disabled={busy} onChange={e=>setUrl(e.target.value)}/></label><p className="history-base">HTTPS repositories. Do not include passwords or tokens in this URL. On macOS, enter credentials in the native confirmation. SSH is not available yet.</p></>}
-  <p>{mode==='open'?'Choose a local repository folder, or enter its full path.':'Enter a new folder path. Its parent folder must already exist.'}</p>
-  <input ref={input} autoFocus className="wide-input" aria-label="Repository path" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="/Users/name/project or C:\\Users\\name\\project" value={path} maxLength={4096} disabled={busy} onChange={e=>onPath(e.target.value)}/>
-  <p className="history-base">Use an absolute path. Quotes, ~ and environment variables are not expanded.</p>
-  {mode==='create'&&<><input className="wide-input" aria-label="Initial branch" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={branch} maxLength={200} disabled={busy} onChange={e=>setBranch(e.target.value)}/><p className="history-base">Existing paths are never overwritten. A failed creation may leave a folder for inspection.</p></>}
-  {mode==='clone'&&<><input className="wide-input" aria-label="Clone branch (optional)" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Default remote branch" value={cloneBranch} maxLength={200} disabled={busy} onChange={e=>setCloneBranch(e.target.value)}/><p className="history-base">Leave the branch blank to use the remote default. Existing paths are never overwritten. Worktrees requiring symlinks, submodules or attribute filters are not supported yet.</p></>}
+  <div className="repository-setup-body">{mode!=='open'&&<RepositorySourceNavigation mode={mode}/>}
+  <div className="repository-setup-content">
+  {mode!=='open'&&<h3>{mode==='clone'?'Clone a Repo':'Initialize a Repo'}</h3>}
+  <SettingField label={mode==='clone'?'Where to clone to':mode==='create'?'Initialize at':'Repository folder'} hint={mode==='open'?'Choose a local repository folder or enter its full path.':'Enter the full path of a new folder. Its parent folder must already exist.'}>
+   <input ref={input} autoFocus className="wide-input" aria-label="Repository path" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Absolute path to repository" value={path} maxLength={4096} disabled={busy} onChange={e=>onPath(e.target.value)}/>
+   {mode==='open'&&<button type="button" disabled={busy} onClick={onBrowse}><Folder size={16}/>Browse folders</button>}
+  </SettingField>
+  {mode==='clone'&&<SettingField label="URL" hint="HTTPS repositories. Do not include passwords or tokens in this URL. On macOS, enter credentials in the native confirmation. SSH is not available yet."><input className="wide-input" aria-label="Clone URL" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="https://host/owner/repository.git" value={url} maxLength={2048} disabled={busy} onChange={e=>setUrl(e.target.value)}/></SettingField>}
+  {mode==='create'&&<SettingField label="Default branch name" hint="Existing paths are never overwritten. A failed creation may leave a folder for inspection."><input className="wide-input" aria-label="Initial branch" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={branch} maxLength={200} disabled={busy} onChange={e=>setBranch(e.target.value)}/></SettingField>}
+  {mode==='clone'&&<SettingField label="Branch (optional)" hint="Leave blank to use the remote default. Existing paths are never overwritten. Worktrees requiring symlinks, submodules or attribute filters are not supported yet."><input className="wide-input" aria-label="Clone branch (optional)" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Default remote branch" value={cloneBranch} maxLength={200} disabled={busy} onChange={e=>setCloneBranch(e.target.value)}/></SettingField>}
+  <p className="history-base repository-path-note">Use an absolute path. Quotes, ~ and environment variables are not expanded.</p>
   {busy&&waitingLong&&<p role="status" className="readonly-note">저장소 작업 응답을 기다리고 있습니다. 폴더 선택·확인 창이 열려 있는지 확인하세요. macOS에서는 파일 접근 확인이 다른 창에 표시될 수 있습니다. 아직 완료되거나 취소된 상태가 아닙니다.</p>}
   {error&&<p role="alert" className="readonly-note">{error}</p>}
-  <div className="setting-row">{mode==='open'&&<button type="button" disabled={busy} onClick={onBrowse}><Folder size={16}/>Browse folders</button>}<button className="primary" disabled={disabled}>{busy?(mode==='clone'?'Cloning…':mode==='create'?'Creating…':'Opening…'):(mode==='clone'?'Clone repository':mode==='create'?'Create repository':'Open path')}</button></div>
+  <div className="repository-setup-actions"><button className="primary" disabled={disabled}>{busy?(mode==='clone'?'Cloning…':mode==='create'?'Creating…':'Opening…'):(mode==='clone'?'Clone repository':mode==='create'?'Create repository':'Open path')}</button></div>
   {recentWarning&&<p role="status" className="readonly-note">{recentWarning}</p>}
-  {mode==='open'&&onRecent&&onForget&&<RecentRepositories paths={recent} busy={busy} onOpen={onRecent} onForget={onForget}/>}</form></div>;
+  {mode==='open'&&onRecent&&onForget&&<RecentRepositories paths={recent} busy={busy} onOpen={onRecent} onForget={onForget}/>}</div></div></form></div>;
 }

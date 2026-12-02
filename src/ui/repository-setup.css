@@ -1,0 +1,27 @@
+/* Reference: live/028-clone-dialog.jpg and live/029-create-repo-dialog.jpg. */
+.modal.repository-setup{width:min(1000px,92vw);height:min(690px,86vh);max-height:86vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.repository-setup>.modal-header{padding:16px 20px;background:var(--toolbar);margin:0;border-bottom:1px solid var(--line);flex-shrink:0}
+.repository-setup>.modal-header h2{font-size:20px;font-weight:400;margin:0}
+.repository-setup>.segments{margin:0;padding:8px 16px;background:var(--toolbar);border-bottom:1px solid var(--line);flex-shrink:0;justify-content:flex-end}
+.repository-setup-body{display:flex;min-height:0;flex:1}
+.repository-source-navigation{width:250px;flex-shrink:0;background:var(--toolbar);border-right:1px solid var(--line);overflow:auto}
+.repository-source-navigation>div{display:flex;align-items:center;gap:12px;min-height:42px;padding:10px 14px;font-size:14px}
+.repository-source-navigation>div[aria-disabled=true]{color:var(--muted);cursor:default}
+.repository-source-current{background:var(--selected);color:var(--text)}
+.repository-setup-content{flex:1;min-width:0;overflow:auto;padding:14px 24px 24px}
+.repository-setup-content>h3{margin:0 0 22px;font-size:20px;font-weight:400}
+.repository-setup .settings-field{grid-template-columns:145px minmax(0,1fr);gap:16px;margin:16px 0}
+.repository-setup .settings-field-control>.wide-input{width:100%;padding:9px 12px}
+.repository-setup .settings-field-control>.history-base{font-size:11px;margin:7px 0;line-height:1.5}
+.repository-setup .settings-field-control>button{margin-top:8px}
+.repository-setup-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.repository-setup-actions>button{padding:9px 14px;border:1px solid var(--green);border-radius:3px}
+.repository-path-note{font-size:11px;margin-left:161px}
+.modal.repository-setup.repository-open{width:min(760px,92vw);height:auto;max-height:86vh}
+.repository-open .repository-setup-content{max-height:65vh}
+@media(max-width:850px){.repository-source-navigation{width:200px}.repository-setup-content{padding:14px 18px}.repository-setup .settings-field{grid-template-columns:115px minmax(0,1fr);gap:12px}.repository-path-note{margin-left:127px}}
+.repository-setup{position:relative}
+.repository-setup>.segments{position:absolute;top:18px;right:52px;padding:0;border:0;background:transparent}
+.repository-setup>.modal-header h2{padding-right:290px}
+.repository-setup .repository-path-note{margin-left:161px}
+@media(max-width:850px){.repository-setup .repository-path-note{margin-left:127px}}
