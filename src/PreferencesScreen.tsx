@@ -25,6 +25,7 @@ export function PreferencesScreen({initialPage='general',onClose,leaveGuard,gene
   setPage(result.page);setQuery('');
   requestAnimationFrame(()=>{
    const panel=contentRef.current?.querySelector<HTMLElement>(`[data-preference-page="${result.page}"]`);
+   if(result.page==='profiles'){panel?.querySelector<HTMLButtonElement>('[data-profile-open]')?.click();requestAnimationFrame(()=>{const input=Array.from(panel?.querySelectorAll<HTMLInputElement>('input[aria-label]')??[]).find(node=>node.getAttribute('aria-label')===result.label);input?.focus();});return;}
    const control=Array.from(panel?.querySelectorAll<HTMLElement>('[aria-label]')??[]).find(node=>node.getAttribute('aria-label')===result.label);
    const field=control?.closest<HTMLElement>('.settings-field')??control??Array.from(panel?.querySelectorAll<HTMLElement>('.settings-field')??[]).find(node=>node.querySelector('.settings-field-label')?.textContent===result.label);
    field?.scrollIntoView({block:'center'});

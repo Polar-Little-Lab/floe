@@ -69,3 +69,8 @@ Shared settings follow-up: SettingsSection supports inline/below/no divider vari
 - Compared live/014-preferences-editor.jpg and live/022-preferences-commit.jpg. Editor uses one label per checkbox, compact font/tab fields and shared settings actions. Existing diff preview/layout remains available.
 - Commit template uses the reference unruled heading, summary remaining-character indicator, full-width description and shared action row. Existing device-local save/draft semantics unchanged; unsupported original preferences are not advertised as implemented.
 - Browser preview inspected Editor; no preference saved. Native commit-template load/save and keyboard/overflow acceptance remain TODO.
+
+## 2026-12-03 profile screen reference batch
+- Compared official ccf369b95287 Profiles list, 258b74ac6704 Edit Profile, and 97a863df9a45 profile menu. Default identity now appears in a profile row and opens a compact Edit Profile dialog. Original local-only save/reload/clear API, optimistic revision checks, dirty-close and settings leave guards remain. No multi-profile/account/organization implementation is implied.
+- Top profile control opens a current-profile/signature menu and Manage profiles route. Preferences search for author fields opens the editor. Browser preview verified list/menu/editor navigation; desktop identity save/reload failure still TODO.
+- Shared floating PanelTools now portal inside its containing modal, preserving focus containment; Escape closes secondary menus before the parent dialog. Browser verified the profile menu Escape leaves Preferences open.

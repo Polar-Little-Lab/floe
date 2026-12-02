@@ -16,7 +16,7 @@ test('operation fields display escaped saved identity and allow use without a pr
  const html=renderToStaticMarkup(<Fields/>);expect(html).toContain('Default &lt;User&gt;');expect(html).toContain('default@example.invalid');expect(renderToStaticMarkup(<Fields saved={false}/>)).not.toContain('default@example.invalid');
 });
 test('identity persistence is unavailable in browser preview and never claims to update Git config',()=>{
- const html=renderToStaticMarkup(<IdentitySettingsPanel onSaved={()=>{}}/>);expect(html).toContain('Available in the desktop app');expect(html).toContain('Git configuration is unchanged');expect(html).toContain('disabled="">Save identity');
+ const html=renderToStaticMarkup(<IdentitySettingsPanel onSaved={()=>{}}/>);expect(html).toContain('Available in the desktop app');expect(html).toContain('Git configuration is unchanged');expect(html).toContain('disabled="">Clear saved identity');expect(html).toContain('disabled="">Reload identity');expect(html).not.toContain('Save Changes');
 });
 
 test('repository identity overrides app defaults; damaged partial identity never silently falls back',()=>{

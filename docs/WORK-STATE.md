@@ -35,15 +35,17 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 223d0c2 conflict-editor batch: shared A/B/Output surface for existing Merge/Replay read and draft-save routes; dirty text guard, optional ancestor, truthful nontext/partial states. live/027 reference, synthetic preview only.
 
-- Current file-content batch: shared navigation toolbar across Diff/File View/Blame, compact copy/find/line tools, adaptive wrapped toolbar height; 480px synthetic presentation check.
+- f736492 file-content batch: shared navigation toolbar across Diff/File View/Blame, compact copy/find/line tools, adaptive wrapped toolbar height; 480px synthetic presentation check.
+
+- Current Profiles batch: reference default profile table/editor + current-profile dropdown connected to existing local identity operations; modal-safe floating menus and Escape priority. Native identity writes not rerun.
 
 ## Evidence and live processes
-- Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.
+- Frontend consolidated suite after Profiles/File View/conflict-editor batches: **226 tests / 63 files passed**; TypeScript passed. No local package build.
 - Browser preview compared General, UI Customization, Integrations, External Tools, Launchpad, commit menu, branch tree and New Tab. New Tab → Integrations → close retains Home; Cmd+T works in preview. Branch filter exposes collapsed folder and clearing restores its collapse state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.
 - Grouped CI **46917525373** at **bc91de8** completed successfully on macOS and Windows. Later screen batches are not covered by this SHA.
-- CI **46923984230** at **0946d08** was cancelled automatically by a later main push (workflow concurrency cancel-in-progress). Latest push run **46925686584** at **94c4876** was pending; poll it, do not dispatch duplicates. Accumulate further local UI batches before the next push.
+- CI **46923984230** at **0946d08** was cancelled automatically by a later main push (workflow concurrency cancel-in-progress). Latest push run **46925686584** at **94c4876** has macOS success and Windows running; poll it, do not dispatch duplicates. Accumulate further local UI batches before the next push.
 - Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently Preferences. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
 - Installed native app is older one-time local build at 1564349, ad hoc signed. Latest source is not installed.
 

@@ -1,0 +1,9 @@
+.profile-menu{flex-shrink:0;font-size:12px;padding-right:7px}
+.profile-menu-trigger{display:flex;align-items:center;gap:6px;padding:0 5px;white-space:nowrap;height:35px}
+.profile-menu-content{width:245px;text-align:left;font-size:12px}
+.profile-menu-content>h3{font-size:12px;font-weight:600;margin:0;padding:9px 12px;border-bottom:1px solid var(--line)}
+.profile-menu-selected{display:flex;align-items:center;gap:8px;margin:12px;padding:8px;background:var(--input);border-radius:3px}
+.profile-menu-selected>svg:last-child{margin-left:auto}
+.profile-menu-content>small{display:block;margin:10px 12px 4px;color:var(--muted);font-size:11px}
+.profile-menu-content>p{margin:0 12px 12px;line-height:1.6;overflow-wrap:anywhere}
+.profile-menu-content>button{gap:10px;border-top:1px solid var(--line);border-radius:0;padding:10px 12px}

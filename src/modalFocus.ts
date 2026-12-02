@@ -101,6 +101,11 @@ export function installModalFocus(root:HTMLElement,canDismiss:()=>boolean=()=>tr
    controls[next].focus();
   }else if(event.key==='Escape'){
    event.preventDefault();event.stopImmediatePropagation();
+   // Secondary menus belong to the active dialog; Escape closes the menu first.
+   const target=event.target instanceof Element?event.target:null;
+   const content=target?.closest<HTMLElement>('.panel-tools-content');
+   const disclosure=target?.closest<HTMLDetailsElement>('details.panel-tools[open]')??(content?Array.from(active.querySelectorAll<HTMLDetailsElement>('details.panel-tools[open]')).find(details=>details.querySelector('summary')?.getAttribute('aria-controls')===content.id):null);
+   if(disclosure){disclosure.open=false;disclosure.querySelector('summary')?.focus();return;}
    if(canDismiss())Array.from(active.querySelectorAll<HTMLElement>('[data-modal-close]')).find(available)?.click();
   }else if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
    event.preventDefault();event.stopImmediatePropagation();
