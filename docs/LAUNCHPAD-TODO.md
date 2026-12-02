@@ -381,3 +381,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## Light-theme screen pass (2026-12-03)
 - Actual Vite app: UI Customization → Light → Launchpad → View Settings checked. Found white GitHub service marks disappearing on light panels; shared ProviderIcon now marks monochrome assets and the light adapter darkens them. Verified visible marks after reload. Returned preview to Dark.
 - Screenshots: /tmp/floe-light-preferences-fidelity.png, /tmp/floe-light-launchpad-fidelity.png. Browser/native-unavailable state is explicit; this does not validate native APIs.
+
+## Pull / Fetch menu (2026-12-03)
+- official/035c981a3a21-fetch-menu-2025_2x.png: radio rows, selected green band, toolbar-aligned dropdown. Shared PanelTools now supports opt-in close-on-change; Pull retains existing mode persistence and repository-settings option.
+- Actual preview verified menu layout and outside-click dismissal when opening commit search. Shared label column styling initially stacked radio/text; scoped row layout corrected and visually rechecked. TypeScript passed. Native operation semantics are unchanged and not rerun.
