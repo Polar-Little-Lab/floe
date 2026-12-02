@@ -354,3 +354,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Compared official/60bf00d3402f-giflow-panel and f0c2daa4767f-finish-release captures. Gitflow is positioned beside the sidebar with shared arrow mark, Start/Finish button grids and focused finish form. Existing target plan is retained in Review merge targets; reload/preferences move to shared tools. All readiness, signing/identity, tag reuse, dirty-tree, recovery and retry gates are unchanged.
 - Shared configuration predicate fixes sidebar/panel disagreement about absent branch names/prefixes. Unconfigured (both main/develop absent) and demo Gitflow sections are hidden; existing preferences/Actions entry remains. Incomplete or warning configurations still expose Configure.
 - Synthetic browser preview checked initial and release-finish forms. No start/finish operation executed. Native anchoring at alternate window widths and actual retry/finish flows remain TODO. TypeScript passed.
+
+## Changed-file tree fidelity (2026-12-03)
+- Reference: live/036-commit-options.jpg. Shared Expand All / Collapse All control in working and committed file trees; hover/focus folder staging actions. Collapsed working-file groups release their height instead of leaving empty space. Selection menu floats outside clipped list.
+- Preview: tree → collapse folders → collapsed Unstaged group visibly removed rows and reclaimed its space. TypeScript passed. Native stage/unstage is unchanged and not rerun in this presentation batch.

@@ -41,7 +41,7 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - b117ea9 Repository Management batch: existing named workspaces in colored groups with local-open, Launchpad tasks and link-management routes. Reference official/3c6705142e1f; synthetic UI evidence only.
 
-- Current Gitflow batch: sidebar-anchored Start/Finish reference panel, focused finish form, shared configuration predicate and icon; existing operation guards retained. Synthetic form preview only.
+- 318e3db Gitflow batch: sidebar-anchored Start/Finish reference panel, focused finish form, shared configuration predicate and icon; existing operation guards retained. Synthetic form preview only.
 
 ## Evidence and live processes
 - Frontend consolidated suite after Profiles/File View/conflict-editor batches: **226 tests / 63 files passed**; TypeScript passed. No local package build.
@@ -49,8 +49,8 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.
 - Grouped CI **46917525373** at **bc91de8** completed successfully on macOS and Windows. Later screen batches are not covered by this SHA.
-- CI **46923984230** at **0946d08** was cancelled automatically by a later main push (workflow concurrency cancel-in-progress). Latest push run **46925686584** at **94c4876** has macOS success and Windows running; poll it, do not dispatch duplicates. Accumulate further local UI batches before the next push.
-- Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently Preferences. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
+- CI **46923984230** at **0946d08** was cancelled automatically by a later main push (workflow concurrency cancel-in-progress). Latest push run **46925686584** at **94c4876** completed successfully on macOS and Windows. Later local UI batches await the next grouped push.
+- Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently working-file tree. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
 - Installed native app is older one-time local build at 1564349, ad hoc signed. Latest source is not installed.
 
 ## Remaining limits and work
