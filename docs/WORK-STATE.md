@@ -15,7 +15,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 - bc91de8: shared settings divider variants, input/preview rows and action groups across General/UI/Gitflow/signing.
 - e94cfa5 New Tab batch: + / Actions / Cmd-Ctrl-T opens reference repository home; shared Open/Clone/Create actions, recent rows, integration/settings resources. Settings round-trip retains Home; successful repository activation exits. Underlying repo controls inert; no native feature added.
 
-- Current repository panel batch: shared PanelTools, compact commit details/metadata/actions, collapsed working-file groups and selection/filter tools, graph selection entry via Graph options and conditional paging. Reference live/002 and 005.
+- 6f8ba58 repository panel batch: shared PanelTools, compact commit details/metadata/actions, collapsed working-file groups and selection/filter tools, graph selection entry via Graph options and conditional paging. Reference live/002 and 005.
+
+- Current toolbar/settings batch: BranchSwitcher matches live/025 with search/current highlight and existing checkout; compact Editor and Commit preferences from live/014 and 022.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **224 tests / 63 files passed**; TypeScript passed. No local package build.

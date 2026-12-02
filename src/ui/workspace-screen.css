@@ -221,3 +221,4 @@
 .preferences-screen .settings-field{margin:18px 0}
 .preferences-screen .settings-field-control>select,.preferences-screen .settings-field-control>input:not([type=checkbox]),.preferences-screen .settings-control-row>input{padding:6px 12px}
 .preferences-screen .settings-section>.history-base{font-size:13px;line-height:1.5}
+.settings-counted-input{position:relative;max-width:300px}.settings-counted-input>input{width:100%;padding-right:38px!important}.settings-counted-input>span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none}.preferences-screen [data-preference-page="editor"] .settings-field-control>input[type="checkbox"]{margin-top:6px}.preferences-screen [data-preference-page="commit"] fieldset{margin:0;padding:0;border:0}.preferences-screen [data-preference-page="commit"] textarea.wide-input{max-width:100%;width:100%;min-height:160px}

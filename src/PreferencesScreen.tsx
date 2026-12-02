@@ -3,7 +3,7 @@ import {ProfileAvatar} from './ui/ProfileAvatar';
 import {PreferencesDrafts,type PreferencesLeaveGuard} from './ui/PreferencesDrafts';
 import {findPreferences,type PreferenceSearchResult} from './preferenceSearch';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowLeft,Settings,Users,Pencil,Columns3,Keyboard,Bell,Sparkles,FileText,Terminal,FlaskConical} from './OriginalIcons';
+import {ArrowLeft,Settings,Users,GitCommitHorizontal,Columns3,Keyboard,Bell,Sparkles,FileText,Terminal,FlaskConical} from './OriginalIcons';
 import {ScreenNavigation,WorkspaceScreen} from './ui/WorkspaceScreen';
 export type PreferencesPage='general'|'profiles'|'ui'|'editor'|'shortcuts'|'notifications'|'commit'|'external'|'gitflow'|'integrations'|'lfs'|'signing';
 type Page=PreferencesPage;
@@ -32,7 +32,7 @@ export function PreferencesScreen({initialPage='general',onClose,leaveGuard,gene
    target?.focus({preventScroll:true});
   });
  };
- const repositoryPages=[...(gitflow?[{id:'gitflow' as const,label:'Gitflow',icon:<Columns3 size={19}/>}]:[]),{id:'commit' as const,label:'Commit',icon:<Pencil size={19}/>},...(lfs?[{id:'lfs' as const,label:'LFS',icon:<FileText size={19}/>}]:[])];
+ const repositoryPages=[...(gitflow?[{id:'gitflow' as const,label:'Gitflow',icon:<Columns3 size={19}/>}]:[]),{id:'commit' as const,label:'Commit',icon:<GitCommitHorizontal size={19}/>},...(lfs?[{id:'lfs' as const,label:'LFS',icon:<FileText size={19}/>}]:[])];
  const visibleRepositoryPages=repositoryPages.filter(item=>item.label.toLowerCase().includes(query.toLowerCase()));
  // Preserve original category positions even where the settings surface is not implemented.
  const navigationItems:{id:string;label:string;icon:ReactNode;disabled?:boolean;unavailableReason?:string}[]=[

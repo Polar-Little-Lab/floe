@@ -293,3 +293,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Graph paging row only shows when paging/search has context; commit selection opens through Graph options rather than a permanent extra row.
 - TypeScript and consolidated frontend 224 tests / 63 files passed. Browser demo confirmed Commit actions open/Escape close, View Changes return, group collapse/expand, filter application/clear. Screenshots /tmp/floe-commit-details-fidelity.png and /tmp/floe-working-changes-fidelity.png (ephemeral).
 - TODO: actual changed commit files, native selection mutations, light theme and narrow-pane overflow; demo does not prove native operations.
+
+## 2026-12-03 toolbar branch picker
+- Compared live/025-branch-picker.jpg. Toolbar branch label now opens a searchable dropdown with current branch highlight; existing checkout and current-commit navigation are wired. Sidebar entry remains available.
+- Preview verified search filtering and Escape restores trigger focus. Demo checkout stays disabled. Native dirty/worktree-occupied checkout acceptance remains TODO.
