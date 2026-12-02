@@ -1,0 +1,24 @@
+/* GitKraken New Tab: live/001-new-tab.jpg. Uses actual local repository and settings routes. */
+.repository-home-screen{background:var(--canvas)}
+.repository-home-screen .screen-content{padding:42px 7% 40px}
+.repository-home-columns{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);min-height:100%;gap:36px}
+.repository-home-columns>section{min-width:0}
+.repository-home-columns h1,.repository-home-columns h2{font-size:21px;font-weight:400;margin:0 0 20px}
+.repository-start-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.repository-home-screen .repository-start-actions{margin:0 0 22px}
+.repository-home-screen .repository-start-actions>button,.repository-home-connect{padding:10px 14px;border:1px solid var(--line);background:var(--panel);border-radius:3px;font-size:18px;gap:10px}
+.repository-home-columns>section>h2{font-size:15px;margin-bottom:4px}
+.repository-home-columns>aside{border-left:1px solid var(--line);padding-left:24px}
+.repository-home-columns>aside>p{font-size:15px;line-height:1.5;margin:20px 0 12px}
+.repository-home-columns h3{font-size:15px;font-weight:400;margin:24px 0 4px}
+.repository-home-link{display:block;color:var(--accent);padding:3px 0;font-size:15px}
+.repository-home-recents .reference-item{height:auto;min-height:30px}
+.repository-home-recents .reference-current,.repository-home-recents .reference-item-select>svg{display:none}
+.repository-home-recents .reference-item-name{display:flex;gap:14px;align-items:center;color:var(--accent);font-size:15px;font-weight:600;min-width:0}
+.repository-home-recents .reference-item-description{font-size:13px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repository-home-recents .reference-item-more{opacity:0}
+.repository-home-recents .reference-item:hover .reference-item-more,.repository-home-recents .reference-item:focus-within .reference-item-more{opacity:1}
+@media(max-width:1000px){.repository-home-screen .screen-content{padding:32px 5%}.repository-home-columns{gap:24px;grid-template-columns:minmax(0,3fr) minmax(240px,2fr)}.repository-home-recents .reference-item-name{align-items:flex-start;flex-direction:column;gap:2px}.repository-home-recents .reference-item{margin-bottom:8px}}
+
+.repository-tab.top-tab{display:flex;align-items:center}
+.repository-tab>button:last-child{min-width:20px;justify-content:center}

@@ -1,3 +1,4 @@
+import {RepositoryStartActions} from './ui/RepositoryStartActions';
 import {ProviderIntegrationNavigation} from './ui/ProviderServiceStrip';
 import {LaunchpadSearchField} from './ui/LaunchpadSearchField';
 import {TaskGroupProvider,TaskGroupControls} from './ui/TaskGroup';
@@ -12,7 +13,7 @@ import {useEffect,useState} from 'react';
 import {RepositoryListSection} from './ui/RepositoryListSection';
 const PIN_KEY='branchdesk.repository-pins.v1';
 function readPins():string[]{try{const value=JSON.parse(localStorage.getItem(PIN_KEY)??'[]');return Array.isArray(value)?[...new Set(value.filter((path):path is string=>typeof path==='string'&&path.length>0&&path.length<=32768&&!path.includes('\0')))].slice(0,50):[];}catch{return [];}}
-import {Folder,GitBranch,Plus,Rocket} from './OriginalIcons';
+import {GitBranch,Plus,Rocket} from './OriginalIcons';
 import type {RepositoryTab} from './RepositoryTabs';
 type LaunchpadProps={viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:LaunchpadTaskView;onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
 export function Launchpad(props:LaunchpadProps){return <ProviderNavigation leaveGuard={props.leaveGuard}><LaunchpadContent {...props}/></ProviderNavigation>;}
@@ -42,7 +43,7 @@ function LaunchpadContent({viewRequest,initialView,suggestions=[],initialReposit
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
  const matches=(value:string)=>terms.every(term=>value.toLocaleLowerCase().includes(term));
  const repositories=({onNewWorkspace,workspaceDisabled}:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=><TaskGroupProvider>
-  <div className="launchpad-repository-actions"><button disabled={busy} onClick={()=>leave(()=>onStart('open'))}><Folder size={16}/>Browse</button><button disabled={busy} onClick={()=>leave(()=>onStart('clone'))}><GitBranch size={16}/>Clone</button><button disabled={busy} onClick={()=>leave(()=>onStart('create'))}><Plus size={16}/>Init</button><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button></div>
+  <div className="launchpad-repository-actions"><RepositoryStartActions busy={busy} openLabel="Browse" createLabel="Init" onStart={mode=>leave(()=>onStart(mode))}/><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button></div>
   <div className="setting-row"><TaskGroupControls/><LaunchpadSearchField label="Filter repositories" placeholder="Search repository name or path" value={query} onChange={setQuery}/></div>
   <RepositoryListSection title="Open repositories" busy={busy} empty={tabs.length?'No open repositories match your search.':'No repositories are open.'} items={tabs.filter(t=>matches(t.name+' '+(pathFor(t.repoId)??''))).sort((a,b)=>alphabetical?a.name.localeCompare(b.name):0).map(t=>{const path=pathFor(t.repoId);return {id:t.repoId,name:t.name,path,pinned:path?pins.includes(path):false,onOpen:()=>selectRepository(t.repoId),onPin:path?()=>togglePin(path):undefined,onClose:onCloseRepository?()=>leave(()=>onCloseRepository(t.repoId)):undefined};})}/>
   {pathWarning&&<p role="status">{pathWarning}</p>}
