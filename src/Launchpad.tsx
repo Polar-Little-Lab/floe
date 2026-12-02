@@ -1,7 +1,7 @@
 import {ProviderIntegrationNavigation} from './ui/ProviderServiceStrip';
 import {LaunchpadSearchField} from './ui/LaunchpadSearchField';
 import {TaskGroupProvider,TaskGroupControls} from './ui/TaskGroup';
-import {ProviderNavigation,useProviderNavigation} from './ProviderNavigation';
+import {ProviderNavigation,useProviderNavigation,type ProviderLeaveGuard} from './ProviderNavigation';
 import {LaunchpadRepositoryScope,type RepositorySuggestion} from './launchpadRepositoryScope';
 import {api} from './api';
 import type {OpenRepositoryPath} from './workspaceWips';
@@ -14,8 +14,8 @@ const PIN_KEY='branchdesk.repository-pins.v1';
 function readPins():string[]{try{const value=JSON.parse(localStorage.getItem(PIN_KEY)??'[]');return Array.isArray(value)?[...new Set(value.filter((path):path is string=>typeof path==='string'&&path.length>0&&path.length<=32768&&!path.includes('\0')))].slice(0,50):[];}catch{return [];}}
 import {Folder,GitBranch,Plus,Rocket} from './OriginalIcons';
 import type {RepositoryTab} from './RepositoryTabs';
-type LaunchpadProps={initialView?:'issues';onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
-export function Launchpad(props:LaunchpadProps){return <ProviderNavigation><LaunchpadContent {...props}/></ProviderNavigation>;}
+type LaunchpadProps={leaveGuard?:ProviderLeaveGuard;initialView?:'issues';onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
+export function Launchpad(props:LaunchpadProps){return <ProviderNavigation leaveGuard={props.leaveGuard}><LaunchpadContent {...props}/></ProviderNavigation>;}
 function LaunchpadContent({initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
  const navigation=useProviderNavigation();
  const leave=(action:()=>void)=>{if(!busy)navigation?.request(action);};
