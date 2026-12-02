@@ -10,3 +10,13 @@
 .commit-context-menu.without-heading .commit-context-close:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
 .commit-context-menu [role=menuitem]{line-height:1.35}
 .commit-context-menu [role=menuitem]:disabled{color:var(--muted)}
+
+/* Expanded local references occupy the sidebar body as in live/033-expanded-sidebar.jpg. */
+.sidebar{display:flex;flex-direction:column;overflow:hidden}
+.sidebar-modes{flex-shrink:0}
+#sidebar-content:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+#sidebar-content>.viewing,#sidebar-content>.sidebar-filter,#sidebar-content>.reference-filter-tools{flex-shrink:0}
+.side-groups{display:flex;flex-direction:column;flex:1 0 auto}
+.side-groups>section{flex-shrink:0}
+.side-groups>.local-reference-group.expanded{flex:1 0 auto}
+.reference-tree .reference-folder-heading{justify-content:flex-start}

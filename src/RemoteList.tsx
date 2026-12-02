@@ -1,3 +1,4 @@
+import {ReferenceTree} from './ui/ReferenceTree';
 import {useState} from 'react';
 import {referenceMatcher} from './referenceFilter';
 import type {RemoteInfo} from './types';
@@ -21,10 +22,10 @@ export function RemoteList({remotes,allowUnloaded=false,visibleOids=[],busy=fals
     action('Prune remote',onPrune),action('Set remote HEAD…',onHead),action('Fetch tag settings…',onTagPolicy),action('Check connection…',onInspect),
     {label:'Remote details…',disabled:busy,action:()=>setDetails(remote.name)}
    ]}/>
-   {expanded&&<div className="remote-tree-branches">{branches.map(b=>b.symbolicTarget?<div className="remote-symbolic" key={b.name}>{b.name} → {b.symbolicTarget}</div>:<ReferenceRow key={b.name} label={b.name} icon={<GitBranch size={13}/>} accessibleLabel={`View remote branch ${remote.name}/${b.name}`} title={b.oid&&(allowUnloaded||visible.has(b.oid))?'View remote commit':'Commit is outside the loaded graph'} disabled={busy||!onSelect||!b.oid||(!allowUnloaded&&!visible.has(b.oid))} busy={busy} onSelect={()=>{if(b.oid)onSelect?.(b.oid);}} menuLabel={`Remote branch actions ${remote.name}/${b.name}`} actions={[
+   {expanded&&<div className="remote-tree-branches">{<ReferenceTree items={branches} filtering={!!filter.trim()} renderRow={(b,label)=>b.symbolicTarget?<div className="remote-symbolic" key={b.name}>{b.name} → {b.symbolicTarget}</div>:<ReferenceRow key={b.name} label={label} icon={<GitBranch size={13}/>} accessibleLabel={`View remote branch ${remote.name}/${b.name}`} title={b.oid&&(allowUnloaded||visible.has(b.oid))?'View remote commit':'Commit is outside the loaded graph'} disabled={busy||!onSelect||!b.oid||(!allowUnloaded&&!visible.has(b.oid))} busy={busy} onSelect={()=>{if(b.oid)onSelect?.(b.oid);}} menuLabel={`Remote branch actions ${remote.name}/${b.name}`} actions={[
     {label:'Create local branch…',disabled:busy||!onCreateBranch||!b.oid||b.name==='HEAD',action:()=>{if(b.oid)onCreateBranch?.(remote.name,b.name,b.oid);}},
     {label:'Rebase current branch onto this…',disabled:busy||!onRebase||!b.oid||b.name==='HEAD',action:()=>onRebase?.(`remote:refs/remotes/${remote.name}/${b.name}`)}
-   ]}/>)}</div>}
+   ]}/>}/>}</div>}
   </section>;
  })}
  {detail&&<div className="modal-backdrop"><section className="modal remote-details" role="dialog" aria-modal="true" aria-label={`Remote details ${detail.name}`}><header className="modal-header"><h2>{detail.name}</h2><button data-modal-close aria-label="Close remote details" disabled={busy} onClick={()=>setDetails(null)}><X size={18}/></button></header>
