@@ -1,0 +1,18 @@
+/* official/3734213e708e-diff-2-commits-2025.png: editor left, selected commits/files right. */
+.commit-comparison-screen{inset:92px 0 24px;background:var(--canvas)}
+.commit-comparison-screen>.screen-main>.screen-heading{padding:8px 12px;min-height:36px;background:var(--panel);border-bottom:1px solid var(--line)}
+.commit-comparison-screen .screen-heading h1{font-size:13px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.commit-comparison-screen .screen-actions>button{padding:0 4px}
+.commit-comparison-screen>.screen-main>.screen-content{padding:0;overflow:hidden}
+.commit-comparison-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);height:100%;min-height:0}
+.comparison-editor{min-width:0;min-height:0;display:flex;overflow:hidden}
+.comparison-editor>.file-content-view,.comparison-editor>.diff-workspace{flex:1;min-height:0;min-width:0}
+.comparison-placeholder{display:flex;align-items:center;justify-content:center;width:100%;padding:24px;color:var(--muted);font-size:13px;text-align:center}
+.comparison-details{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-width:0;padding:0 10px 16px;font-size:12px}
+.comparison-selection-heading{text-align:center;border-bottom:1px solid var(--line);padding:9px;margin:0 -10px;font-size:11px}
+.comparison-details>h3{font-weight:400;font-size:14px;margin:14px 0 8px}
+.comparison-revision{display:flex;gap:8px;align-items:center;padding:8px;margin:4px 0;background:var(--toolbar)}
+.comparison-revision>span{font-size:9px;color:var(--muted);min-width:30px}.comparison-revision>div{flex:1;min-width:0}.comparison-revision strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:400}.comparison-revision small{display:block;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.comparison-revision>code{font-size:10px}
+.comparison-range,.comparison-scope{margin:10px 0;color:var(--muted);font-size:11px}.comparison-range summary,.comparison-scope summary{cursor:pointer}.comparison-range .compare-selectors{margin-top:8px;gap:8px}.comparison-range .compare-selectors label{flex-basis:100%;min-width:0}.comparison-range select{padding:5px;font-size:11px}.comparison-range button{padding:4px 10px}.comparison-range button[type=submit],.comparison-range button:not([type]){background:var(--selected)}
+.comparison-file-count{margin:16px 0 7px}.comparison-details>nav>.commit-file-tools{padding-left:0;padding-right:0}.comparison-details .diff-file-navigation{border:0;border-top:1px solid var(--line);margin-top:10px;padding:6px 0}.comparison-details .comparison-history{gap:6px}.comparison-details .comparison-copy-revisions button{padding:4px;border:1px solid var(--line);font-size:10px}
+@media(max-width:850px){.commit-comparison-layout{grid-template-columns:minmax(0,1fr) 280px}}

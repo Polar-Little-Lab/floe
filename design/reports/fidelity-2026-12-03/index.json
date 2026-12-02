@@ -178,5 +178,15 @@
     "file": "stash-compose.png",
     "evidence": "actual Vite app preview",
     "nativeAcceptance": false
+  },
+  {
+    "file": "tag-menu.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "commit-comparison.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
