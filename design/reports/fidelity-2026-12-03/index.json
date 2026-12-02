@@ -193,5 +193,10 @@
     "file": "submodule-sidebar.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "replay-sequence.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
