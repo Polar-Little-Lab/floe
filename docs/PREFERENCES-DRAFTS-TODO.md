@@ -74,3 +74,8 @@ Shared settings follow-up: SettingsSection supports inline/below/no divider vari
 - Compared official ccf369b95287 Profiles list, 258b74ac6704 Edit Profile, and 97a863df9a45 profile menu. Default identity now appears in a profile row and opens a compact Edit Profile dialog. Original local-only save/reload/clear API, optimistic revision checks, dirty-close and settings leave guards remain. No multi-profile/account/organization implementation is implied.
 - Top profile control opens a current-profile/signature menu and Manage profiles route. Preferences search for author fields opens the editor. Browser preview verified list/menu/editor navigation; desktop identity save/reload failure still TODO.
 - Shared floating PanelTools now portal inside its containing modal, preserving focus containment; Escape closes secondary menus before the parent dialog. Browser verified the profile menu Escape leaves Preferences open.
+
+## LFS reference layout (2026-12-03)
+- official/f71c8292b57c-lfs-tracking-patterns-2025_2x.png: stacked New Pattern input/add action, attributes disclosure and aligned pattern list. Shared SettingsSection/SettingField retained. Remove buttons appear on hover/focus.
+- Existing pattern draft guard, digest check and whole-file mutation path unchanged; explanatory limitations remain in About tracking patterns. No unsupported Initialize LFS action added.
+- TypeScript passed; actual Vite Settings→LFS layout checked in native-unavailable preview. Native add/remove/list refresh and conflict/error acceptance remain TODO.
