@@ -423,3 +423,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 remote branch menu connections
 - Extended the shared reference menu composition to remote branches: existing Merge/Rebase preview, local branch creation, comparison and copy actions. Current and target branch names are explicit. Backend merge::reference_name was checked to accept the existing remote:refs/remotes contract; no backend changes.
 - Synthetic browser fixture confirmed Merge passes remote:refs/remotes/origin/feature/navigation intact (including nested branch name). Native preview/apply and stale refs remain TODO. Temporary fixture removed; screenshot is synthetic.
+
+### 2026-12-03 repository tab menu
+- Reference: official/88e143959680-repository-alias.png. Right-click/keyboard tab menu exposes Close tab / Close other tabs / Close tabs to the right using the shared menu. Unsupported alias action is not added. Portal rendering avoids the tab-strip overflow boundary.
+- Existing per-repository draft persistence and close API are composed for multiple tabs: save all requested drafts first, switch active repository only if it is closing, then close sequentially; report each successful close so a partial failure leaves remaining tabs available. Existing dirty confirmation now names the number of tabs.
+- Synthetic browser fixture verified only right-hand handle c was requested/removed. Added failure-path tests for save failure preventing all closes, partial close failure, and keeping the active repository unchanged when background tabs close. TODO native close/reopen draft recovery and OS restart; fixture removed.

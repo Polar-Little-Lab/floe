@@ -213,5 +213,10 @@
     "file": "remote-branch-menu.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "repository-tab-menu.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
