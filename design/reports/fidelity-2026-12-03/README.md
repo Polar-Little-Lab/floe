@@ -15,3 +15,5 @@ These files are developer evidence only. They are outside Vite public/src inputs
 - `provider-comments.png`: synthetic comment cards and connected edit menu; no provider write.
 
 - `repository-management.png`: actual top-folder → management navigation. `repository-list.png`: synthetic populated rows, existing close callback only.
+
+- `commit-files.png`: synthetic revision file list with status totals; existing selection callback.

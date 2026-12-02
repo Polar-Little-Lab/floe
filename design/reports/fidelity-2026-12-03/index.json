@@ -248,5 +248,10 @@
     "file": "repository-list.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "commit-files.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]
