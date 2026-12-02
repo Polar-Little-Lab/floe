@@ -206,3 +206,7 @@ Grouped validation after sidebar/Actions/parent-navigation/Escape wiring: TypeSc
 ## Repository Actions entry parity
 
 Actions now exposes Clone and Init through the existing repository dialog, matching the observed GitKraken searchable command entry (live/011-command-palette.jpg). Native requirements and busy gates are retained. The existing Open command and toolbar repository picker now use the Launchpad departure guard too, closing the remaining known open-dialog bypasses. TODO: command search/keyboard selection, Clone versus Init dialog mode, cancel returns without a repository mutation, dirty provider draft Keep/Discard and one confirmation only, native clone/init acceptance. No new backend or local build.
+
+## Atomic repository dialog mode handoff
+
+Open/Clone/Init now pass the requested mode into the existing dialog-opening function, which applies mode only after Preferences departure approval. Previously deferred approval could reset a requested Clone/Init back to Open, while cancellation could still alter mode. Launchpad Browse/Clone/Init retains the underlying Launchpad until a repository actually opens, so dialog cancellation returns to its previous view. Active native operations block opening. TODO: dirty Preferences → Clone/Init → Keep (no dialog/mode change), Discard (correct requested mode); Launchpad dialog cancel retains search/view; successful open switches to repository; native cancellation/error does not claim success. TypeScript/diff check only; no build.
