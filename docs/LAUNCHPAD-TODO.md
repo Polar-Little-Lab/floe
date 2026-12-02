@@ -188,3 +188,7 @@ The existing ISSUES sidebar control now opens the implemented Launchpad Issues v
 ## Actions settings entry points
 
 Existing Integrations, Commit Signing, LFS tracking, Commit, Profiles and Keyboard Shortcuts pages are searchable from the shared Actions palette. Each routes through showPreferences and its existing leave/draft guard; opening settings does not execute writes or relax repository capability checks. Reference inspected: live/011-command-palette.jpg (searchable Actions entry). TODO: keyboard search/Enter for each category, busy disabled commands, draft discard/keep navigation, no-repository guidance. No new provider or Git backend capability.
+
+## Respect handled navigation keys
+
+The application-wide shortcut listener now ignores default-prevented events. A nested editor/dialog that handles Escape or another shortcut must not also trigger the global dismissal/navigation path, which clears Launchpad and repository panels. Existing composition handling is retained. TODO: nested command/filter/editor Escape preserves underlying screen, unhandled Escape still dismisses intended screen, IME and global shortcuts. Generic settings entry still unmounts Launchpad; only the explicit integration handoff currently retains it. A full parent/provider navigation guard is required before broadening that transition safely.
