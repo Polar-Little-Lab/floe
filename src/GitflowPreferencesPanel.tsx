@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Snapshot,Action} from './types';
 import {validDefaultBranch} from './generalPreferences';
 import {api,type GitflowSettings} from './api';
-import {SettingsSection,SettingField} from './ui/WorkspaceScreen';
+import {SettingsSection,SettingField,SettingsActions} from './ui/WorkspaceScreen';
 type Configuration=Extract<Action,{kind:'setGitflowConfiguration'}>['configuration'];
 const defaults:Configuration={main:'main',develop:'develop',feature:'feature/',release:'release/',hotfix:'hotfix/',versionTag:''};
 export function GitflowPreferencesPanel({repoId,available,onMutate,onOpen,onRun}:{repoId:string;available:boolean;onOpen?:()=>void;onRun:(task:()=>Promise<void>)=>Promise<void>;onMutate:(snapshot:Snapshot,action:Action)=>Promise<Snapshot>}){
@@ -42,8 +42,8 @@ export function GitflowPreferencesPanel({repoId,available,onMutate,onOpen,onRun}
  return <section aria-label="Gitflow preferences">
   {confirmReload&&<DiscardDraftDialog title="Discard unsaved Gitflow settings?" description="Reload the saved Gitflow configuration and discard changes in these fields. Completed Git operations are retained." onCancel={()=>setConfirmReload(false)} onDiscard={()=>{setConfirmReload(false);void load();}}/>}
   {!available&&<p>Open a repository to inspect Gitflow settings.</p>}
-  <SettingsSection title="Branches">{field('main','Main/Master')}{field('develop','Develop')}</SettingsSection>
-  <SettingsSection title="Prefixes">{field('feature','Feature')}{field('release','Release')}{field('hotfix','Hotfix')}{field('versionTag','Version Tag')}</SettingsSection>
+  <SettingsSection divider="none" title="Branches">{field('main','Main/Master')}{field('develop','Develop')}</SettingsSection>
+  <SettingsSection divider="none" title="Prefixes">{field('feature','Feature')}{field('release','Release')}{field('hotfix','Hotfix')}{field('versionTag','Version Tag')}</SettingsSection>
   {settings?.warnings?.map(warning=><p role="status" key={warning}>{warning}</p>)}
   {settings?.missingBranches.length? <p role="alert">Configured branches are missing or invalid: {settings.missingBranches.join(', ')}</p>:null}
   {settings&&(!settings.main||!settings.develop)&&<p role="status">Gitflow branch configuration is incomplete.</p>}
@@ -52,10 +52,10 @@ export function GitflowPreferencesPanel({repoId,available,onMutate,onOpen,onRun}
   {snapshot&&missing.length>0&&<p role="status">Initialization will create missing branches: {missing.join(', ')}. Existing branches are retained.</p>}
   {message&&<p role="status">{message}</p>}
   <p className="history-base">Initialize creates missing main from the current HEAD, creates missing develop from main, saves configuration, then checks out develop. Each step requires native confirmation; completed steps remain if a later step is cancelled.</p>
-  <button className="primary" disabled={!snapshot?.headOid||busy||needsReload||!valid||!!snapshot?.writeBlock||!!snapshot?.recoveryPending} onClick={()=>void initialize()}>Initialize Gitflow</button>
+  <SettingField label=""><SettingsActions><button className="primary" disabled={!snapshot?.headOid||busy||needsReload||!valid||!!snapshot?.writeBlock||!!snapshot?.recoveryPending} onClick={()=>void initialize()}>Initialize Gitflow</button>
   <button className="primary" disabled={!snapshot||busy||needsReload||!!snapshot.writeBlock||!valid||missing.length>0} onClick={()=>void save()}>Save Gitflow configuration</button>
   <button disabled={!available||busy} onClick={()=>dirty?setConfirmReload(true):void load()}>{busy?'Loading Gitflow settings…':'Reload Gitflow settings'}</button>
-  {onOpen&&<button disabled={!snapshot||busy||needsReload||!!dirty||!settings?.main||!settings?.develop||!!settings?.missingBranches.length||!!settings?.warnings?.length} onClick={onOpen}>Open Gitflow</button>}
+  {onOpen&&<button disabled={!snapshot||busy||needsReload||!!dirty||!settings?.main||!settings?.develop||!!settings?.missingBranches.length||!!settings?.warnings?.length} onClick={onOpen}>Open Gitflow</button>}</SettingsActions></SettingField>
   {dirty&&onOpen&&<p className="history-base">Save or reload your configuration changes before opening Gitflow.</p>}
   <p className="history-base">These values come from Git configuration. Saving changes Gitflow configuration only. Use Open Gitflow to start or finish a feature, release or hotfix with the saved configuration.</p>
  </section>;

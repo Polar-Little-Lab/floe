@@ -14,9 +14,12 @@ export function WorkspaceScreen({label,title,icon,sidebar,actions,children,busy=
 export function ScreenNavigation<T extends string>({label,items,value,onChange,vertical=false,disabled=false}:{label:string;items:readonly {id:T;label:string;icon?:ReactNode;disabled?:boolean;unavailableReason?:string}[];value:T;onChange:(value:T)=>void;vertical?:boolean;disabled?:boolean}){
  return <nav className={`screen-navigation ${vertical?'vertical':'horizontal'}`} aria-label={label}>{items.map(item=><button key={item.id} disabled={disabled||item.disabled} title={item.unavailableReason} aria-label={item.unavailableReason?`${item.label}: ${item.unavailableReason}`:undefined} aria-pressed={value===item.id} aria-current={value===item.id?'page':undefined} onClick={()=>onChange(item.id)}>{item.icon}{item.label}</button>)}</nav>;
 }
-export function SettingsSection({title,children}:{title:string;children:ReactNode}){
- return <section className="settings-section" aria-label={title}><h3><span>{title}</span></h3>{children}</section>;
+export function SettingsSection({title,children,divider='inline'}:{title:string;children:ReactNode;divider?:'inline'|'below'|'none'}){
+ return <section className={`settings-section settings-divider-${divider}`} aria-label={title}><h3><span>{title}</span></h3>{children}</section>;
 }
 export function SettingField({label,children,hint}:{label:string;children:ReactNode;hint?:string}){
  return <div className="settings-field"><div className="settings-field-label">{label}</div><div className="settings-field-control">{children}{hint&&<p className="history-base">{hint}</p>}</div></div>;
 }
+
+export function SettingsActions({children}:{children:ReactNode}){return <div className="settings-actions">{children}</div>;}
+export function SettingsControlRow({children}:{children:ReactNode}){return <div className="settings-control-row">{children}</div>;}

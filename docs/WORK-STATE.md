@@ -11,6 +11,7 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. R
 - Unsupported Cloud Patches/Teams/Upgrade show disabled explanations. Their implementation is not claimed.
 
 ## Evidence
+- Settings follow-up shares divider variants, control rows and action groups across General/UI/Gitflow/signing; UI Customization preview compared without saving values. TypeScript passed. Current browser handoff tab 7 is localhost:1421 settings; ephemeral screenshots /tmp/floe-*-fidelity.png.
 - Additional visual batches: commit menu separators/order and explicit Revert/Cherry-pick + annotated tag entries; Clone/Initialize source rail and labeled form; shared local/remote branch folders with expanded LOCAL space. Detailed evidence/limits are in LAUNCHPAD-TODO.md. Focused replay (9), repository-dialog (4), remote-list (3) tests passed; TypeScript passed.
 - Current visual batch aligns Preferences columns/profile/category icons, full-height integration service rail, External Tools group layout, Launchpad Save a View placement and group heading alignment. References and TODOs are in PREFERENCES-DRAFTS-TODO.md / LAUNCHPAD-TODO.md. Browser preview checked these surfaces; current 223 frontend tests and TypeScript passed. No local package build.
 - Latest screen batch: shared PR/Issue empty service cards follow the captured Launchpad composition; GitHub uses the square service icon instead of a compressed wordmark. Underlying repository controls are inert while Launchpad is open. Stop-tracking eligibility matches native constraints.
