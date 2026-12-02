@@ -17,8 +17,8 @@ Updated 2026-12-03. Verify live remote/CI state before continuing.
 
 ## Validation and remote
 - Frontend after final implementation: **229 tests / 64 files passed**, `npx tsc --noEmit` and diff whitespace checks passed. No local package build.
-- Remote main currently **dcf4881**. CI **46935027567 @dcf4881**: macOS successful, Windows still running at this checkpoint. Later UI commits are queued for one grouped push after this live run completes, avoiding cancellation.
-- Prior both-platform successes: **46934021822 @329ac72**, **46932514176 @69e2a21**, **46929530064 @a10d0f5**, **46925686584 @94c4876**.
+- CI **46935027567 @dcf4881** completed successfully on macOS and Windows at ~03:14 KST. The final implementation through **72cde5a** plus README/checkpoint documentation is being pushed as one final batch after that completed run. The next CI is pending; inspect the live run for the final pushed SHA.
+- Earlier both-platform successes: **46934021822 @329ac72**, **46932514176 @69e2a21**, **46929530064 @a10d0f5**, **46925686584 @94c4876**.
 - These runs prove their own source snapshot only. A later push needs its own CI result; no new public release is implied.
 
 ## Evidence / runtime
