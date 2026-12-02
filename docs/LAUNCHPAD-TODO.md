@@ -377,3 +377,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Reference official/1b16f25e2590-gkd-10-5-create-worktree.png confirms branch → Create worktree entry. That existing entry now opens a focused Create Worktree view, instead of placing its form after all worktree and recovery records. View worktrees returns to management without discarding form input.
 - Management entries are compact; Name / Location / Branch are labeled. Existing filters, inspection, recovery and creation callbacks retained.
 - TypeScript passed. Live GitKraken form comparison was blocked by locked macOS; no claim that the creation form matches an unseen original. Native folder selection/create/return and keyboard acceptance remain TODO.
+
+## Light-theme screen pass (2026-12-03)
+- Actual Vite app: UI Customization → Light → Launchpad → View Settings checked. Found white GitHub service marks disappearing on light panels; shared ProviderIcon now marks monochrome assets and the light adapter darkens them. Verified visible marks after reload. Returned preview to Dark.
+- Screenshots: /tmp/floe-light-preferences-fidelity.png, /tmp/floe-light-launchpad-fidelity.png. Browser/native-unavailable state is explicit; this does not validate native APIs.

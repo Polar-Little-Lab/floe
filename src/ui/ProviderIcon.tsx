@@ -3,7 +3,7 @@ const images:Record<string,string>={GitHub:'github.png','GitHub Enterprise Serve
 /** Shared service marks from the checked-in, provenance-tracked reference assets. */
 export function ProviderIcon({name}:{name:string}){
  const image=images[name];
- if(image)return <img className="provider-service-icon" src={`/vendor/gitkraken/src/images/${image}`} alt=""/>;
+ if(image)return <img className="provider-service-icon" data-monochrome={name==='GitHub'||name==='GitHub Enterprise Server'?true:undefined} src={`/vendor/gitkraken/src/images/${image}`} alt=""/>;
  if(name==='Trello')return <Columns3 size={18}/>;
  return <span className="provider-service-icon" aria-hidden="true">◆</span>;
 }

@@ -57,3 +57,6 @@
  --graph-color-9-bg45:rgba(46,206,157,0.45);
  --graph-color-9-bg50:rgba(46,206,157,0.5);
 }
+
+/* The checked-in GitHub mark is white; keep it readable on light surfaces. */
+:root[data-theme=light] .provider-service-icon[data-monochrome=true]{filter:brightness(.25)}
