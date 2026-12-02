@@ -27,7 +27,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 99dc6fb context-menu batch: branch menu groups and actual direction labels, existing current-branch Pull/Push, create-branch entry, viewport-fit context menus.
 
-- Current worktree sidebar batch: direct Remove and Lock/Unlock entries reuse manager preview/lock callbacks; reference official/1bbf40055dbf. Native entry-point acceptance remains TODO.
+- 0946d08 worktree sidebar batch: direct Remove and Lock/Unlock entries reuse manager preview/lock callbacks; reference official/1bbf40055dbf. Native entry-point acceptance remains TODO.
+
+- Current search batch: graph overlay preserves topology, dims nonmatching commits, cycles matches with Enter/Shift+Enter and arrows; full-history search remains in options. Command palette top-anchored and alphabetized, existing actions preserved. References live/008 and 011.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.
@@ -35,7 +37,8 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.
 - Grouped CI **46917525373** at **bc91de8** completed successfully on macOS and Windows. Later screen batches are not covered by this SHA.
-- Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently New Tab. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
+- Grouped CI **46923984230** at **0946d08** is running on macOS and Windows; recheck this same run.
+- Vite preview at http://127.0.0.1:1421/ (session 52454). CUA handoff tab 7, binding fidelityTab, currently Preferences. Fresh state required after compaction. Ephemeral screenshots /tmp/floe-*-fidelity.png.
 - Installed native app is older one-time local build at 1564349, ad hoc signed. Latest source is not installed.
 
 ## Remaining limits and work

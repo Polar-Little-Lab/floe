@@ -1,0 +1,12 @@
+.center{position:relative}
+.graph-searchbar{position:absolute;right:12px;top:4px;z-index:12;width:min(415px,calc(100% - 24px));height:35px;display:flex;align-items:center;gap:5px;padding:4px 7px;background:#415f9e;color:#fff;border-radius:3px;box-shadow:0 2px 6px #0003}
+.graph-searchbar>input{min-width:40px;flex:1;background:#2e4779;border:1px solid #6497ff;border-radius:3px;padding:3px 5px;color:#fff;font-size:13px;height:26px}
+.graph-searchbar>input::placeholder{color:#d2dcf0}
+.graph-searchbar>span{font-size:12px;white-space:nowrap;min-width:45px}
+.graph-searchbar>button{flex-shrink:0;width:23px;height:25px}
+.graph-searchbar>button:disabled{opacity:.4}
+.graph-searchbar .panel-tools>summary{color:#fff}
+.graph-searchbar .panel-tools-content{color:var(--text)}
+.graph-searchbar .panel-tools small{max-width:240px;white-space:normal}
+.commit-row.search-dimmed .commit-message,.commit-row.search-dimmed .ref-cell{opacity:.3}
+.commit-row.search-match:not(.selected) .commit-message{background:var(--selected)}

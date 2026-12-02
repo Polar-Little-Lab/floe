@@ -324,3 +324,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Compared official/1bbf40055dbf-gkd-10-5-worktrees-actions.png. Sidebar menu now exposes existing Remove this worktree and Lock/Unlock directly, with original grouping; duplicated branch/name descriptions are removed.
 - Sidebar and manager reuse the same removal preview and lock handlers. Existing archived-removal confirmation/receipt, expected lock state, write restrictions and busy guards remain. No backend capability added.
 - TypeScript passed; native removal/lock flow from this new entry point remains TODO. No personal repository was mutated.
+
+## 2026-12-03 graph search / command palette reference batch
+- Compared live/008-search-results.jpg and live/011-command-palette.jpg. Graph search now overlays the graph, retains all rows and edges, dims nonmatching labels, exposes count and previous/next navigation. Enter/Shift+Enter selects matches with existing commit read path. Search options retains bounded native full-history search. Counts explicitly cover loaded commits; no global-history completeness claim.
+- Command palette now sits below the toolbar, has a single input header and alphabetized existing actions; disabled commands remain truthful. Arrow navigation/Enter and existing modal Escape focus handling retained.
+- TypeScript passed. Browser demo verified search count/selection, graph topology, Escape, command query → Integrations route. Native full-history search and large/offscreen result navigation remain TODO. No Git/provider writes.
