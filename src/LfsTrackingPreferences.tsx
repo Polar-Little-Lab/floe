@@ -4,7 +4,7 @@ import type {Snapshot} from './types';
 import {SettingsSection,SettingField} from './ui/WorkspaceScreen';
 import {useInitialVisibleRead} from './useInitialVisibleRead';
 import {usePreferencesDraft} from './ui/PreferencesDrafts';
-export function LfsTrackingPreferences({snapshot,available,busy,onRun,onSnapshot}:{snapshot:Snapshot;available:boolean;busy:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>;onSnapshot:(next:Snapshot)=>void}){
+export function LfsTrackingPreferences({snapshot,available,busy,onRun,onSnapshot,onObjects}:{snapshot:Snapshot;onObjects?:()=>void;available:boolean;busy:boolean;onRun:(task:()=>Promise<void>)=>Promise<void>;onSnapshot:(next:Snapshot)=>void}){
  const [data,setData]=useState<Awaited<ReturnType<typeof api.lfsTracking>>|null>(null),[pattern,setPattern]=useState(''),[pending,setPending]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const active=useRef(false);const markSaved=usePreferencesDraft(!!pattern,pending);
  const block=snapshot.signedLfsWriteBlock===null?null:(snapshot.lfsCheckoutBlock===undefined?snapshot.writeBlock:snapshot.lfsCheckoutBlock);
@@ -21,7 +21,7 @@ export function LfsTrackingPreferences({snapshot,available,busy,onRun,onSnapshot
   {block&&<p role="status">{block}</p>}
   {data?.patterns.map(value=><div className="setting-row" key={value}><code>{value}</code><button disabled={busy||pending||!!block} onClick={()=>void change(value,false)}>Remove tracking pattern</button></div>)}
   {data&&!data.patterns.length&&<p>No supported LFS tracking patterns in root .gitattributes.</p>}
-  <button disabled={!available||busy||pending} onClick={()=>void load()}>Reload tracking patterns</button>
+  <div className="setting-row"><button disabled={!available||busy||pending} onClick={()=>void load()}>Reload tracking patterns</button>{onObjects&&<button disabled={!available||busy||pending} onClick={onObjects}>Open LFS objects and transfers</button>}</div>
   {data&&<details><summary>View .gitattributes</summary><pre>{data.text||'(empty)'}</pre></details>}
   {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
  </SettingsSection>;
