@@ -29,7 +29,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 0946d08 worktree sidebar batch: direct Remove and Lock/Unlock entries reuse manager preview/lock callbacks; reference official/1bbf40055dbf. Native entry-point acceptance remains TODO.
 
-- Current search batch: graph overlay preserves topology, dims nonmatching commits, cycles matches with Enter/Shift+Enter and arrows; full-history search remains in options. Command palette top-anchored and alphabetized, existing actions preserved. References live/008 and 011.
+- c4e6b1c search batch: graph overlay preserves topology, dims nonmatching commits, cycles matches with Enter/Shift+Enter and arrows; full-history search remains in options. Command palette top-anchored and alphabetized, existing actions preserved. References live/008 and 011.
+
+- Current file-history batch: left history / right content layout from live/030, compact shared history filters/actions, grouped blame attribution from live/031. Synthetic presentation and existing targeted tests only.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.

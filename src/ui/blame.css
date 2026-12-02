@@ -1,0 +1,12 @@
+.blame-view-toolbar{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 10px;font-size:11px;background:var(--canvas);position:sticky;top:0;z-index:3}
+.blame-view-toolbar>button{min-width:26px;min-height:26px}
+.blame-view-toolbar>button[aria-pressed=true]{background:var(--selected)}
+.blame-view-toolbar .panel-tools-content small{max-width:260px;white-space:normal;padding:4px}
+.blame-view .blame-tools{top:34px;background:var(--panel);font-size:11px}
+.blame-view .blame-line .blame-attribution{width:300px;min-width:300px;justify-content:flex-start;font-family:inherit;padding:0 10px 0 3px;gap:8px;border:0;font-size:11px}
+.blame-view .blame-attribution>span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blame-view .blame-attribution>time{color:var(--muted);font-size:10px;margin-left:auto;flex-shrink:0}
+.blame-view .blame-attribution.blame-continuation>*{visibility:hidden}
+.blame-view .blame-attribution.blame-continuation:focus-visible>*{visibility:visible}
+.blame-view .blame-code{border-left:2px solid var(--accent);padding-left:10px}
+.blame-view>.code-line{min-height:22px}
