@@ -23,15 +23,15 @@ Updated 2026-12-03. Navigation aid; verify live remote/runtime state when needed
 - Do not push each small batch: check.yml cancels live same-ref runs. Accumulate changes while current CI runs, then push a substantial batch; don't duplicate workflow_dispatch.
 
 ## Evidence
-- Consolidated frontend suite after provider-detail batch: **226 tests / 63 files passed**. TypeScript passed through worktree changes. No local package build.
+- Consolidated frontend suite through Pull/LFS/worktree batches: **226 tests / 63 files passed**. TypeScript passed through Pull/LFS/worktree changes. No local package build.
 - CI **46925686584 @94c4876** succeeded on macOS and Windows.
-- Current grouped CI **46929530064 @a10d0f5** is running on macOS/Windows (last checked ~02:03 KST). Poll this exact ID when needed.
+- Grouped CI **46929530064 @a10d0f5** succeeded on macOS and Windows. The next grouped push contains later UI commits.
 - Browser checks covered actual Preferences/Launchpad/New Tab/graph/diff/menus and synthetic provider/remote/rebase/Gitflow/forms. Temporary fixture files/tabs removed. Native writes remain TODO.
 - Tried direct original GitKraken UI at ~02:04 KST; macOS locked. Continue stored-reference/source work; don't ask for unlock unless dependent work requires it.
 
 ## Runtime / handoff
-- Vite http://127.0.0.1:1421/ (exec session 52454). CUA tab7 binding fidelityTab; currently UI Customization, Dark restored. Re-read CUA docs after compaction and get fresh state. Screenshot binding fidelityFs is node:fs/promises for screenshots only.
-- Actual screenshots /tmp/floe-*-fidelity.png. Latest light-preferences/light-launchpad actual; provider-detail/rebase-editor/remote-form/Gitflow/workspace screenshots are synthetic presentation evidence. Command-palette screenshot predates final layout, overwrite before using it.
+- Vite http://127.0.0.1:1421/ (exec session 52454). CUA tab7 binding fidelityTab; currently graph search, Dark restored. Re-read CUA docs after compaction and get fresh state. Screenshot binding fidelityFs is node:fs/promises for screenshots only.
+- Actual screenshots /tmp/floe-*-fidelity.png. Latest light-preferences/light-launchpad actual; provider-detail/rebase-editor/remote-form/Gitflow/workspace screenshots are synthetic presentation evidence. Command-palette screenshot refreshed. All captured evidence copied to design/reports/fidelity-2026-12-03/ with actual-vs-synthetic index.
 - Installed native app remains old **1564349**, ad hoc signed. Current source is not installed.
 
 ## Remaining

@@ -1,0 +1,9 @@
+# FLOE screen-matching evidence — 2026-12-03
+
+Captured during the 00:19–03:19 KST UI session. These are development previews, not screenshots of the installed/native release. Some show unavailable native operations; fixture screenshots use synthetic repositories and callbacks. See index.json for each image's evidence type. No provider writes or personal-repository mutations were used.
+
+Screens were compared against the checked-in originals under design/reference/screenshots. Implementation and per-batch checks are recorded in docs/LAUNCHPAD-TODO.md and docs/PREFERENCES-DRAFTS-TODO.md. Captures show the state at that batch, not a promise of complete visual or functional parity.
+
+Highlights: preferences and integrations, New Tab, graph search and command palette, working/commit/file panels, branch and Pull menus, Profiles, PR detail, remote setup, Gitflow and conflict editor.
+
+These files are developer evidence only. They are outside Vite public/src inputs and Tauri frontendDist; no bundle.resources entry includes design/. Do not move them into runtime assets or release archives.

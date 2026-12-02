@@ -1,0 +1,172 @@
+[
+  {
+    "file": "blame.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "branch-menu.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "branch-picker.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "clone.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "command-palette.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "commit-details.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "conflict-editor.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "create.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "diff.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "external-tools.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "file-content.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "file-history.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "gitflow-finish.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "gitflow-panel.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "graph-search.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "inline-branch.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "integrations.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "launchpad.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "launchpad-table.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "lfs-preferences.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "light-launchpad.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "light-preferences.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "new-tab.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "profile-edit.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "profile-menu.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "provider-detail.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "pull-menu.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "rebase-editor.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "reference-tree.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "remote-form.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "stash.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "ui-preferences.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "working-changes.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "workspace-groups.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
+  }
+]
