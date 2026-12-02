@@ -1,0 +1,24 @@
+/* Header, identity grid and color swatch follow 7537e5a7be42-gkd-10-2-edit-workspace.png. */
+.modal.workspace-editor-dialog{padding:0;border-radius:0;background:var(--toolbar)}
+.modal.workspace-editor-dialog>.modal-header{margin:0;padding:14px 20px;background:var(--line);border-bottom:1px solid var(--muted)}
+.modal.workspace-editor-dialog>.modal-header h2{font-size:16px;font-weight:400}
+.modal.workspace-editor-dialog>.modal-header button{font-size:24px;line-height:20px}
+.workspace-editor-dialog>form{padding:20px}
+.workspace-identity-row .workspace-color-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.workspace-color-field .filter-select>button{width:100%;height:34px;border-radius:3px;background:var(--panel);border-color:var(--line);justify-content:flex-start;padding:5px 10px}
+.workspace-color-field .filter-select>button>span{flex:1;text-align:left}
+.workspace-color-field .workspace-color-swatch{width:20px;height:20px;flex-shrink:0;border:0;border-radius:0;margin:0}
+.workspace-color-field .filter-select-popup{min-width:100%;max-width:210px}
+.workspace-editor-dialog .workspace-identity-row input{height:34px;margin-top:7px;padding:5px 10px}
+.modal.workspace-editor-dialog form>label{margin:4px 0 16px}
+.workspace-editor-dialog textarea{resize:vertical;background:var(--panel);padding:8px 10px}
+.workspace-editor-dialog .workspace-icon-picker{height:58px}
+.workspace-repositories-editor{margin:15px 0}
+.workspace-repositories-editor>summary{cursor:pointer;list-style-position:inside;padding:6px 0}
+.workspace-repositories-editor>summary>small{color:var(--muted);margin-left:6px}
+.workspace-repositories-editor>label{display:block;margin-top:8px}
+.workspace-repositories-editor textarea{display:block;width:100%;margin:6px 0 8px}
+.workspace-field-hint{font-size:11px;color:var(--muted)}
+.workspace-editor-dialog footer .primary{background:color-mix(in srgb,var(--green) 18%,transparent);border:1px solid var(--green);color:var(--green);font-size:12px}
+.workspace-editor-dialog footer .primary:disabled{opacity:.4}
+@media(max-width:550px){.workspace-identity-row>.workspace-color-field{grid-column:2}}

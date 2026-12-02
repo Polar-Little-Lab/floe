@@ -9,3 +9,5 @@ Highlights: preferences and integrations, New Tab, graph search and command pale
 These files are developer evidence only. They are outside Vite public/src inputs and Tauri frontendDist; no bundle.resources entry includes design/. Do not move them into runtime assets or release archives.
 
 - `graph-references.png`: synthetic reference overflow fixture; one badge plus count and full-name menu, no native operation.
+
+- `workspace-editor.png`: synthetic existing workspace edit form; shared color picker, compact edit layout.
