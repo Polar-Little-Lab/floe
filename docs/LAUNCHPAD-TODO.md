@@ -202,3 +202,7 @@ Launchpad exposes its existing ProviderNavigation request through a lifecycle-ma
 Unhandled Escape now routes through the same live Launchpad leave guard as header navigation, before the global repository-panel reset. Nested modal handling remains owned by modalFocus and default-prevented events remain ignored. A cancelled or blocked provider departure therefore leaves Launchpad mounted. TODO: no-panel Escape closes Launchpad only; dirty form Escape → Keep retains text; Discard closes; busy prevents departure; nested modal Escape closes only that modal; Preferences Escape returns through its own guard.
 
 Grouped validation after sidebar/Actions/parent-navigation/Escape wiring: TypeScript and 223 tests / 63 files passed. Interactive cases above remain outstanding.
+
+## Repository Actions entry parity
+
+Actions now exposes Clone and Init through the existing repository dialog, matching the observed GitKraken searchable command entry (live/011-command-palette.jpg). Native requirements and busy gates are retained. The existing Open command and toolbar repository picker now use the Launchpad departure guard too, closing the remaining known open-dialog bypasses. TODO: command search/keyboard selection, Clone versus Init dialog mode, cancel returns without a repository mutation, dirty provider draft Keep/Discard and one confirmation only, native clone/init acceptance. No new backend or local build.
