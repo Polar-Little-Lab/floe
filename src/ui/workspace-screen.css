@@ -166,7 +166,8 @@
 .provider-empty-panel h3{margin:0 0 18px;font-size:20px;font-weight:500;color:var(--text)}
 .provider-empty-panel p{margin:0 0 12px;line-height:1.6;color:var(--muted)}
 .provider-empty-panel .provider-service-strip{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 0;margin:0;border:0}
-.provider-empty-panel .provider-service-strip>button{flex-direction:row;gap:7px;padding:6px 10px}
+.provider-empty-panel .provider-service-strip>button{flex-direction:row;gap:7px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--canvas)}
+.provider-empty-panel .provider-service-strip>button[aria-pressed="true"]{border-color:var(--accent)}
 .provider-empty-panel .provider-service-strip img{width:14px;height:14px}
 .provider-empty-panel .provider-service-strip>button>span{font-size:11px}
 @media(max-width:700px){.provider-empty-panel{padding:20px;margin:20px 0}}
