@@ -56,3 +56,9 @@ Reload identity and Clear saved identity now confirm before discarding edited na
 External Tools now registers its busy state with the shared Preferences departure guard. Editor/terminal launches and manual installed-editor refresh share the same synchronous operation latch. Refresh remains available without an open repository; launch still requires one. Completion callbacks ignore an unmounted panel. Existing screen controls/styles are unchanged.
 
 TODO: launch/refresh → attempt settings departure; rapid repeated refresh; launch failure and retry; unmount before completion; no-repository refresh; native macOS/Windows launch. Not executed in this batch.
+
+## Visual alignment batch — 2026-12-03
+
+Reference captures: live/012-preferences-general.jpg, live/016-preferences-external-tools.jpg, official/c4ed03a1e201-gkc-github-enterprise-server-integration.png. Preferences now share the tab/graph profile avatar, category-specific icons, consistent label/control columns, and a full-height integration-provider rail. External Tools retains the original Merge/Diff/Editor/Terminal group order; existing launch actions remain attached. Unsupported tools/providers remain disabled and explained. GitHub credentials still use the existing native dialog, never an in-page token form.
+
+Browser preview compared General, Integrations and External Tools at 1280×720 and confirmed Launchpad GitHub → Integrations with Return available. This is not native credential or installed-app acceptance. Existing 223 frontend tests passed; TypeScript passed. TODO: light theme, 1000px window, long settings search results over the integration rail, native busy/dirty close guard, and installed editor launch after this presentation change. Category icons approximate the reference shapes; full pixel parity is not claimed.

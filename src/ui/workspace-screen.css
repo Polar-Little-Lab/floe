@@ -25,9 +25,9 @@
 .launchpad-screen .setting-row{justify-content:flex-start}.launchpad-screen .setting-row select{margin-left:0}.launchpad-screen .provider-table td[data-column="item"]{width:35%}
 /* Launchpad hierarchy: task tabs and account scope above the workspace filter. */
 .launchpad-navigation-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:1 1 480px;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto}
+.launchpad-navigation-bar>.screen-navigation{margin:0;border:0;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto}
 .launchpad-navigation-bar>.screen-navigation>button{flex-shrink:0;white-space:nowrap}
-.launchpad-scope{display:flex;align-items:center;gap:5px;flex-shrink:0;padding-bottom:8px}
+.launchpad-scope{margin-left:auto;display:flex;align-items:center;gap:5px;flex-shrink:0;padding-bottom:8px}
 .launchpad-scope>button,.launchpad-scope>.settings-popover>button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);min-height:30px}
 .launchpad-scope>button[aria-pressed=true]{background:var(--selected)}
 .launchpad-view-settings{border:1px solid var(--line);background:var(--panel);padding:16px 20px;margin-bottom:18px}
@@ -58,7 +58,7 @@
 
 .commit-template-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;background:var(--input);border:1px solid var(--line);padding:12px;font:var(--editor-font-size,12px)/1.6 var(--editor-font,monospace);margin:0}
 
-.task-group-controls{display:flex;gap:12px;margin:14px 0}.task-group-controls button,.task-group>h3>button{display:flex;align-items:center;gap:8px}.task-group>h3{margin:18px 0 10px}.task-group>h3>button{width:100%;text-align:left;font-weight:500}.task-group>h3 small{font-size:12px;font-weight:400;color:var(--muted);background:var(--input);border-radius:10px;padding:1px 7px}.task-group>h3 .task-group-warning{color:var(--red);margin-left:auto}.task-group>[hidden]{display:none}
+.task-group-controls{display:flex;gap:12px;margin:14px 0}.task-group-controls button,.task-group>h3>button{display:flex;align-items:center;gap:8px}.task-group>h3{margin:18px 0 10px}.task-group>h3>button{width:100%;justify-content:flex-start;text-align:left;font-weight:500}.task-group>h3 small{font-size:12px;font-weight:400;color:var(--muted);background:var(--input);border-radius:10px;padding:1px 7px}.task-group>h3 .task-group-warning{color:var(--red);margin-left:auto}.task-group>[hidden]{display:none}
 
 /* Reference: official/7575643d61d4-launchpad-highlight-2025_2x.png.
    Keep the loaded list and its scroll position mounted beside item detail. */
@@ -171,3 +171,39 @@
 .provider-empty-panel .provider-service-strip img{width:14px;height:14px}
 .provider-empty-panel .provider-service-strip>button>span{font-size:11px}
 @media(max-width:700px){.provider-empty-panel{padding:20px;margin:20px 0}}
+
+/* Preferences proportions: live/012-preferences-general.jpg (2x capture).
+   Keep controls and explanatory text on one consistent shared column. */
+.preferences-screen .screen-sidebar{width:300px}
+.preferences-screen .screen-content{padding:22px 54px 48px}
+.preferences-screen .settings-field{grid-template-columns:200px minmax(220px,1fr);gap:24px;margin:24px 0;font-size:16px}
+.preferences-screen .settings-field-control>select,.preferences-screen .settings-field-control>input:not([type=checkbox]){width:min(100%,300px);padding:8px 12px}
+.preferences-screen .settings-field-control>.history-base{font-size:13px;line-height:1.55;max-width:620px}
+.preferences-screen .settings-field-control>input[type=checkbox]{margin:9px 0 0;width:13px;height:13px}
+.preferences-profile{justify-content:flex-start;padding:8px 10px;gap:12px;min-height:40px;margin-bottom:22px}
+.preferences-profile .pixel-avatar{width:28px;height:28px;flex-shrink:0}
+.preferences-screen .screen-navigation.vertical>button{padding:12px 30px;gap:22px;min-height:46px}
+@media(max-width:1100px){.preferences-screen .screen-sidebar{width:230px}.preferences-screen .screen-content{padding:24px}.preferences-screen .settings-field{grid-template-columns:160px minmax(180px,1fr);gap:18px}}
+
+/* Integration preferences use the original second navigation rail, not an inset list.
+   Reference: official/c4ed03a1e201-gkc-github-enterprise-server-integration.png. */
+.preferences-screen .screen-content:has([data-preference-page="integrations"]:not([hidden])){padding:0}
+.preferences-screen .preferences-pages:has(>[data-preference-page="integrations"]:not([hidden])){height:100%}
+.preferences-screen [data-preference-page="integrations"]{height:100%}
+.preferences-screen .integrations-preferences{grid-template-columns:240px minmax(0,1fr);gap:0;min-height:100%}
+.preferences-screen .integrations-preferences>nav{align-self:stretch;background:var(--toolbar);border-right:1px solid var(--line);padding-top:0}
+.preferences-screen .integrations-preferences>.screen-navigation.vertical>button{padding:12px 16px;gap:10px;font-size:14px;min-height:46px}
+.preferences-screen .integrations-preferences>section{padding:22px 32px 40px}
+.preferences-screen .integrations-preferences .settings-field{grid-template-columns:140px minmax(160px,1fr);gap:20px;font-size:14px}
+.provider-service-icon{width:18px;height:18px;object-fit:contain;flex-shrink:0;filter:grayscale(1);display:inline-flex;align-items:center;justify-content:center}
+.preferences-screen .integrations-preferences .settings-field-control p{font-size:13px}
+@media(max-width:1100px){.preferences-screen .integrations-preferences{grid-template-columns:190px minmax(0,1fr)}.preferences-screen .integrations-preferences>section{padding:24px}.preferences-screen .integrations-preferences .settings-field{grid-template-columns:110px minmax(140px,1fr);gap:14px}}
+
+/* External Tools groups: live/016-preferences-external-tools.jpg. */
+.preferences-screen .external-tools-preferences>.settings-section{margin:22px 0 36px}
+.preferences-screen .external-tools-preferences>.settings-section>h3{margin:0 0 16px;font-size:20px;font-weight:600}
+.preferences-screen .external-tools-preferences>.settings-section>h3:after{display:none}
+.preferences-screen .external-tools-preferences .settings-field{margin:14px 0}
+.preferences-screen .external-tools-preferences .settings-field-control>select{width:auto;max-width:100%;min-width:130px}
+.preferences-screen .external-tools-preferences .setting-row{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;border:0;font-size:13px}
+.preferences-screen .external-tools-preferences .history-base{font-size:13px}

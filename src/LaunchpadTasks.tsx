@@ -54,9 +54,7 @@ function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,
   <div className="workspace-management">
    <LaunchpadWorkspaces editorRequest={workspaceEditorRequest} onFilterHost={setFilterHost} compact disabled={disabled||saving} onSelection={setGroup} externalState={settings} onState={setSettings} onBusy={setManagementBusy}/>
   </div>
-  {managementBusy&&<p role="status">Loading or saving workspaces…</p>}
-  {!managementBusy&&!settings&&<p role="alert">Workspace settings are unavailable. Select Reload workspaces to try again.</p>}
-  {settings?.warning&&<p role="alert">{settings.warning}</p>}
+  {/* LaunchpadWorkspaces owns the loading, failure and recovery messages. */}
   {group&&<WorkspaceTaskResults viewSelectionVersion={viewSelectionVersion} saveViewActionHost={saveViewActionHost} key={JSON.stringify([group.id,group.repositories.map(r=>[r.owner,r.repo])])} group={group} view={view==='repositories'?'all':view} onSelect={onSelect} onOpenPath={onOpenPath} snoozes={settings?.workspace?.snoozes??[]} onSaveSnoozes={saveSnoozes} pins={settings?.workspace?.pins??[]} onSavePins={savePins} disabled={disabled||saving||managementBusy} onViewChange={changeView} onSaveViews={saveViews} onReloadViews={reloadViews}/>}
   {!group&&(view==='wips'||view==='all')&&(openWips??<p>Open a repository to check local changes.</p>)}
   {!group&&view!=='wips'&&(view==='snoozed'||preferences.pins.length>0)&&<SavedTaskPreferences kind={view==='pulls'||view==='issues'?view:'all'} preferences={preferences} mode={view==='snoozed'?'snoozes':'pins'} disabled={disabled||saving||managementBusy||!settings||!!settings.warning}/>}

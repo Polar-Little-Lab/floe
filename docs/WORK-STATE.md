@@ -3,6 +3,7 @@
 Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. Replace after meaningful batches.
 
 ## Current priority
+- Timeboxed user request: prioritize visual matching for 3 hours, starting 2026-12-03 00:19:34 KST; stop this work session at 03:19:34 KST (2026-12-02 18:19:34 UTC). At the deadline, pause the active goal as explicitly requested by the time limit and report completed changes and remaining differences.
 - Direct main, Polar-Little-Lab/floe; no PR. Connect existing non-AI functions to GitKraken-reference screens and shared menus. Defer backend expansion. Full product scope remains incomplete.
 - CI-only packages; the earlier one-time local-build exception has expired. No real provider mutations or personal-repository writes for testing.
 - General-settings source 2e7f3ad: general Preferences retains mounted Launchpad after guarded departure. Explicit commit-template/Gitflow/identity actions target the repository screen.
@@ -10,6 +11,7 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. R
 - Unsupported Cloud Patches/Teams/Upgrade show disabled explanations. Their implementation is not claimed.
 
 ## Evidence
+- Current visual batch aligns Preferences columns/profile/category icons, full-height integration service rail, External Tools group layout, Launchpad Save a View placement and group heading alignment. References and TODOs are in PREFERENCES-DRAFTS-TODO.md / LAUNCHPAD-TODO.md. Browser preview checked these surfaces; current 223 frontend tests and TypeScript passed. No local package build.
 - Latest screen batch: shared PR/Issue empty service cards follow the captured Launchpad composition; GitHub uses the square service icon instead of a compressed wordmark. Underlying repository controls are inert while Launchpad is open. Stop-tracking eligibility matches native constraints.
 - Browser preview verified retained repository search through settings, Save and Open destination switching, and empty-card GitHub → Integrations → Return. Native/provider acceptance remains TODO.
 - Browser at 16d107a verified General Save and Open changes an already mounted Launchpad to All, then restored original Pull requests and verified it. Shared tabs/Actions/default settings destination catalog is now in place.

@@ -1,3 +1,4 @@
+import {ProfileAvatar as Avatar} from './ui/ProfileAvatar';
 import {launchpadDestinations} from './launchpadDestinations';
 import type {LaunchpadTaskView,LaunchpadViewRequest} from './LaunchpadTasks';
 import type {ProviderLeaveGuard} from './ProviderNavigation';
@@ -659,5 +660,5 @@ export default function App(){
   {imageComparison&&<ImageCompareDialog before={imageComparison.before} after={imageComparison.after} onClose={()=>setImageComparison(null)}/> }
  </div>;
 }
-function Avatar(){return <svg className="pixel-avatar" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#391d64"/><path d="M4 2h2v2H4zm6 0h2v2h-2zM3 5h10v2H3zM2 7h3v2H2zm9 0h3v2h-3zM4 9h8v2H4zM2 11h3v3H2zm5 0h2v3H7zm4 0h3v3h-3z" fill="#ef48d6"/><path d="M5 6h2v2H5zm4 0h2v2H9z" fill="#33bcdf"/></svg>}
+
 function Tool({label,icon:Icon,onClick,disabled=false,className=''}:{label:string;icon:typeof ArrowDown;onClick?:()=>void;disabled?:boolean;className?:string}){return <button className={`tool ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled}><span>{label}</span><Icon size={22}/></button>}

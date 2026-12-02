@@ -15,7 +15,7 @@ export function ExternalToolsSettings({repoId,repositoryName,disabled}:{repoId:s
  const select=(value:ExternalEditor)=>{setEditor(value);setMessage('');try{saveExternalEditor(value);setError('');}catch{setError('Editor changed for this session, but could not be saved.');}};
  const run=async(action:()=>Promise<unknown>,success:string,requiresRepository=true)=>{if(running.current||(requiresRepository&&disabled)||!native)return;running.current=true;setBusy(true);setError('');setMessage('');try{await action();if(mounted.current)setMessage(success);}catch(error){if(mounted.current)setError(String(error));}finally{running.current=false;if(mounted.current)setBusy(false);}};
  const unavailable=disabled||busy||!native;
- return <>
+ return <div className="external-tools-preferences">
   <SettingsSection title="Merge Tool"><SettingField label="External Merge Tool" hint="External merge tool execution is not implemented. Resolve conflicts in the repository conflict view."><select aria-label="External Merge Tool" disabled value="internal"><option value="internal">Built-in conflict resolution</option></select></SettingField></SettingsSection>
   <SettingsSection title="Diff Tool"><SettingField label="External Diff Tool" hint="External diff tool execution is not implemented. File comparisons use the built-in diff view."><select aria-label="External Diff Tool" disabled value="internal"><option value="internal">Built-in diff viewer</option></select></SettingField></SettingsSection>
   <SettingsSection title="Editor"><SettingField label="External Editor" hint="Choose an installed editor to open the current repository. Its own workspace settings apply."><select aria-label="External Editor" value={editor} disabled={busy} onChange={event=>select(event.target.value as ExternalEditor)}><option value="none">&lt;None&gt;</option><option value="vscode">Visual Studio Code{tools&&!tools.some(tool=>tool.id==='vscode'&&tool.available)?' (not found)':''}</option></select><div className="setting-row"><button disabled={unavailable||editor==='none'||!tools?.some(tool=>tool.id===editor&&tool.available)} onClick={()=>void run(()=>api.openEditor(repoId,'vscode'),'Editor launch requested.')}>Open repository in editor</button><button disabled={busy||!native} onClick={()=>void run(async()=>{const value=await api.availableExternalEditors();if(mounted.current)setTools(value);},'Installed editors refreshed.',false)}>Refresh installed editors</button></div></SettingField></SettingsSection>
@@ -23,5 +23,5 @@ export function ExternalToolsSettings({repoId,repositoryName,disabled}:{repoId:s
   <p className="history-base">{disabled?'Open a repository to use external tools.':`Current repository: ${repositoryName}`}</p>
   {!native&&<p>External applications are available in the desktop app.</p>}
   {busy&&<p role="status">Opening external application…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
- </>;
+ </div>;
 }
