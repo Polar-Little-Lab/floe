@@ -1,3 +1,6 @@
+import {readGeneralPreferences} from './generalPreferences';
+import {PanelTools} from './ui/PanelTools';
+import './ui/repository-management.css';
 import {WorkspaceRepositoryGroups} from './ui/WorkspaceRepositoryGroups';
 import {ProviderIcon} from './ui/ProviderIcon';
 import type {RepositoryManagementActions} from './LaunchpadTasks';
@@ -16,12 +19,14 @@ import {useEffect,useState} from 'react';
 import {RepositoryListSection} from './ui/RepositoryListSection';
 const PIN_KEY='branchdesk.repository-pins.v1';
 function readPins():string[]{try{const value=JSON.parse(localStorage.getItem(PIN_KEY)??'[]');return Array.isArray(value)?[...new Set(value.filter((path):path is string=>typeof path==='string'&&path.length>0&&path.length<=32768&&!path.includes('\0')))].slice(0,50):[];}catch{return [];}}
-import {GitBranch,Plus,Rocket} from './OriginalIcons';
+import {Folder,Plus,Rocket} from './OriginalIcons';
 import type {RepositoryTab} from './RepositoryTabs';
-type LaunchpadProps={viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:LaunchpadTaskView;onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
+type LaunchpadProps={onViewChange?:(view:LaunchpadTaskView)=>void;viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:LaunchpadTaskView;onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
 export function Launchpad(props:LaunchpadProps){return <ProviderNavigation leaveGuard={props.leaveGuard}><LaunchpadContent {...props}/></ProviderNavigation>;}
-function LaunchpadContent({viewRequest,initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
+function LaunchpadContent({onViewChange,viewRequest,initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
  const navigation=useProviderNavigation();
+ const [currentView,setCurrentView]=useState<LaunchpadTaskView>(()=>initialView??readGeneralPreferences().launchpadView);
+ useEffect(()=>{onViewChange?.(currentView);},[currentView,onViewChange]);
  const leave=(action:()=>void)=>{if(!busy)navigation?.request(action);};
  const selectRepository=(id:string)=>leave(()=>onSelect(id));
  const [query,setQuery]=useState('');
@@ -45,20 +50,20 @@ function LaunchpadContent({viewRequest,initialView,suggestions=[],initialReposit
  const row=(path:string,pinned:boolean)=>({id:path,name:path.replace(/[\\/]+$/,'').split(/[\\/]/).pop()||path,path,pinned,onOpen:()=>leave(()=>onRecent(path)),onPin:()=>togglePin(path),onForget:recent.includes(path)?()=>onForget(path):undefined});
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
  const matches=(value:string)=>terms.every(term=>value.toLocaleLowerCase().includes(term));
- const repositories=({onNewWorkspace,workspaceDisabled,groups,workspaceWarning,onWorkspace,onReloadWorkspaces,workspaceLoading}:RepositoryManagementActions)=><TaskGroupProvider>
-  <h2 className="launchpad-repository-title">Repository Management</h2><div className="launchpad-repository-actions"><RepositoryStartActions busy={busy} openLabel="Browse" createLabel="Init" onStart={mode=>leave(()=>onStart(mode))}/><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button>{onIntegrations&&<button disabled={busy} onClick={()=>leave(onIntegrations)}><ProviderIcon name="github"/>Integrations</button>}</div>
-  <div className="setting-row"><TaskGroupControls/><LaunchpadSearchField label="Filter repositories" placeholder="Search repository name or path" value={query} onChange={setQuery}/></div>
-  {workspaceWarning&&<p role="alert">{workspaceWarning}</p>}<WorkspaceRepositoryGroups groups={groups} query={query} disabled={busy||workspaceDisabled} onOpen={path=>leave(()=>onRecent(path))} onWorkspace={onWorkspace}/>{!groups.length&&<button disabled={busy||workspaceLoading} onClick={onReloadWorkspaces}>Reload workspaces</button>}
+ const repositories=({onNewWorkspace,workspaceDisabled,groups,workspaceWarning,onWorkspace,onReloadWorkspaces,workspaceLoading}:RepositoryManagementActions)=><TaskGroupProvider><section className="repository-management-content" aria-label="Repository Management">
+  <div className="launchpad-repository-actions"><RepositoryStartActions busy={busy} openLabel="Browse" createLabel="Init" onStart={mode=>leave(()=>onStart(mode))}/><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button>{onIntegrations&&<button disabled={busy} onClick={()=>leave(onIntegrations)}><ProviderIcon name="GitHub"/>Integrations</button>}</div>
+  <div className="setting-row repository-management-search"><TaskGroupControls/><LaunchpadSearchField label="Filter repositories" placeholder="Search repositories" value={query} onChange={setQuery}/><PanelTools label="Repository display options" floating><label><input type="checkbox" checked={alphabetical} onChange={event=>setAlphabetical(event.target.checked)}/>Sort repositories by name</label></PanelTools></div>
+
   <RepositoryListSection title="Open repositories" busy={busy} empty={tabs.length?'No open repositories match your search.':'No repositories are open.'} items={tabs.filter(t=>matches(t.name+' '+(pathFor(t.repoId)??''))).sort((a,b)=>alphabetical?a.name.localeCompare(b.name):0).map(t=>{const path=pathFor(t.repoId);return {id:t.repoId,name:t.name,path,pinned:path?pins.includes(path):false,onOpen:()=>selectRepository(t.repoId),onPin:path?()=>togglePin(path):undefined,onClose:onCloseRepository?()=>leave(()=>onCloseRepository(t.repoId)):undefined};})}/>
   {pathWarning&&<p role="status">{pathWarning}</p>}
-  <div className="launchpad-list-heading"><h2><GitBranch size={22}/>Saved repositories</h2><button aria-pressed={alphabetical} onClick={()=>setAlphabetical(!alphabetical)}>{alphabetical?'Sort: name':'Sort: recent'}</button></div>
   <RepositoryListSection title="Favorites" busy={busy} empty={pins.length?'No favorites match your search.':'Add repositories to favorites using their ⋮ menu.'} items={order(pins.filter(matches)).map(path=>row(path,true))}/>
   <RepositoryListSection title="Recent repositories" busy={busy} empty="No matching recent repositories." items={order(recent.filter(path=>!pins.includes(path)&&matches(path))).map(path=>row(path,false))}/>
+  {workspaceWarning&&<p role="alert">{workspaceWarning}</p>}<WorkspaceRepositoryGroups groups={groups} query={query} disabled={busy||workspaceDisabled} onOpen={path=>leave(()=>onRecent(path))} onWorkspace={onWorkspace}/>{!groups.length&&<button disabled={busy||workspaceLoading} onClick={onReloadWorkspaces}>Reload workspaces</button>}
   {pinWarning&&<p role="status">{pinWarning}</p>}
   {warning&&<p role="status">{warning}</p>}
   {error&&<p role="alert">{error}</p>}
- </TaskGroupProvider>;
- return <ProviderIntegrationNavigation.Provider value={onIntegrations?()=>leave(onIntegrations):undefined}><WorkspaceScreen modal={false} label="Launchpad" title="Launchpad" icon={<Rocket size={26}/>} busy={busy} onClose={()=>leave(onClose)} className="launchpad-screen">
-  <LaunchpadRepositoryScope suggestions={suggestions} initialRepository={initialRepository}><LaunchpadTasks viewRequest={viewRequest} initialView={initialView} disabled={busy} onSelect={selectRepository} onOpenPath={path=>leave(()=>onRecent(path))} repositories={repositories} openWips={<OpenRepositoryWips tabs={tabs} disabled={busy} onSelect={selectRepository}/>}/></LaunchpadRepositoryScope>
+ </section></TaskGroupProvider>;
+ return <ProviderIntegrationNavigation.Provider value={onIntegrations?()=>leave(onIntegrations):undefined}><WorkspaceScreen modal={false} label={currentView==='repositories'?'Repository Management':'Launchpad'} title={currentView==='repositories'?'Repository Management':'Launchpad'} icon={currentView==='repositories'?<Folder size={24}/>:<Rocket size={26}/>} busy={busy} onClose={()=>leave(onClose)} className={`launchpad-screen${currentView==='repositories'?' repository-management-screen':''}`}>
+  <LaunchpadRepositoryScope suggestions={suggestions} initialRepository={initialRepository}><LaunchpadTasks onViewChange={setCurrentView} viewRequest={viewRequest} initialView={initialView} disabled={busy} onSelect={selectRepository} onOpenPath={path=>leave(()=>onRecent(path))} repositories={repositories} openWips={<OpenRepositoryWips tabs={tabs} disabled={busy} onSelect={selectRepository}/>}/></LaunchpadRepositoryScope>
  </WorkspaceScreen></ProviderIntegrationNavigation.Provider>;
 }

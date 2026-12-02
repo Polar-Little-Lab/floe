@@ -1,0 +1,23 @@
+/* Repository Management: official/305e05a94322-repo-mgmt-2025_2x.png. */
+.repository-management-search{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.repository-management-search>.launchpad-search{flex:1}
+.launchpad-screen .repository-list-section{margin:0 0 12px}
+.launchpad-screen .repository-list-section .reference-item{height:36px;border-bottom:0;padding:0 10px}
+.launchpad-screen .repository-list-section .reference-item:hover{background:var(--hover)}
+.launchpad-screen .repository-list-section .reference-item-select{gap:12px;font-size:12px}
+.launchpad-screen .repository-list-section .reference-item-name{display:grid;grid-template-columns:minmax(140px,1fr) minmax(220px,2fr);gap:25px;align-items:center;color:var(--text);font-size:12px;font-weight:400}
+.launchpad-screen .repository-list-section .reference-item-description{display:block;font-size:11px;min-width:0}
+.launchpad-screen .repository-list-section .reference-item-more{margin-left:10px}
+@media(max-width:900px){.launchpad-screen .repository-list-section .reference-item-name{grid-template-columns:minmax(120px,1fr) minmax(150px,1fr);gap:12px}}
+.repository-management-content>.launchpad-repository-actions{gap:10px;align-items:center;flex-wrap:wrap}
+.repository-management-content .launchpad-repository-actions button{border:1px solid var(--text);border-radius:2px;padding:6px 12px;min-height:31px;font-size:12px}
+.repository-management-content .repository-start-actions>button{border-color:var(--accent);background:var(--selected)}
+.repository-management-content .launchpad-repository-actions button:disabled{opacity:.4}
+.repository-management-content .launchpad-repository-actions .provider-service-icon{width:17px;height:17px}
+.repository-management-content .task-group>h3{display:flex;align-items:center;background:var(--workspace-group-color,var(--panel));border-radius:2px;min-height:40px;margin:8px 0 0;padding:0 12px}
+.repository-management-content .task-group>h3>button{padding:10px 4px;min-width:0;font-size:13px;flex:1}
+.repository-management-content .task-group>h3>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repository-management-content .repository-list-section>.history-base{margin:0;padding:12px 18px}
+.launchpad-navigation-bar[hidden]{display:none}
+.app:has(.repository-management-screen) .folder-tab{background:var(--toolbar)}
+.app:has(.repository-management-screen) .top-tab.launchpad.active{background:transparent}

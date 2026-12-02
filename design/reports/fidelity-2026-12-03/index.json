@@ -238,5 +238,15 @@
     "file": "provider-comments.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "repository-management.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
+  },
+  {
+    "file": "repository-list.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]

@@ -13,3 +13,5 @@ These files are developer evidence only. They are outside Vite public/src inputs
 - `workspace-editor.png`: synthetic existing workspace edit form; shared color picker, compact edit layout.
 
 - `provider-comments.png`: synthetic comment cards and connected edit menu; no provider write.
+
+- `repository-management.png`: actual top-folder → management navigation. `repository-list.png`: synthetic populated rows, existing close callback only.

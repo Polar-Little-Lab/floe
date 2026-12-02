@@ -24,3 +24,5 @@
 .reference-group-heading{position:relative}.reference-group-heading>.remote-add-action{position:absolute;right:0;top:2px;width:26px;height:26px;margin-right:5px;opacity:0;background:var(--green);color:var(--panel);font-size:22px;z-index:1}.reference-group-heading:hover>.remote-add-action,.reference-group-heading:focus-within>.remote-add-action{opacity:1}.reference-group-heading:has(.remote-add-action):hover .side-group>b,.reference-group-heading:has(.remote-add-action):focus-within .side-group>b{visibility:hidden}
 
 .sidebar .reference-item.with-description{height:42px}.sidebar .reference-item-description{display:block;color:var(--muted);font-size:10px;line-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.reference-item-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
