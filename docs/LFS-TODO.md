@@ -354,3 +354,9 @@ Added Session-level StageAll → pointer/cache inspection → Commit → changed
 CI 46592661471 failed the stage → commit → unstage workflow on both platforms: ordinary commit tree inspection rejected canonical `.gitattributes` after the LFS preflight succeeded. Commit-only tree inspection now permits bounded canonical LFS attributes while retaining path, mode, case-collision and blob limits. Checkout inspection remains unchanged. Existing LFS pointer/cache preflight remains required.
 
 TODO: rerun the existing workflow regression on macOS and Windows with the next completed implementation batch; verify unsupported attributes remain rejected. No local build or test was run for this fix.
+
+## 2026-12-02 — Combined LFS and OpenPGP writes
+
+Added a separate signed-LFS capability: canonical LFS filter declarations/attributes plus supported OpenPGP configuration. Whole-file stage/unstage and explicit LFS index preparation can use it; commit/amend require the signed action when ordinary LFS policy is blocked. Both commit paths retain staged pointer/cache preflight. Commit and index journal recovery accept the same combined policy. UI full-file staging and signed commit eligibility use the new capability; tag/merge/checkout policy is not broadened. Custom filters, hooks, executable overrides and linked LFS remain blocked.
+
+TODO: combined config stage → signed commit/amend → verify pointer/cache and signature; unsigned refusal; key mismatch; missing cache; cancellation; interrupted index/commit recovery; unsupported filter/hook refusal; macOS/Windows regression. Source implementation only; current CI 46896992566 predates this change.

@@ -65,7 +65,7 @@ pub(crate) fn candidate(repo:&Repository,index:&git2::Index,path:&Path,attribute
 impl Session {
  pub fn lfs_stage_candidates(&mut self,revision:&str)->Result<Vec<String>> {
   let snapshot=self.fresh(revision)?;
-  if let Some(reason)=snapshot.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
+  if let (Some(reason),Some(_))=(snapshot.lfs_checkout_block,snapshot.signed_lfs_write_block){return Err(format!("READ_ONLY: {reason}"));}
   let repo=open(&self.root)?;let index=repo.index().map_err(err)?;let mut files=Vec::new();let attributes=Attributes::new(&self.root)?;
   for change in snapshot.changes.iter().filter(|change|change.unstaged){
    let path=self.files.get(&change.id).ok_or("INVALID_FILE_ID")?;

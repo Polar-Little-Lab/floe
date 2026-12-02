@@ -169,6 +169,7 @@ pub struct Snapshot {
     pub graph_window_size: usize,
     pub write_block: Option<String>,
     pub lfs_checkout_block: Option<String>,
+    pub signed_lfs_write_block: Option<String>,
     pub signed_write_block: Option<String>,
     pub recovery_pending: bool,
     pub linked_local_writes: bool,
@@ -506,6 +507,7 @@ fn check_tree(dir: &Path, count: &mut usize, attrs: &mut bool, depth: usize) -> 
 }
 fn validate(root: &Path) -> Result<Option<String>> {validate_operation(root,false,false)}
 fn validate_lfs_checkout(root:&Path)->Result<Option<String>> {validate_operation(root,true,false)}
+fn validate_signed_lfs_write(root:&Path)->Result<Option<String>> {validate_operation(root,true,true)}
 fn validate_signed_write(root:&Path)->Result<Option<String>> {validate_operation(root,false,true)}
 fn validate_operation(root: &Path, lfs_checkout:bool, signed:bool) -> Result<Option<String>> {
     let layout = layout::Layout::read(root)?;
@@ -542,7 +544,7 @@ fn validate_operation(root: &Path, lfs_checkout:bool, signed:bool) -> Result<Opt
     let mut attrs = false;
     check_tree(root, &mut count, &mut attrs, 0)?;
     let complex = if lfs_checkout {
-        !lfs::checkout_policy::config_supported(&config)||((attrs||git.join("info/attributes").exists())&&!lfs::checkout_policy::attributes_supported(root,&git)?)
+        !(if signed {lfs::checkout_policy::config_supported_for(&config,true)}else{lfs::checkout_policy::config_supported(&config)})||((attrs||git.join("info/attributes").exists())&&!lfs::checkout_policy::attributes_supported(root,&git)?)
     }else{attrs || git.join("info/attributes").exists() || if signed {config_policy::signed_requires_read_only(&config)}else{config_policy::requires_read_only(&config)}};
     let active_hooks = git
         .join("hooks")
@@ -946,6 +948,7 @@ impl Session {
             graph_page_size: self.graph_page_size,
             graph_window_size: self.graph_window_size,
             signed_write_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_signed_write(&self.root)?},
+            signed_lfs_write_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_signed_lfs_write(&self.root)?},
             lfs_checkout_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_lfs_checkout(&self.root)?},
             write_block,
             recovery_pending,
@@ -1544,16 +1547,16 @@ impl Session {
             if let Some(reason)=policy {return Err(format!("READ_ONLY: {reason}"));}
             if snap.recovery_pending&&!matches!(action,Action::RecoverCheckout){return Err("RECOVERY_REQUIRED".into());}
             if !snap.recovery_pending&&matches!(action,Action::RecoverCheckout){return Err("NO_PENDING_RECOVERY".into());}
-        } else if matches!(action,Action::Commit{..}|Action::AmendCommit{..})&&snap.lfs_checkout_block.is_none() {
+        } else if matches!(action,Action::Commit{..}|Action::AmendCommit{..})&&(snap.lfs_checkout_block.is_none()||(signer.is_some()&&snap.signed_lfs_write_block.is_none())) {
             // Commit-time staged-tree preflight runs below, under operation/index guards.
         } else if matches!(action,Action::UntrackFile{..}|Action::Stage{..}|Action::StageAll|Action::StageFiles{..}|Action::Unstage{..}|Action::UnstageAll|Action::UnstageFiles{..}) {
-            if let (Some(reason),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block){return Err(format!("READ_ONLY: {reason}"));}
+            if let (Some(reason),Some(_),Some(_))=(&snap.signed_write_block,&snap.lfs_checkout_block,&snap.signed_lfs_write_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if signer.is_some() || config_policy::staging_action(&action) || config_policy::branch_reference_action(&action) || config_policy::merge_preparation_action(&action) {
             if let Some(reason)=&snap.signed_write_block{return Err(format!("READ_ONLY: {reason}"));}
         } else if matches!(action,Action::SetLfsTracking{..}|Action::StageLfsFile{..}|Action::StageLfsFiles{..}) {
-            if let Some(reason)=&snap.lfs_checkout_block{return Err(format!("READ_ONLY: {reason}"));}
+            if let (Some(reason),Some(_))=(&snap.lfs_checkout_block,&snap.signed_lfs_write_block){return Err(format!("READ_ONLY: {reason}"));}
         } else if let Some(reason) = &snap.write_block {
-            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root)||external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root)||checkout::pending(&self.root)||merge_finish::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
+            if !matches!(action, Action::RecoverCheckout) || (if lfs::checkout_transaction::pending(&self.root){validate_lfs_checkout(&self.root)?}else if commit_write::pending(&self.root)||external_merge::pending(&self.root){if validate_lfs_checkout(&self.root)?.is_none()||validate_signed_lfs_write(&self.root)?.is_none(){None}else{validate_signed_write(&self.root)?}}else if branch_rename::pending(&self.root)||checkout::pending(&self.root)||merge_finish::pending(&self.root){validate_signed_write(&self.root)?}else{validate(&self.root)?}).is_some() {
                 return Err(format!("READ_ONLY: {reason}"));
             }
         }
@@ -2229,7 +2232,7 @@ impl Session {
                         .map(|c| c.id.clone())
                         .collect(),
                 };
-                let lfs_attributes=if snap.lfs_checkout_block.is_none(){Some(lfs::clean::Attributes::new(&self.root)?)}else{None};
+                let lfs_attributes=if snap.lfs_checkout_block.is_none()||snap.signed_lfs_write_block.is_none(){Some(lfs::clean::Attributes::new(&self.root)?)}else{None};
                 for id in ids {
                     let path = self.files.get(&id).ok_or("INVALID_FILE_ID")?;
                     let full = rel(&self.root, path)?;
@@ -2360,7 +2363,7 @@ impl Session {
                 author,
                 email,
             } => {
-                if snap.lfs_checkout_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
+                if snap.lfs_checkout_block.is_none()||snap.signed_lfs_write_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
                 commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, true,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;
@@ -2371,7 +2374,7 @@ impl Session {
                 author,
                 email,
             } => {
-                if snap.lfs_checkout_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
+                if snap.lfs_checkout_block.is_none()||snap.signed_lfs_write_block.is_none(){lfs::commit_preflight::validate(&self.root,&repo)?;self.fresh(revision)?;}
                 commit_write::execute_with_signer(self, &repo, revision, &message, &author, &email, false,signer)?;
                 drop(lock);
                 commit_write::finish(&self.root)?;

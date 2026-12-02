@@ -1,8 +1,11 @@
 //! Explicit hydration policy only; never grants staging/commit/filter execution.
 use super::super::*;
 pub(crate) fn config_supported(entries:&[(String,String)])->bool {
+ config_supported_for(entries,false)
+}
+pub(crate) fn config_supported_for(entries:&[(String,String)],signed:bool)->bool {
  let rest:Vec<_>=entries.iter().filter(|(key,_)|!key.starts_with("filter.lfs.")).cloned().collect();
- if config_policy::requires_read_only(&rest){return false;}
+ if if signed {config_policy::signed_requires_read_only(&rest)} else {config_policy::requires_read_only(&rest)} {return false;}
  entries.iter().filter(|(key,_)|key.starts_with("filter.lfs.")).all(|(key,value)|match key.as_str(){
   "filter.lfs.clean"=>value=="git-lfs clean -- %f",
   "filter.lfs.smudge"=>value=="git-lfs smudge -- %f",
