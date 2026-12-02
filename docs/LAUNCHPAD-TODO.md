@@ -372,3 +372,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## PR / Issue detail composition (2026-12-03)
 - official/463e42032b25-github-pr-view-2025_2x.png: shared detail summary (number/title/status/branches), GitHub header mark, refresh in header, compact item action menu, common pencil edit controls for description and metadata. Removed duplicate repository/copy rows; repository stays in action details. Reviewed commit remains in disclosure.
 - Synthetic expanded detail checked against reference; metadata sections use a single divider and compact right rail. Edit labels opens the existing edit form. Native provider loading/writes and dirty navigation remain TODO; no GitHub request or write was made in this check.
+
+## Worktree creation entry flow (2026-12-03)
+- Reference official/1b16f25e2590-gkd-10-5-create-worktree.png confirms branch → Create worktree entry. That existing entry now opens a focused Create Worktree view, instead of placing its form after all worktree and recovery records. View worktrees returns to management without discarding form input.
+- Management entries are compact; Name / Location / Branch are labeled. Existing filters, inspection, recovery and creation callbacks retained.
+- TypeScript passed. Live GitKraken form comparison was blocked by locked macOS; no claim that the creation form matches an unseen original. Native folder selection/create/return and keyboard acceptance remain TODO.

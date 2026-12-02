@@ -1,3 +1,4 @@
+import './ui/worktree-manager.css';
 import {api} from './api';
 import {FilterSelect} from './ui/FilterSelect';
 import {referenceMatcher} from './referenceFilter';
@@ -7,6 +8,7 @@ import type {Branch} from './types';
 import {X,GitBranch} from './OriginalIcons';
 import {ReferenceRow} from './ui/ReferenceRow';
 export function WorktreesDialog({initialBranch,checkouts,onInspect,listing,branches,busy:parentBusy,canCreate,error,onClose,onReload,onCreate,onCopy,onTerminal,onLock,onOpen,onReveal,onPrune,onRemove,onRestorePruned,onRestoreRemoved}:{initialBranch?:string;checkouts:Record<string,SubmoduleCheckout>;onInspect:(name:string)=>void;onReveal?:(name:string)=>void;listing:WorktreeListing;branches:Branch[];busy:boolean;canCreate:boolean;error:string;onClose:()=>void;onReload:()=>void;onCreate:(name:string,path:string,branch:string|null)=>void;onCopy:(path:string)=>void;onTerminal:(name:string)=>void;onLock:(name:string,locked:boolean)=>void;onOpen:(path:string)=>void;onPrune?:(name:string,token:string)=>void;onRemove?:(name:string)=>void;onRestorePruned?:(id:string,token:string)=>void;onRestoreRemoved?:(id:string,token:string)=>void}) {
+ const [creating,setCreating]=useState(!!initialBranch);
  const [picking,setPicking]=useState(false),[pathError,setPathError]=useState('');
  const choosing=useRef(false);
  const busy=parentBusy||picking;
@@ -21,9 +23,10 @@ export function WorktreesDialog({initialBranch,checkouts,onInspect,listing,branc
  const browse=async()=>{if(busy||choosing.current||!cleanName||nameError)return;choosing.current=true;setPicking(true);setPathError('');try{const parent=await api.chooseWorktreeParent();if(parent){const separator=!parent.startsWith('/')&&parent.includes('\\')?'\\':'/';setPath(parent.replace(/[\\/]+$/,'')+separator+cleanName);}}catch(error){setPathError(String(error));}finally{choosing.current=false;setPicking(false);}};
  const ready=canCreate&&!busy&&branchAvailable&&!!cleanName&&!nameError&&!!path.trim();
 
- return <div className="modal-backdrop"><section className="modal worktrees-dialog" role="dialog" aria-modal="true" aria-label="Worktrees">
-  <div className="modal-header"><h2>Worktrees</h2><button disabled={busy} data-modal-close aria-label="Close worktrees" onClick={onClose}><X size={18}/></button></div>
-  <p>Linked worktrees share this repository's commits and branches. Open a linked worktree to browse history, stage or unstage files, hunks or selected lines, and commit. Other Git writes remain unavailable; repository policy may also require read-only mode.</p>
+ return <div className="modal-backdrop"><section className={`modal worktrees-dialog worktree-manager ${creating?'is-creating':''}`} role="dialog" aria-modal="true" aria-label="Worktrees">
+  <div className="modal-header"><h2>{creating?'Create Worktree':'Worktrees'}</h2><span className="grow"/><button disabled={busy} onClick={()=>setCreating(!creating)}>{creating?'View worktrees':'Create worktree'}</button><button disabled={busy} data-modal-close aria-label="Close worktrees" onClick={onClose}><X size={18}/></button></div>
+  <details className="worktree-manager-about"><summary>About linked worktrees</summary><p>Linked worktrees share this repository's commits and branches. Open a linked worktree to browse history, stage or unstage files, hunks or selected lines, and commit. Other Git writes remain unavailable; repository policy may also require read-only mode.</p></details>
+  <div hidden={creating}>
   <button disabled={busy} onClick={onReload}>Reload worktrees</button>
   <div className="worktree-list-tools"><input aria-label="Filter worktrees" placeholder="Filter name, branch or path…" maxLength={200} value={query} onChange={event=>setQuery(event.target.value)}/><select aria-label="Filter worktree state" value={state} onChange={event=>setState(event.target.value as typeof state)}><option value="all">All worktrees</option><option value="available">Available</option><option value="unavailable">Missing or invalid</option><option value="locked">Locked</option></select><select aria-label="Sort worktrees" value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="name">Name</option><option value="branch">Branch</option><option value="path">Path</option></select>{(query||state!=='all')&&<button onClick={()=>{setQuery('');setState('all');}}>Clear filters</button>}</div>
   <p>{entries.length} of {listing.entries.length} linked worktrees · {listing.entries.filter(entry=>entry.locked).length} locked · {listing.entries.filter(entry=>!entry.valid).length} missing or invalid</p>
@@ -43,16 +46,17 @@ export function WorktreesDialog({initialBranch,checkouts,onInspect,listing,branc
   {listing.removedArchivesTruncated&&<p role="status">Only the first 200 removal backups are shown.</p>}
   {!!listing.archives?.length&&<section aria-label="Pruned worktree recovery"><h3>Pruned worktree registrations</h3><p>Restore registration metadata from a prune backup. This does not recreate missing checkout files. Removed worktree checkout backups are separate.</p>{listing.archives.map(archive=><article className="worktree-entry" key={archive.id}><ReferenceRow onSelect={()=>onCopy(archive.path)} label={archive.name} icon={<GitBranch size={16}/>} title={archive.path} disabled={busy} busy={busy} menuLabel={`Recovery actions: ${archive.name}`} actions={[{label:'Restore registration',disabled:!canCreate||!archive.token||!onRestorePruned,action:()=>{if(archive.token)onRestorePruned?.(archive.id,archive.token);}},{label:'Copy original path',disabled:!archive.path,action:()=>onCopy(archive.path)}]}/><code>{archive.path}</code>{archive.blocker&&<p role="status">{archive.blocker}</p>}</article>)}</section>}
   {listing.archivesTruncated&&<p role="status">Only the first 200 recovery records are shown.</p>}
-  <form onSubmit={event=>{event.preventDefault();if(ready)onCreate(cleanName,path.trim(),branch||null);}}>
-   <h3>Create worktree</h3>{!branchAvailable&&<p role="alert">The selected branch "{branch}" is no longer available. Choose another branch before creating the worktree.</p>}
-   <input autoFocus={!!initialBranch} className="wide-input" aria-label="Worktree name" aria-invalid={!!nameError} aria-describedby={nameError?'worktree-name-error':undefined} placeholder="Worktree name (letters, numbers, - or _)" maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/>
-   <input className="wide-input" aria-label="New worktree path" placeholder="Absolute path to a new folder outside this repository" maxLength={4096} value={path} disabled={busy} onChange={e=>setPath(e.target.value)}/>
+  </div>
+  <form hidden={!creating} className="worktree-create-form" onSubmit={event=>{event.preventDefault();if(ready)onCreate(cleanName,path.trim(),branch||null);}}>
+   {!branchAvailable&&<p role="alert">The selected branch "{branch}" is no longer available. Choose another branch before creating the worktree.</p>}
+   <label>Name<input autoFocus={!!initialBranch} className="wide-input" aria-label="Worktree name" aria-invalid={!!nameError} aria-describedby={nameError?'worktree-name-error':undefined} placeholder="Worktree name (letters, numbers, - or _)" maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>
+   <label>Location<input className="wide-input" aria-label="New worktree path" placeholder="Absolute path to a new folder outside this repository" maxLength={4096} value={path} disabled={busy} onChange={e=>setPath(e.target.value)}/></label>
    <button type="button" disabled={busy||!canCreate||!cleanName||!!nameError} onClick={()=>void browse()}>{picking?'Choosing folder…':'Choose parent folder…'}</button>{pathError&&<p role="alert">{pathError}</p>}
    {nameError&&<p id="worktree-name-error" role="alert">{nameError}</p>}
-   <FilterSelect searchable label="Worktree branch" placeholder={branch&&!branchAvailable?`${branch} (unavailable)`:"Create new branch from HEAD (same name as worktree)"} value={branch} disabled={busy} options={[{value:'',label:'Create new branch from HEAD (same name as worktree)'},...available.map(value=>({value:value.name,label:value.name}))]} onChange={setBranch}/>
+   <div className="worktree-create-branch"><span>Branch</span><FilterSelect searchable label="Worktree branch" placeholder={branch&&!branchAvailable?`${branch} (unavailable)`:"Create new branch from HEAD (same name as worktree)"} value={branch} disabled={busy} options={[{value:'',label:'Create new branch from HEAD (same name as worktree)'},...available.map(value=>({value:value.name,label:value.name}))]} onChange={setBranch}/></div>
 
    <p>The parent folder must exist. Existing paths are not overwritten. Creation failures may leave a branch or partial folder for inspection.</p>
-   <button disabled={!ready}>Create worktree</button>
+   <button className="primary" disabled={!ready}>Create worktree</button>
   </form>
   {error&&<p role="alert">{error}</p>}
  </section></div>;
