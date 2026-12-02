@@ -319,3 +319,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## 2026-12-03 reference context menus
 - Compared official/1b16f25e2590-gkd-10-5-create-worktree.png. Local branch context menu follows upstream, merge/rebase, checkout, worktree and branch grouping; action text states the actual source/target direction. Current-branch Pull/Push and Create branch here reuse existing handlers. Non-current Pull/Push stay disabled with an explanation.
 - Reference row menus suppress redundant headings; long menus fit upward within the viewport. Browser demo confirmed full menu and Escape returns to its branch trigger. /tmp/floe-branch-menu-fidelity.png. Native network/branch writes remain TODO.
+
+## 2026-12-03 worktree sidebar entry points
+- Compared official/1bbf40055dbf-gkd-10-5-worktrees-actions.png. Sidebar menu now exposes existing Remove this worktree and Lock/Unlock directly, with original grouping; duplicated branch/name descriptions are removed.
+- Sidebar and manager reuse the same removal preview and lock handlers. Existing archived-removal confirmation/receipt, expected lock state, write restrictions and busy guards remain. No backend capability added.
+- TypeScript passed; native removal/lock flow from this new entry point remains TODO. No personal repository was mutated.

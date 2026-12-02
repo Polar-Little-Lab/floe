@@ -25,7 +25,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 02dc9fb revision/branch batch: shared commit/stash header and message, file status symbol, compact stash actions and graph-anchored create-branch form. Source callbacks unchanged; synthetic presentation proof.
 
-- Current context-menu batch: branch menu groups and actual direction labels, existing current-branch Pull/Push, create-branch entry, viewport-fit context menus.
+- 99dc6fb context-menu batch: branch menu groups and actual direction labels, existing current-branch Pull/Push, create-branch entry, viewport-fit context menus.
+
+- Current worktree sidebar batch: direct Remove and Lock/Unlock entries reuse manager preview/lock callbacks; reference official/1bbf40055dbf. Native entry-point acceptance remains TODO.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.
