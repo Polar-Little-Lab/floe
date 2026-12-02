@@ -198,5 +198,10 @@
     "file": "replay-sequence.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "graph-tag-menu.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
   }
 ]

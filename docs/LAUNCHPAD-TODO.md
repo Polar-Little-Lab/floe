@@ -407,3 +407,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 replay sequence workspace
 - Reference: official/3064c952dc98-interactive-cherry-pick.png. Existing ReplaySequenceDialog uses the shared workspace, operation selector left, commit rows right, compact reorder/remove controls and shared bulk-action menu. Existing mainline parent selection, preview reset, blocker/partial-result details and Start callback retained. This is cherry-pick/revert replay, not a claim of Reword/Squash/interactive-rebase parity.
 - Synthetic browser fixture verified merge-parent gate, reordered commits, reset callback and exact ordered selections/mainline sent to preview. Screenshot is synthetic, not native Git acceptance; temporary fixture removed. TODO native sequence preview/start/continue/abort entry points, focus/restart and failures.
+
+### 2026-12-03 graph reference context menus
+- Graph tag/branch labels now open their matching reference menus, rather than the enclosing commit menu. Sidebar and graph tags share one action factory; branch graph labels use the existing branch menu. Unrecognized/remote labels retain the existing commit menu. Reference: e44e384e3354-tag-branch_2x.png and the already-captured branch menu.
+- Actual Vite preview verified right-click v0.2.0 opens Tag actions; Escape closes and restores graph focus; right-click feature/sidebar opens Branch actions. No mutations. TODO native enabled actions, reference updates and keyboard/sidebar equivalence.
