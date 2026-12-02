@@ -16,16 +16,16 @@ Updated 2026-12-03. Navigation aid; verify live remote/runtime state when needed
 - Provider tables/status/actions, workspace repository groups, PR/Issue detail summary and metadata pencil controls.
 - Gitflow sidebar Start/Finish panel; remote Add/Edit sidebar form and header +; worktree sidebar actions and focused branch→create flow.
 - Light-theme GitHub mark visibility repaired.
-- Inline Commit/Stash composer, tag folders/actions, graph branch/tag menus, remote branch preview menus, submodule sidebar, full comparison/replay workspaces, docked PR/Issue creation, repository tab close menus with draft-preserving bulk close.
+- Inline Commit/Stash composer, tag folders/actions, graph branch/tag menus, remote branch preview menus, submodule sidebar, full comparison/replay workspaces, docked PR/Issue creation, repository tab close menus with draft-preserving bulk close, PR merge strategy split button, bounded graph reference badges/overflow menu.
 
 ## Latest commits / remote
-- Remote main **329ac72** contains UI batches through provider creation. CI **46934021822** running for that SHA.
-- Later local batches: **143eaa6** Stash menu/count, **1fec68d** remote branch actions; current repository tab menu/bulk close batch follows.
+- Main UI through **d2e0cc0**: Stash/remote branch menus, repository tab close flows, PR merge split button and graph reference grouping. Grouped push follows this checkpoint.
+- CI **46934021822 @329ac72** completed successfully on macOS and Windows; next run will cover these later UI batches.
 - Group pushes after live CI completes; check.yml cancels same-ref live runs. Don't dispatch duplicate runs.
 
 ## Evidence
-- Consolidated frontend suite through tab-close batch: **229 tests / 64 files passed**; TypeScript passed. No local package build.
-- CI **46925686584 @94c4876**, **46929530064 @a10d0f5**, **46932514176 @69e2a21** succeeded on macOS and Windows. Latest @329ac72 still running.
+- Consolidated frontend suite through graph-reference batch: **229 tests / 64 files passed**; TypeScript passed. No local package build.
+- CI **46925686584 @94c4876**, **46929530064 @a10d0f5**, **46932514176 @69e2a21** succeeded on macOS and Windows. **46934021822 @329ac72** also succeeded on both platforms.
 - Actual browser checks covered Preferences/Launchpad/New Tab/graph/diff/menus/Stash composer; synthetic fixtures covered provider/forms/conflict/replay/comparison/submodules/tabs. Fixtures removed. No provider/native writes performed.
 - Mac locked when direct original GitKraken access was attempted ~02:04 KST. Continue stored-reference/source work.
 
