@@ -6,12 +6,13 @@ Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtim
 - Repository: Polar-Little-Lab/floe, direct main; no PR. Non-AI macOS/Windows GitKraken reference app. Full scope remains incomplete.
 - Implementation first, then grouped verification. GitKraken screen composition and shared components remain prerequisites. See AGENTS.md for durable constraints.
 - Latest implementation: 755ae7d, external merge signing/cancellation/recovery routing and MERGE_MSG draft continuity. LFS commit-tree rejection fixed in 1564349.
+- Latest settings fix: 282aff2, External Tools launch/refresh operation coordination with the Preferences departure guard. TypeScript check passed; native interaction still pending.
 - Latest test fix: 377dbeb, explicit byte slices in signature assertions. Added synthetic signed-merge cancellation, concurrent metadata change and interruption recovery tests; these do not verify real cryptography.
 
 ## Verification checkpoint
 - Frontend at 755ae7d: TypeScript check + 223 tests / 63 files passed.
 - CI 46895638827 failed to compile new tests (ambiguous AsRef); native tests did not run. Corrected in 377dbeb.
-- CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 was queued at this update. Inspect that exact run before dispatching another.
+- CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 has Windows running the synthetic-repository test step (frontend check passed); macOS remains queued at this update. No native test outcome yet. Inspect that exact run before dispatching another.
 - Earlier fully green native baseline: CI 46359643878 at 0682dbc; it does not cover later changes.
 - One-time user-authorized local macOS build at 1564349 succeeded; FLOE window opened in demo mode. No notarization. Later source changes are not in that running app. Default CI-only policy resumes.
 
