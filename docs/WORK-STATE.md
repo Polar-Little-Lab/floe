@@ -37,7 +37,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - f736492 file-content batch: shared navigation toolbar across Diff/File View/Blame, compact copy/find/line tools, adaptive wrapped toolbar height; 480px synthetic presentation check.
 
-- Current Profiles batch: reference default profile table/editor + current-profile dropdown connected to existing local identity operations; modal-safe floating menus and Escape priority. Native identity writes not rerun.
+- 8344823 Profiles batch: reference default profile table/editor + current-profile dropdown connected to existing local identity operations; modal-safe floating menus and Escape priority. Native identity writes not rerun.
+
+- Current Repository Management batch: existing named workspaces in colored groups with local-open, Launchpad tasks and link-management routes. Reference official/3c6705142e1f; synthetic UI evidence only.
 
 ## Evidence and live processes
 - Frontend consolidated suite after Profiles/File View/conflict-editor batches: **226 tests / 63 files passed**; TypeScript passed. No local package build.

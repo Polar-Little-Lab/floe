@@ -344,3 +344,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## 2026-12-03 File View toolbar batch
 - File View / Blame now receive the same existing navigation toolbar as Diff; duplicate rows removed. Copy/source metadata/go-to-line live in shared menus; Find is explicit and Cmd/Ctrl+F opens it, Escape clears/closes. Existing image, Markdown, LFS, truncation and encoding behavior remains.
 - Shared toolbar height measurement keeps the find row below wrapped controls; compact controls verified in a 480px synthetic panel. Search returned 2 matching lines and displayed code remained escaped. Existing FileContent/Blame/Merge tests (9) and TypeScript passed. Fixture removed. Real native file/Markdown/LFS screen interactions still TODO.
+
+## 2026-12-03 Repository Management workspace groups
+- Compared official/3c6705142e1f-workspaces-tab-2025_2x.png. Repositories now shows existing saved named workspaces as colored collapsible groups, repository/owner/local-path columns, task and management shortcuts; local state is labeled Local rather than falsely Cloud. New integrations shortcut uses existing settings route.
+- Existing selected-workspace save API connects a group to Launchpad tasks or local-link management; existing local-path open callback opens linked repositories. Unlinked rows route to link management. No multi-repository fetch or provider features added. Reload can recover absent/failed workspace settings without requiring a loaded state.
+- Synthetic component preview verified column layout, long names, expand/collapse and link callback. TypeScript passed. Actual native saved-workspace navigation, revision-conflict failure and open-path failure remain TODO.

@@ -8,9 +8,10 @@ import {useLaunchpadRepositoryScope} from './launchpadRepositoryScope';
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {workspaceAppearance,workspaceColors,workspaceDraft,type NamedWorkspace,type NamedWorkspaceState,type NamedWorkspaceGroup} from './namedWorkspaces';
-export function LaunchpadWorkspaces({editorRequest=0,onFilterHost,compact=false,disabled=false,onSelection,externalState,onState,onBusy}:{editorRequest?:number;onFilterHost?:(element:HTMLSpanElement|null)=>void;compact?:boolean;disabled?:boolean;onSelection?:(group:NamedWorkspaceGroup|null)=>void;externalState?:NamedWorkspaceState|null;onState?:(state:NamedWorkspaceState|null)=>void;onBusy?:(busy:boolean)=>void}){
+export function LaunchpadWorkspaces({manageRequest=0,editorRequest=0,onFilterHost,compact=false,disabled=false,onSelection,externalState,onState,onBusy}:{manageRequest?:number;editorRequest?:number;onFilterHost?:(element:HTMLSpanElement|null)=>void;compact?:boolean;disabled?:boolean;onSelection?:(group:NamedWorkspaceGroup|null)=>void;externalState?:NamedWorkspaceState|null;onState?:(state:NamedWorkspaceState|null)=>void;onBusy?:(busy:boolean)=>void}){
  const navigation=useProviderNavigation();
  const [manage,setManage]=useState(false);
+ useEffect(()=>{if(manageRequest)setManage(true);},[manageRequest]);
  const [editorOpen,setEditorOpen]=useState(false);
  const handledEditorRequest=useRef(editorRequest);
  useEffect(()=>{if(editorRequest!==handledEditorRequest.current){handledEditorRequest.current=editorRequest;setEditorOpen(true);}},[editorRequest]);

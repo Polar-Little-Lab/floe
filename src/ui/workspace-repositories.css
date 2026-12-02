@@ -1,0 +1,16 @@
+.workspace-repository-groups .task-group>h3{display:flex;align-items:center;gap:10px;padding:5px 10px;margin:10px 0 0;background:var(--workspace-group-color,var(--panel));min-height:34px;border-radius:2px}
+.workspace-repository-groups .task-group>h3>button{width:auto;flex-shrink:1;min-width:0;font-size:12px}
+.workspace-repository-groups .task-group>h3>button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-group-heading-actions{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.task-group-heading-actions>button{width:25px;height:25px}
+.workspace-local-scope{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:11px;white-space:nowrap}
+.workspace-repository-row{display:grid;grid-template-columns:18px minmax(100px,1fr) minmax(80px,.8fr) minmax(130px,1.6fr) 28px;align-items:center;gap:10px;padding:6px 12px 6px 28px;font-size:12px;min-height:34px}
+.workspace-repository-row:hover{background:var(--hover)}
+.workspace-repository-row>svg{color:var(--muted)}
+.workspace-repository-row>button{min-width:0;text-align:left;justify-content:flex-start}
+.workspace-repository-name,.workspace-repository-owner,.workspace-repository-path{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block!important}
+.workspace-repository-owner{color:var(--muted)}
+.workspace-repository-path{font-size:11px;color:var(--muted)}
+.workspace-repository-link{color:var(--accent);font-size:11px}
+.workspace-repository-row>button:disabled{opacity:.5}
+.launchpad-repository-title{font-size:16px;font-weight:600;margin:16px 0 10px}

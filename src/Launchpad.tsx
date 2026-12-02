@@ -1,3 +1,6 @@
+import {WorkspaceRepositoryGroups} from './ui/WorkspaceRepositoryGroups';
+import {ProviderIcon} from './ui/ProviderIcon';
+import type {RepositoryManagementActions} from './LaunchpadTasks';
 import {RepositoryStartActions} from './ui/RepositoryStartActions';
 import {ProviderIntegrationNavigation} from './ui/ProviderServiceStrip';
 import {LaunchpadSearchField} from './ui/LaunchpadSearchField';
@@ -42,9 +45,10 @@ function LaunchpadContent({viewRequest,initialView,suggestions=[],initialReposit
  const row=(path:string,pinned:boolean)=>({id:path,name:path.replace(/[\\/]+$/,'').split(/[\\/]/).pop()||path,path,pinned,onOpen:()=>leave(()=>onRecent(path)),onPin:()=>togglePin(path),onForget:recent.includes(path)?()=>onForget(path):undefined});
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
  const matches=(value:string)=>terms.every(term=>value.toLocaleLowerCase().includes(term));
- const repositories=({onNewWorkspace,workspaceDisabled}:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=><TaskGroupProvider>
-  <div className="launchpad-repository-actions"><RepositoryStartActions busy={busy} openLabel="Browse" createLabel="Init" onStart={mode=>leave(()=>onStart(mode))}/><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button></div>
+ const repositories=({onNewWorkspace,workspaceDisabled,groups,workspaceWarning,onWorkspace,onReloadWorkspaces,workspaceLoading}:RepositoryManagementActions)=><TaskGroupProvider>
+  <h2 className="launchpad-repository-title">Repository Management</h2><div className="launchpad-repository-actions"><RepositoryStartActions busy={busy} openLabel="Browse" createLabel="Init" onStart={mode=>leave(()=>onStart(mode))}/><button disabled={workspaceDisabled} onClick={onNewWorkspace}><Plus size={16}/>New Workspace</button>{onIntegrations&&<button disabled={busy} onClick={()=>leave(onIntegrations)}><ProviderIcon name="github"/>Integrations</button>}</div>
   <div className="setting-row"><TaskGroupControls/><LaunchpadSearchField label="Filter repositories" placeholder="Search repository name or path" value={query} onChange={setQuery}/></div>
+  {workspaceWarning&&<p role="alert">{workspaceWarning}</p>}<WorkspaceRepositoryGroups groups={groups} query={query} disabled={busy||workspaceDisabled} onOpen={path=>leave(()=>onRecent(path))} onWorkspace={onWorkspace}/>{!groups.length&&<button disabled={busy||workspaceLoading} onClick={onReloadWorkspaces}>Reload workspaces</button>}
   <RepositoryListSection title="Open repositories" busy={busy} empty={tabs.length?'No open repositories match your search.':'No repositories are open.'} items={tabs.filter(t=>matches(t.name+' '+(pathFor(t.repoId)??''))).sort((a,b)=>alphabetical?a.name.localeCompare(b.name):0).map(t=>{const path=pathFor(t.repoId);return {id:t.repoId,name:t.name,path,pinned:path?pins.includes(path):false,onOpen:()=>selectRepository(t.repoId),onPin:path?()=>togglePin(path):undefined,onClose:onCloseRepository?()=>leave(()=>onCloseRepository(t.repoId)):undefined};})}/>
   {pathWarning&&<p role="status">{pathWarning}</p>}
   <div className="launchpad-list-heading"><h2><GitBranch size={22}/>Saved repositories</h2><button aria-pressed={alphabetical} onClick={()=>setAlphabetical(!alphabetical)}>{alphabetical?'Sort: name':'Sort: recent'}</button></div>

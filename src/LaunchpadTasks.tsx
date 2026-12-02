@@ -23,11 +23,13 @@ import {LaunchpadPullRequests} from './LaunchpadPullRequests';
 import {LaunchpadIssues} from './LaunchpadIssues';
 type TaskView='all'|'pulls'|'issues'|'wips'|'snoozed';
 export type LaunchpadViewRequest=RefObject<((view:LaunchpadTaskView,after?:()=>void)=>void)|null>;
-type LaunchpadTasksProps={viewRequest?:LaunchpadViewRequest;initialView?:LaunchpadTaskView;disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=>ReactNode);openWips?:ReactNode};
+export type RepositoryManagementActions={onNewWorkspace:()=>void;workspaceDisabled:boolean;workspaceLoading:boolean;groups:NamedWorkspaceGroup[];workspaceWarning:string;onWorkspace:(id:string,manage:boolean)=>void;onReloadWorkspaces:()=>void};
+type LaunchpadTasksProps={viewRequest?:LaunchpadViewRequest;initialView?:LaunchpadTaskView;disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:RepositoryManagementActions)=>ReactNode);openWips?:ReactNode};
 export function LaunchpadTasks(props:LaunchpadTasksProps){const navigation=useProviderNavigation();return <LaunchpadSearchProvider>{navigation?<LaunchpadTasksContent {...props}/>:<ProviderNavigation><LaunchpadTasksContent {...props}/></ProviderNavigation>}</LaunchpadSearchProvider>;}
 function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,onOpenPath,repositories,openWips}:LaunchpadTasksProps){
  const navigation=useProviderNavigation();
  const [workspaceEditorRequest,setWorkspaceEditorRequest]=useState(0);
+ const [workspaceManageRequest,setWorkspaceManageRequest]=useState(0),[workspaceNavigationError,setWorkspaceNavigationError]=useState('');
  const [group,setGroup]=useState<NamedWorkspaceGroup|null>(null);
  const [settings,setSettings]=useState<NamedWorkspaceState|null>(null),[saving,setSaving]=useState(false),[managementBusy,setManagementBusy]=useState(false);
  const savingRef=useRef(false);
@@ -38,6 +40,7 @@ function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,
  const preferences:TaskPreferences={pins:settings?.workspace?.pins??[],snoozes:settings?.workspace?.snoozes??[],savePins,saveSnoozes};
  const [view,setView]=useState<TaskView|'repositories'>(()=>initialView??readGeneralPreferences().launchpadView);
  const changeView=(next:TaskView|'repositories',applied?:()=>void)=>{if(next===view&&!applied)return;navigation?.request(()=>{setView(next);applied?.();});};
+ const openWorkspace=(id:string,manage:boolean)=>{if(disabled||managementBusy||savingRef.current||!settings?.workspace||settings.warning||!settings.workspace.groups.some(group=>group.id===id))return;navigation?.request(()=>{void(async()=>{if(savingRef.current)return;savingRef.current=true;setSaving(true);setWorkspaceNavigationError('');try{const result=settings.workspace!.selected===id?settings:await api.saveNamedWorkspaces(settings.revision,{...settings.workspace!,selected:id});setSettings(result);setView('all');if(manage)setWorkspaceManageRequest(value=>value+1);}catch(error){setWorkspaceNavigationError(String(error));}finally{savingRef.current=false;setSaving(false);}})();});};
  const [viewSelectionVersion,setViewSelectionVersion]=useState(0);
  useLayoutEffect(()=>{if(!viewRequest)return;viewRequest.current=(next,after)=>{if(disabled||saving||managementBusy)return;if(next===view){after?.();return;}changeView(next,()=>{setViewSelectionVersion(value=>value+1);after?.();});};return()=>{viewRequest.current=null;};});
  const tablePreferences=useLaunchpadViewPreferences();
@@ -48,11 +51,11 @@ function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,
   <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={launchpadDestinations.filter(item=>item.id!=='repositories'||!!repositories)}/>
   <span className="launchpad-save-view-slot" ref={setSaveViewActionHost} hidden={view==='repositories'}>{!group&&<button className="save-view-entry" disabled title="Select a workspace to save its task view"><Plus size={13}/>Save a View</button>}</span>
   <div className="launchpad-scope"><button aria-pressed="true" title="Tasks and workspaces on this device"><Users size={15}/>Personal</button><button disabled title="Team accounts and shared workspaces are not implemented">Team</button><SettingsPopover label="View Settings" icon={<Settings size={15}/>} disabled={disabled||saving||managementBusy}>{close=><LaunchpadViewSettings value={tablePreferences.value} onChange={tablePreferences.save} onReset={tablePreferences.reset} warning={tablePreferences.warning} onClose={close}/>}</SettingsPopover></div></div>
-  <div hidden={view!=='repositories'}>{typeof repositories==='function'?repositories({workspaceDisabled:disabled||saving||managementBusy||!settings||!!settings.warning,onNewWorkspace:()=>{if(disabled||saving||managementBusy||!settings||settings.warning)return;navigation?.request(()=>{setView('all');setWorkspaceEditorRequest(value=>value+1);});}}):repositories}</div>
+  <div hidden={view!=='repositories'}>{typeof repositories==='function'?repositories({workspaceLoading:saving||managementBusy,groups:settings?.workspace?.groups??[],workspaceWarning:workspaceNavigationError||settings?.warning||'',onWorkspace:openWorkspace,onReloadWorkspaces:()=>{void reloadViews().then(()=>setWorkspaceNavigationError('')).catch(error=>setWorkspaceNavigationError(String(error)));},workspaceDisabled:disabled||saving||managementBusy||!settings||!!settings.warning,onNewWorkspace:()=>{if(disabled||saving||managementBusy||!settings||settings.warning)return;navigation?.request(()=>{setView('all');setWorkspaceEditorRequest(value=>value+1);});}}):repositories}</div>
   <div hidden={view==='repositories'}>
   <LaunchpadTaskToolbar onRefreshHost={setRefreshHost}/>
   <div className="workspace-management">
-   <LaunchpadWorkspaces editorRequest={workspaceEditorRequest} onFilterHost={setFilterHost} compact disabled={disabled||saving} onSelection={setGroup} externalState={settings} onState={setSettings} onBusy={setManagementBusy}/>
+   <LaunchpadWorkspaces manageRequest={workspaceManageRequest} editorRequest={workspaceEditorRequest} onFilterHost={setFilterHost} compact disabled={disabled||saving} onSelection={setGroup} externalState={settings} onState={setSettings} onBusy={setManagementBusy}/>
   </div>
   {/* LaunchpadWorkspaces owns the loading, failure and recovery messages. */}
   {group&&<WorkspaceTaskResults viewSelectionVersion={viewSelectionVersion} saveViewActionHost={saveViewActionHost} key={JSON.stringify([group.id,group.repositories.map(r=>[r.owner,r.repo])])} group={group} view={view==='repositories'?'all':view} onSelect={onSelect} onOpenPath={onOpenPath} snoozes={settings?.workspace?.snoozes??[]} onSaveSnoozes={saveSnoozes} pins={settings?.workspace?.pins??[]} onSavePins={savePins} disabled={disabled||saving||managementBusy} onViewChange={changeView} onSaveViews={saveViews} onReloadViews={reloadViews}/>}
