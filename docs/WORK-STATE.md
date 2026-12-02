@@ -21,10 +21,12 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 7c534ce Diff batch: compact shared file/layout toolbar, secondary tools disclosures, collapsible search, real before/after file-line gutters from validated parser; patch headers can be shown and malformed/limited raw fallback retained. live/003 reference.
 
-- Current provider-table batch: shared status symbols, compact initials and panel/action split groups across PR/Issue/workspace tables. Floating PanelTools prevents table clipping. Synthetic preview only; no provider requests.
+- 0dd4c63 provider-table batch: shared status symbols, compact initials and panel/action split groups across PR/Issue/workspace tables. Floating PanelTools prevents table clipping. Synthetic preview only; no provider requests.
+
+- Current revision/branch batch: shared commit/stash header and message, file status symbol, compact stash actions and graph-anchored create-branch form. Source callbacks unchanged; synthetic presentation proof.
 
 ## Evidence and live processes
-- Frontend consolidated suite after repository panel batch: **224 tests / 63 files passed**; TypeScript passed. No local package build.
+- Frontend consolidated suite after repository panel batch: **226 tests / 63 files passed**; TypeScript passed. No local package build.
 - Browser preview compared General, UI Customization, Integrations, External Tools, Launchpad, commit menu, branch tree and New Tab. New Tab → Integrations → close retains Home; Cmd+T works in preview. Branch filter exposes collapsed folder and clearing restores its collapse state.
 - Clone/Create rendered via temporary isolated component fixture using app styles; fixture removed. No operation invoked. This is presentation evidence only.
 - CI **46910270446** at **16d107a** completed successfully on macOS and Windows; source predates latest visual batches.

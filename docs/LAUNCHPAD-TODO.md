@@ -309,3 +309,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - PanelTools can float via portal to escape table clipping; outside click, viewport/ancestor scroll and Escape close it, with Escape returning focus.
 - Isolated synthetic visual fixture confirmed table composition, menu escaping short table, local pin toggle and Escape focus return. Fixture files removed; /tmp/floe-launchpad-table-fidelity.png is presentation proof only. No provider requests or actual preferences changed.
 - TODO: native feed/action acceptance, table column preferences and narrow-window horizontal scrolling.
+
+## 2026-12-03 revision and branch composition
+- Compared live/034-stash-details.jpg and live/007-create-branch.jpg. Commit/Stash share RevisionPanelHeader and RevisionMessage; file status symbols share FileChangeIcon. Stash apply/pop/drop/restore-index remain in actions; base/copy/filter and area-separated file selection remain available. Author metadata is not invented for stash payloads lacking it.
+- Create branch uses an inline graph-anchored form instead of the central modal. Existing mutation, refresh-on-failure, current-checkout semantics and modal guard remain. Enter submits and Escape cancels unless busy.
+- TypeScript and existing StashPanel selection/escaping case passed. Synthetic fixture confirmed presentation, anchor placement and Escape dismissal; fixture removed. Screenshots /tmp/floe-stash-fidelity.png and /tmp/floe-inline-branch-fidelity.png.
+- TODO: native branch creation/failure/retry from toolbar and commit menu, virtualized/offscreen anchor, stash writes and area/filter interaction. No native mutation performed.
