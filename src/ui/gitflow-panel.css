@@ -1,0 +1,15 @@
+.modal-backdrop.gitflow-backdrop{display:block;background:#0002}
+.modal.gitflow-panel{position:fixed;width:min(480px,calc(100vw - 16px));overflow:auto;padding:20px 22px;background:var(--panel);border-radius:2px;box-shadow:3px 6px 18px #0006}
+.gitflow-panel>.modal-header{gap:10px;margin-bottom:24px}.gitflow-panel>.modal-header h2{display:flex;align-items:center;gap:12px;font-size:22px}
+.gitflow-panel h3{font-size:20px;font-weight:400;margin:22px 0 12px}
+.gitflow-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.gitflow-action-grid>button{height:38px;background:var(--selected);border:1px solid #587dbd;border-radius:2px;font-size:14px}
+.gitflow-action-grid>button:disabled{opacity:.4}
+.gitflow-action-grid>button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gitflow-panel form{margin:20px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px}
+.gitflow-panel form .wide-input{display:block;margin-top:6px}
+.gitflow-panel form>.primary{padding:6px 16px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 20%,transparent)}
+.gitflow-panel .gitflow-empty{margin:10px 0;font-size:11px}
+.gitflow-finish-plan{font-size:11px;color:var(--muted);margin:12px 0}.gitflow-finish-plan>summary{cursor:pointer}.gitflow-finish-plan ol{padding-left:22px;line-height:1.8}
+.gitflow-finish-actions{display:flex;gap:12px;margin-top:16px}.gitflow-finish-actions>button{height:38px;flex:1;border:1px solid var(--line);border-radius:2px}.gitflow-finish-actions>.primary{flex:2;border-color:var(--green);background:color-mix(in srgb,var(--green) 20%,transparent)}
+.gitflow-finish-preview>.wide-input{font-size:16px;padding:8px}.gitflow-finish-preview>label.setting-row{justify-content:center;font-size:14px}

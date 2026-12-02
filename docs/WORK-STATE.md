@@ -39,7 +39,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 8344823 Profiles batch: reference default profile table/editor + current-profile dropdown connected to existing local identity operations; modal-safe floating menus and Escape priority. Native identity writes not rerun.
 
-- Current Repository Management batch: existing named workspaces in colored groups with local-open, Launchpad tasks and link-management routes. Reference official/3c6705142e1f; synthetic UI evidence only.
+- b117ea9 Repository Management batch: existing named workspaces in colored groups with local-open, Launchpad tasks and link-management routes. Reference official/3c6705142e1f; synthetic UI evidence only.
+
+- Current Gitflow batch: sidebar-anchored Start/Finish reference panel, focused finish form, shared configuration predicate and icon; existing operation guards retained. Synthetic form preview only.
 
 ## Evidence and live processes
 - Frontend consolidated suite after Profiles/File View/conflict-editor batches: **226 tests / 63 files passed**; TypeScript passed. No local package build.
