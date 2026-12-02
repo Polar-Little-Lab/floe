@@ -37,7 +37,7 @@ function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,
  const [view,setView]=useState<TaskView|'repositories'>(()=>initialView??readGeneralPreferences().launchpadView);
  const changeView=(next:TaskView|'repositories',applied?:()=>void)=>{if(next===view&&!applied)return;navigation?.request(()=>{setView(next);applied?.();});};
  const [viewSelectionVersion,setViewSelectionVersion]=useState(0);
- useLayoutEffect(()=>{if(!viewRequest)return;viewRequest.current=(next,after)=>{if(disabled||saving||managementBusy)return;changeView(next,()=>{setViewSelectionVersion(value=>value+1);after?.();});};return()=>{viewRequest.current=null;};});
+ useLayoutEffect(()=>{if(!viewRequest)return;viewRequest.current=(next,after)=>{if(disabled||saving||managementBusy)return;if(next===view){after?.();return;}changeView(next,()=>{setViewSelectionVersion(value=>value+1);after?.();});};return()=>{viewRequest.current=null;};});
  const tablePreferences=useLaunchpadViewPreferences();
  const [filterHost,setFilterHost]=useState<HTMLSpanElement|null>(null),[refreshHost,setRefreshHost]=useState<HTMLSpanElement|null>(null);
  const [saveViewActionHost,setSaveViewActionHost]=useState<HTMLSpanElement|null>(null);
