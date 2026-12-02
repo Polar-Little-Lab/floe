@@ -433,3 +433,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Reference: official/b0282299fb62-merge-options_2x.png. PR merge uses readiness row and green split button; merge/squash/rebase choices have explanatory text and selected checkmark. Existing server mergeability/draft/state/locked gates retained. Custom title/body controls moved into a disclosure, still omitted from rebase payload by existing parent logic.
 - Shared PanelTools supports opt-in start alignment and a containing anchor for split-button menus; existing menus keep default alignment.
 - Synthetic browser fixture verified strategy change closes menu, changes primary action and retains the message draft notice for rebase. No provider write was invoked. TODO native merge outcomes, required-check rejection, stale-head and unknown-outcome acceptance. Temporary fixture removed.
+
+### 2026-12-03 bounded graph references
+- Reference: live/039-graph-dark-final.jpg. Shared GraphReferences renders current branch first and additional references as +N, keeping badges within the reference column. Full names remain available in the count menu and forward to existing branch/tag actions; unknown references retain the existing commit-action fallback.
+- Graph rows use a keyboard-operable non-native-button container to avoid nested HTML buttons; Enter/Space and existing directional navigation retained. Synthetic fixture verified full long reference callback and no accidental enclosing commit selection. Actual app preview verified Down/Enter selects the next commit. No native Git writes.
+- TODO native same-commit multi-reference menus, keyboard focus restoration and live reference refresh. Temporary fixture removed.

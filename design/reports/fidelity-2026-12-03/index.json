@@ -223,5 +223,10 @@
     "file": "provider-merge.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "graph-references.png",
+    "evidence": "synthetic component fixture",
+    "nativeAcceptance": false
   }
 ]

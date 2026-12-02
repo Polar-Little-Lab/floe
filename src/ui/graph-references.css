@@ -1,0 +1,8 @@
+/* Reference: live/039-graph-dark-final.jpg — one badge followed by +N. */
+.compact-graph-references{padding-right:5px;overflow:visible}
+.compact-graph-references>.ref-label{min-width:0;max-width:100%;flex:0 1 auto}
+.graph-reference-count{flex-shrink:0;height:22px;min-width:22px;padding:2px 3px;border-radius:2px;font-size:11px}
+.commit-row[role=button]{cursor:pointer;color:inherit}
+.commit-row[role=button]:hover{background:var(--hover)}
+.commit-row[role=button].selected{background:var(--selected)}
+.commit-row[role=button]:focus-visible{outline:1px solid #4d88ff;outline-offset:-1px}

@@ -7,3 +7,5 @@ Screens were compared against the checked-in originals under design/reference/sc
 Highlights: preferences and integrations, New Tab, graph search and command palette, working/commit/file panels, branch and Pull menus, Profiles, PR detail, remote setup, Gitflow and conflict editor.
 
 These files are developer evidence only. They are outside Vite public/src inputs and Tauri frontendDist; no bundle.resources entry includes design/. Do not move them into runtime assets or release archives.
+
+- `graph-references.png`: synthetic reference overflow fixture; one badge plus count and full-name menu, no native operation.
