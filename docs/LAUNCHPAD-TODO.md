@@ -224,3 +224,7 @@ Direct-task navigation follow-up: requesting the already selected task view now 
 ## Shared Launchpad destination routing
 
 The same typed view-request path now connects Actions to PRs, Issues, WIPs and Repositories. Existing screens, provider departure guards, default normal Launchpad entry and same-view draft retention are reused. Search keywords identify the destination instead of matching unrelated provider commands. Repository list remains responsible for Browse/Clone/Init/favorites/recent entries; no new storage or backend operation. TODO: all four from a closed Launchpad, all four while mounted, same-view no-op, dirty provider departure, saved workspace scope, repository query retention, empty/native-preview states. Reference remains live/011-command-palette.jpg and existing Launchpad captures.
+
+## Successful repository operation destination
+
+Open, Clone and Init now share finishRepositoryOpen: first activate the confirmed snapshot (including draft restoration), then close the dialog/Launchpad/Preferences and clear the path. Retaining Launchpad during dialog cancellation exposed that Clone/Init previously did not close Launchpad on success. Null native results and failures retain the prior screen/input; if activation fails, success cleanup does not run. TODO: each operation success/cancel/error, unborn clone, current-draft save failure, restored target draft, and resulting WIP screen. OpenRepositoryWips already selects repositories through the same activation flow; no backend change.
