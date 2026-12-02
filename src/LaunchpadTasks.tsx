@@ -20,9 +20,9 @@ import {useRef,useState} from 'react';
 import {LaunchpadPullRequests} from './LaunchpadPullRequests';
 import {LaunchpadIssues} from './LaunchpadIssues';
 type TaskView='all'|'pulls'|'issues'|'wips'|'snoozed';
-type LaunchpadTasksProps={disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=>ReactNode);openWips?:ReactNode};
+type LaunchpadTasksProps={initialView?:TaskView|'repositories';disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=>ReactNode);openWips?:ReactNode};
 export function LaunchpadTasks(props:LaunchpadTasksProps){const navigation=useProviderNavigation();return <LaunchpadSearchProvider>{navigation?<LaunchpadTasksContent {...props}/>:<ProviderNavigation><LaunchpadTasksContent {...props}/></ProviderNavigation>}</LaunchpadSearchProvider>;}
-function LaunchpadTasksContent({disabled=false,onSelect,onOpenPath,repositories,openWips}:LaunchpadTasksProps){
+function LaunchpadTasksContent({initialView,disabled=false,onSelect,onOpenPath,repositories,openWips}:LaunchpadTasksProps){
  const navigation=useProviderNavigation();
  const [workspaceEditorRequest,setWorkspaceEditorRequest]=useState(0);
  const [group,setGroup]=useState<NamedWorkspaceGroup|null>(null);
@@ -33,7 +33,7 @@ function LaunchpadTasksContent({disabled=false,onSelect,onOpenPath,repositories,
  const savePins=async(pins:TaskIdentity[])=>{if(disabled||managementBusy||savingRef.current||!settings||settings.warning)throw Error('Workspace settings are not ready.');savingRef.current=true;setSaving(true);try{setSettings(await api.saveNamedWorkspaces(settings.revision,{...(settings.workspace??{groups:[],selected:null}),pins}));}finally{savingRef.current=false;setSaving(false);}};
  const reloadViews=async()=>{if(savingRef.current||managementBusy)throw Error('Workspace settings are busy.');savingRef.current=true;setSaving(true);try{setSettings(await api.loadNamedWorkspaces());}finally{savingRef.current=false;setSaving(false);}};
  const preferences:TaskPreferences={pins:settings?.workspace?.pins??[],snoozes:settings?.workspace?.snoozes??[],savePins,saveSnoozes};
- const [view,setView]=useState<TaskView|'repositories'>(()=>readGeneralPreferences().launchpadView);
+ const [view,setView]=useState<TaskView|'repositories'>(()=>initialView??readGeneralPreferences().launchpadView);
  const changeView=(next:TaskView|'repositories',applied?:()=>void)=>{if(next===view&&!applied)return;navigation?.request(()=>{setView(next);applied?.();});};
  const [viewSelectionVersion,setViewSelectionVersion]=useState(0);
  const tablePreferences=useLaunchpadViewPreferences();
