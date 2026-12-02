@@ -7,16 +7,16 @@ import {api} from './api';
 import type {OpenRepositoryPath} from './workspaceWips';
 import {OpenRepositoryWips} from './OpenRepositoryWips';
 import {WorkspaceScreen} from './ui/WorkspaceScreen';
-import {LaunchpadTasks} from './LaunchpadTasks';
+import {LaunchpadTasks,type LaunchpadViewRequest} from './LaunchpadTasks';
 import {useEffect,useState} from 'react';
 import {RepositoryListSection} from './ui/RepositoryListSection';
 const PIN_KEY='branchdesk.repository-pins.v1';
 function readPins():string[]{try{const value=JSON.parse(localStorage.getItem(PIN_KEY)??'[]');return Array.isArray(value)?[...new Set(value.filter((path):path is string=>typeof path==='string'&&path.length>0&&path.length<=32768&&!path.includes('\0')))].slice(0,50):[];}catch{return [];}}
 import {Folder,GitBranch,Plus,Rocket} from './OriginalIcons';
 import type {RepositoryTab} from './RepositoryTabs';
-type LaunchpadProps={leaveGuard?:ProviderLeaveGuard;initialView?:'issues';onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
+type LaunchpadProps={viewRequest?:LaunchpadViewRequest;leaveGuard?:ProviderLeaveGuard;initialView?:'issues'|'pulls';onIntegrations?:()=>void;initialRepository?:string;suggestions?:RepositorySuggestion[];tabs:RepositoryTab[];recent:string[];busy:boolean;warning:string;error?:string;onClose:()=>void;onSelect:(id:string)=>void;onRecent:(path:string)=>void;onForget:(path:string)=>void;onCloseRepository?:(id:string)=>void;onStart:(mode:'open'|'create'|'clone')=>void};
 export function Launchpad(props:LaunchpadProps){return <ProviderNavigation leaveGuard={props.leaveGuard}><LaunchpadContent {...props}/></ProviderNavigation>;}
-function LaunchpadContent({initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
+function LaunchpadContent({viewRequest,initialView,suggestions=[],initialRepository,tabs,recent,busy,warning,error,onClose,onSelect,onRecent,onForget,onStart,onCloseRepository,onIntegrations}:LaunchpadProps){
  const navigation=useProviderNavigation();
  const leave=(action:()=>void)=>{if(!busy)navigation?.request(action);};
  const selectRepository=(id:string)=>leave(()=>onSelect(id));
@@ -54,6 +54,6 @@ function LaunchpadContent({initialView,suggestions=[],initialRepository,tabs,rec
   {error&&<p role="alert">{error}</p>}
  </TaskGroupProvider>;
  return <ProviderIntegrationNavigation.Provider value={onIntegrations?()=>leave(onIntegrations):undefined}><WorkspaceScreen modal={false} label="Launchpad" title="Launchpad" icon={<Rocket size={26}/>} busy={busy} onClose={()=>leave(onClose)} className="launchpad-screen">
-  <LaunchpadRepositoryScope suggestions={suggestions} initialRepository={initialRepository}><LaunchpadTasks initialView={initialView} disabled={busy} onSelect={selectRepository} onOpenPath={path=>leave(()=>onRecent(path))} repositories={repositories} openWips={<OpenRepositoryWips tabs={tabs} disabled={busy} onSelect={selectRepository}/>}/></LaunchpadRepositoryScope>
+  <LaunchpadRepositoryScope suggestions={suggestions} initialRepository={initialRepository}><LaunchpadTasks viewRequest={viewRequest} initialView={initialView} disabled={busy} onSelect={selectRepository} onOpenPath={path=>leave(()=>onRecent(path))} repositories={repositories} openWips={<OpenRepositoryWips tabs={tabs} disabled={busy} onSelect={selectRepository}/>}/></LaunchpadRepositoryScope>
  </WorkspaceScreen></ProviderIntegrationNavigation.Provider>;
 }
