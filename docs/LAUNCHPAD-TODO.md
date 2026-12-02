@@ -456,3 +456,5 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-03 commit file status summary
 - Reference: live/005-commit-details.jpg. Existing commit detail file list can show modified/added/deleted status totals above Path/Tree via shared FileChangeSummary. Counts use the supplied revision diff, not guessed repository state; other list consumers keep their existing heading.
 - Synthetic fixture verified totals and file selection callback. TODO native large/truncated revision list and filtered status-summary acceptance. Fixture removed.
+
+- Final sidebar check removed remaining demo-only LOCAL/Viewing numbers. LOCAL reports snapshot branches; Viewing explicitly reports distinct reference labels in the loaded graph (tooltip explains page scope). No whole-repository count is implied.

@@ -253,5 +253,10 @@
     "file": "commit-files.png",
     "evidence": "synthetic component fixture",
     "nativeAcceptance": false
+  },
+  {
+    "file": "final-graph.png",
+    "evidence": "actual Vite app preview",
+    "nativeAcceptance": false
   }
 ]

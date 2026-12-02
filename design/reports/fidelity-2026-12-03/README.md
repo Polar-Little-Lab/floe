@@ -4,7 +4,9 @@ Captured during the 00:19–03:19 KST UI session. These are development previews
 
 Screens were compared against the checked-in originals under design/reference/screenshots. Implementation and per-batch checks are recorded in docs/LAUNCHPAD-TODO.md and docs/PREFERENCES-DRAFTS-TODO.md. Captures show the state at that batch, not a promise of complete visual or functional parity.
 
-Highlights: preferences and integrations, New Tab, graph search and command palette, working/commit/file panels, branch and Pull menus, Profiles, PR detail, remote setup, Gitflow and conflict editor.
+Highlights: Preferences/integrations/Profiles; Launchpad and Repository Management; working/commit/file panels; branch/tag/remote/Stash/tab menus; comparison/replay/conflict workspaces; Gitflow/worktrees/submodules; provider creation, metadata, merge and comment surfaces. Existing backend callbacks are reused.
+
+Final graph preview: `final-graph.png`. The index contains 52 captures: 24 actual Vite app previews and 28 synthetic component fixtures. None is native acceptance. The installed app/release was not replaced in this session.
 
 These files are developer evidence only. They are outside Vite public/src inputs and Tauri frontendDist; no bundle.resources entry includes design/. Do not move them into runtime assets or release archives.
 
