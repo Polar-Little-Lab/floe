@@ -123,6 +123,34 @@ mod workflow_tests {
   assert_eq!(fs::read(root.join("asset.bin")).unwrap(),b"later\0working version\n");
  }
  #[test]
+ fn lfs_and_signing_configuration_stage_commit_and_amend_together(){
+  let (_temp,root)=fixture();let repo=open(&root).unwrap();
+  let fingerprint="A".repeat(40);
+  {let mut config=repo.config().unwrap();config.set_bool("commit.gpgsign",true).unwrap();config.set_str("user.signingkey",&fingerprint).unwrap();config.set_str("filter.lfs.clean","git-lfs clean -- %f").unwrap();config.set_str("filter.lfs.smudge","git-lfs smudge -- %f").unwrap();config.set_str("filter.lfs.process","git-lfs filter-process").unwrap();config.set_bool("filter.lfs.required",true).unwrap();}
+  fs::write(root.join("asset.bin"),b"signed binary\0payload\n").unwrap();
+  let mut session=Session::new(root.clone()).unwrap();let initial=session.snapshot().unwrap();
+  assert!(initial.lfs_checkout_block.is_some());assert!(initial.signed_write_block.is_some());assert!(initial.signed_lfs_write_block.is_none());
+  let staged=session.mutate(&initial.revision,Action::StageAll).unwrap();
+  assert!(session.mutate(&staged.revision,commit()).unwrap_err().starts_with("READ_ONLY:"));
+  let index=fs::read(root.join(".git/index")).unwrap();
+  let mut cancelled=|_:&[u8]|Err("SIGNING_CANCELLED".into());
+  assert_eq!(session.signed_git_write(&staged.revision,commit(),&fingerprint,&mut cancelled).unwrap_err(),"SIGNING_CANCELLED");
+  assert_eq!(fs::read(root.join(".git/index")).unwrap(),index);
+  assert!(!commit_write::pending(&root));
+  let armor="-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";
+  let mut signer=|_:&[u8]|Ok(armor.to_string());
+  let committed=session.signed_git_write(&staged.revision,commit(),&fingerprint,&mut signer).unwrap();
+  let first=repo.head().unwrap().peel_to_commit().unwrap();
+  assert_eq!(&repo.extract_signature(&first.id(),None).unwrap().0[..],armor.as_bytes());
+  let tree=first.tree().unwrap();let blob=repo.find_blob(tree.get_path(Path::new("asset.bin")).unwrap().id()).unwrap();
+  assert!(super::super::pointer(std::str::from_utf8(blob.content()).unwrap()).is_some());
+  let amended=session.signed_git_write(&committed.revision,Action::AmendCommit{message:"Amended signed LFS".into(),author:"Fixture".into(),email:"fixture@example.invalid".into()},&fingerprint,&mut signer).unwrap();
+  assert!(!amended.recovery_pending);
+  let last=repo.head().unwrap().peel_to_commit().unwrap();assert_eq!(last.parent_count(),0);assert_eq!(last.tree_id(),first.tree_id());
+  assert_eq!(&repo.extract_signature(&last.id(),None).unwrap().0[..],armor.as_bytes());
+  assert_eq!(fs::read(root.join("asset.bin")).unwrap(),b"signed binary\0payload\n");
+ }
+ #[test]
  fn missing_cached_lfs_object_prevents_commit_without_changing_index(){
   let (_temp,root)=fixture();
   let pointer=format!("version https://git-lfs.github.com/spec/v1\noid sha256:{}\nsize 10\n","a".repeat(64));
