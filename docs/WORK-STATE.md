@@ -5,14 +5,16 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. R
 ## Current priority
 - Direct main, Polar-Little-Lab/floe; no PR. Connect existing non-AI functions to GitKraken-reference screens and shared menus. Defer backend expansion. Full product scope remains incomplete.
 - CI-only packages; the earlier one-time local-build exception has expired. No real provider mutations or personal-repository writes for testing.
-- Latest source 2e7f3ad: general Preferences retains mounted Launchpad after guarded departure. Explicit commit-template/Gitflow/identity actions target the repository screen.
+- General-settings source 2e7f3ad: general Preferences retains mounted Launchpad after guarded departure. Explicit commit-template/Gitflow/identity actions target the repository screen.
 - Recent batch: Actions → PR/Issue/WIP/Repositories and implemented settings; sidebar Issues; LFS toolbar → tracking settings → objects/transfers; Open/Clone/Init share confirmed activation and preserve Launchpad on cancellation. Top-level tab/settings/open/Escape routes use provider draft guards. Same-view requests retain editors.
 - Unsupported Cloud Patches/Teams/Upgrade show disabled explanations. Their implementation is not claimed.
 
 ## Evidence
+- Browser at 16d107a verified General Save and Open changes an already mounted Launchpad to All, then restored original Pull requests and verified it. Shared tabs/Actions/default settings destination catalog is now in place.
 - TypeScript and frontend 223 tests / 63 files passed at 2e7f3ad. They do not cover every new UI callback or native/provider acceptance case.
 - Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape closing Launchpad, Actions search/Enter to Commit Signing. Later general-settings and direct-view changes need interaction checks.
-- CI 46903061259 at cf586958d4fe2cb375ba9faf861a0372de4c7e74: Windows succeeded. macOS initial attempt was never acquired due hosted runner capacity; retry job 143552297428 passed native tests, strict clippy and audit, and is now running tauri --no-bundle. Poll same run; do not restart while live. This predates later UI changes.
+- CI 46903061259 at cf58695 completed successfully on macOS and Windows, including native tests, strict clippy, audit and no-bundle builds. Latest UI is not covered by that SHA.
+- New grouped CI 46910270446 targets 16d107a (shared destinations, start-view save/open and preceding UI connections); poll this run, do not start another while live.
 - Prior CI 46896992566: macOS 615 passed / 2 failed / 8 ignored; Windows 561 passed / 2 failed / 3 ignored. Failures were signed fixture setup writing read-only isolated config; cf58695 corrects fixture-local config writes, including newer combined LFS/signing fixture.
 - One-time local app build at 1564349 succeeded and opened; ad hoc signing, no notarization. Later source is not in that app.
 
