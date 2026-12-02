@@ -228,3 +228,7 @@ The same typed view-request path now connects Actions to PRs, Issues, WIPs and R
 ## Successful repository operation destination
 
 Open, Clone and Init now share finishRepositoryOpen: first activate the confirmed snapshot (including draft restoration), then close the dialog/Launchpad/Preferences and clear the path. Retaining Launchpad during dialog cancellation exposed that Clone/Init previously did not close Launchpad on success. Null native results and failures retain the prior screen/input; if activation fails, success cleanup does not run. TODO: each operation success/cancel/error, unborn clone, current-draft save failure, restored target draft, and resulting WIP screen. OpenRepositoryWips already selects repositories through the same activation flow; no backend change.
+
+## Unsupported entry disclosure
+
+Cloud Patches, Teams and Upgrade retain their existing reference positions but are now disabled with specific explanations instead of opening a generic unavailable notice. The icon-only create-cloud-patch control also has an accessible label. No backend implementation is claimed. Source scan found all exported top-level feature components referenced, but that static reachability check does not prove end-to-end usability or full parity. TODO: disabled/tooltips/accessibility inspection and confirmation that implemented sidebar groups remain enabled.
