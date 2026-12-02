@@ -1,3 +1,4 @@
+import {launchpadDestinations} from './launchpadDestinations';
 import type {LaunchpadTaskView,LaunchpadViewRequest} from './LaunchpadTasks';
 import type {ProviderLeaveGuard} from './ProviderNavigation';
 import {SigningOption} from './SigningOption';
@@ -581,12 +582,7 @@ export default function App(){
   {actionsOpen&&<CommandPalette onClose={()=>setActionsOpen(false)} commands={[
    {label:'Open repository…',keywords:'열기 저장소',disabled:busy,action:()=>leaveLaunchpad(open)},
    ...(['clone','create'] as const).map(mode=>({label:mode==='clone'?'Clone repository…':'Init repository…',keywords:mode==='clone'?'clone remote URL 복제 원격':'init create initialize 생성 초기화',disabled:busy||!native,action:()=>leaveLaunchpad(()=>open(mode))})),
-   ...([
-    {view:'pulls',label:'View pull requests…',keywords:'github review PR 리뷰'},
-    {view:'issues',label:'View issues…',keywords:'github issues 이슈'},
-    {view:'wips',label:'View work in progress…',keywords:'WIP working changes 작업 변경'},
-    {view:'repositories',label:'View repositories…',keywords:'recent favorites open saved 저장소 최근 즐겨찾기'},
-   ] satisfies {view:LaunchpadTaskView;label:string;keywords:string}[]).map(item=>({label:item.label,keywords:`launchpad ${item.keywords}`,disabled:busy,action:()=>showRepositoryTasks(item.view)})),
+   ...launchpadDestinations.map(item=>({label:item.command,keywords:`launchpad ${item.keywords}`,disabled:busy,action:()=>showRepositoryTasks(item.id)})),
    {label:'Launchpad…',keywords:'recent tabs 최근',disabled:busy,action:showLaunchpad},
    {label:'Open patch file…',keywords:'review diff patch 파일 패치 검토',disabled:busy||!native,action:()=>void run(async()=>{const patch=await api.openPatchPreview();if(patch)setPatchPreview(patch);})},
    {label:'Browse files at HEAD…',keywords:'tree files repository 폴더 파일 전체',disabled:isDemo||busy||!repo.headOid,action:()=>{if(repo.headOid)void run(async()=>setTreeBrowser({snapshot:repo,listing:await api.commitTree(repo,repo.headOid!),content:null}));}},

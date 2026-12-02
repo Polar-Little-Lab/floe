@@ -240,3 +240,7 @@ With the parent provider departure guard now connected, all showPreferences entr
 ## Browser grouped navigation evidence (2026-12-03, source 2e7f3ad)
 
 Confirmed Actions → View repositories selects REPOSITORIES; entering `retained-repositories`, opening top-level General settings and closing retains both view and query. Actions → View work in progress switches the mounted Launchpad to WIPS; Actions → View repositories returns with the same repository query. Unsupported Upgrade/Cloud Patches/Teams were visibly disabled with specific accessibility help. Native data, provider drafts, repository mutation and visual parity remain outside this browser preview check. Screenshot: /tmp/floe-retained-repositories.png (ephemeral). No local app build or remote mutation.
+
+## Shared destination catalog
+
+Launchpad tabs and Actions now use one typed destination catalog for PRs, Issues, WIPs, All, Snoozed and Repositories. This connects the existing All/Snoozed views and prevents tab/command destination drift. Display order and existing screen components remain unchanged; no saved preference schema change. TODO: all/snoozed commands from closed and mounted Launchpad, scope and snooze preservation, same-view no-op and guarded different-view navigation.

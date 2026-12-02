@@ -1,3 +1,5 @@
+import {launchpadDestinations,type LaunchpadTaskView} from './launchpadDestinations';
+export type {LaunchpadTaskView} from './launchpadDestinations';
 import {SettingsPopover} from './ui/SettingsPopover';
 import {LaunchpadSlots} from './ui/LaunchpadSlots';
 import {LaunchpadSearchProvider,LaunchpadTaskToolbar} from './ui/LaunchpadSearch';
@@ -20,7 +22,6 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {LaunchpadPullRequests} from './LaunchpadPullRequests';
 import {LaunchpadIssues} from './LaunchpadIssues';
 type TaskView='all'|'pulls'|'issues'|'wips'|'snoozed';
-export type LaunchpadTaskView=TaskView|'repositories';
 export type LaunchpadViewRequest=RefObject<((view:LaunchpadTaskView,after?:()=>void)=>void)|null>;
 type LaunchpadTasksProps={viewRequest?:LaunchpadViewRequest;initialView?:LaunchpadTaskView;disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:{onNewWorkspace:()=>void;workspaceDisabled:boolean})=>ReactNode);openWips?:ReactNode};
 export function LaunchpadTasks(props:LaunchpadTasksProps){const navigation=useProviderNavigation();return <LaunchpadSearchProvider>{navigation?<LaunchpadTasksContent {...props}/>:<ProviderNavigation><LaunchpadTasksContent {...props}/></ProviderNavigation>}</LaunchpadSearchProvider>;}
@@ -44,7 +45,7 @@ function LaunchpadTasksContent({viewRequest,initialView,disabled=false,onSelect,
  const [saveViewActionHost,setSaveViewActionHost]=useState<HTMLSpanElement|null>(null);
  return <LaunchpadSlots.Provider value={{scope:view==='repositories'?null:group?'workspace':view==='pulls'?'pulls':view==='issues'?'issues':null,filters:filterHost,refresh:refreshHost}}><TaskGroupProvider><ProviderTablePreferences.Provider value={tablePreferences.value}><section aria-label="Launchpad tasks">
  <div className="launchpad-navigation-bar">
-  <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={[{id:'pulls',label:'Pull requests'},{id:'issues',label:'Issues'},{id:'wips',label:'WIPs'},{id:'all',label:'All'},{id:'snoozed',label:'Snoozed'},...(repositories?[{id:'repositories' as const,label:'Repositories'}]:[])]}/>
+  <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={launchpadDestinations.filter(item=>item.id!=='repositories'||!!repositories)}/>
   <span className="launchpad-save-view-slot" ref={setSaveViewActionHost} hidden={view==='repositories'}>{!group&&<button className="save-view-entry" disabled title="Select a workspace to save its task view"><Plus size={13}/>Save a View</button>}</span>
   <div className="launchpad-scope"><button aria-pressed="true" title="Tasks and workspaces on this device"><Users size={15}/>Personal</button><button disabled title="Team accounts and shared workspaces are not implemented">Team</button><SettingsPopover label="View Settings" icon={<Settings size={15}/>} disabled={disabled||saving||managementBusy}>{close=><LaunchpadViewSettings value={tablePreferences.value} onChange={tablePreferences.save} onReset={tablePreferences.reset} warning={tablePreferences.warning} onClose={close}/>}</SettingsPopover></div></div>
   <div hidden={view!=='repositories'}>{typeof repositories==='function'?repositories({workspaceDisabled:disabled||saving||managementBusy||!settings||!!settings.warning,onNewWorkspace:()=>{if(disabled||saving||managementBusy||!settings||settings.warning)return;navigation?.request(()=>{setView('all');setWorkspaceEditorRequest(value=>value+1);});}}):repositories}</div>
