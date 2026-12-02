@@ -4461,6 +4461,48 @@ mod tests {
         (old, incoming)
     }
     #[test]
+    fn external_merge_signed_completion_preserves_payload_and_parents() {
+        let d = fixture();
+        let (old, incoming) = resolved_external_fixture(d.path());
+        fs::write(d.path().join(".git/MERGE_MSG"), "Custom subject\n\nBody\n# Conflicts:\n# hello.txt\n").unwrap();
+        let repo = open(d.path()).unwrap();
+        repo.config().unwrap().set_bool("commit.gpgsign", true).unwrap();
+        repo.config().unwrap().set_str("user.signingkey", &"A".repeat(40)).unwrap();
+        let mut session = Session::new(d.path().into()).unwrap();
+        let snap = session.snapshot().unwrap();
+        assert_eq!(snap.external_merge.as_ref().unwrap().message.as_deref(), Some("Custom subject\n\nBody\n"));
+        let action = Action::ContinueExternalMerge {message:"Custom subject\n\nBody".into(),author:"Merger".into(),email:"merge@example.invalid".into()};
+        assert!(session.mutate(&snap.revision, action.clone()).is_err());
+        let armor = "-----BEGIN PGP SIGNATURE-----\nfixture\n-----END PGP SIGNATURE-----\n";
+        let mut payload = Vec::new();
+        let mut signer = |bytes:&[u8]| {payload = bytes.to_vec(); Ok(armor.to_string())};
+        let after = session.signed_git_write(&snap.revision, action, &"A".repeat(40), &mut signer).unwrap();
+        assert!(after.external_merge.is_none());
+        let commit = repo.head().unwrap().peel_to_commit().unwrap();
+        assert_eq!(commit.parent_id(0).unwrap(), old);
+        assert_eq!(commit.parent_id(1).unwrap(), incoming);
+        let (signature, content) = repo.extract_signature(&commit.id(), None).unwrap();
+        assert_eq!(signature.as_ref(), armor.as_bytes());
+        assert_eq!(content.as_ref(), payload.as_slice());
+    }
+
+    #[test]
+    fn external_merge_cancelled_signing_preserves_metadata_and_index() {
+        let d = fixture();
+        let (old, _) = resolved_external_fixture(d.path());
+        let paths = [".git/index", ".git/MERGE_HEAD", ".git/MERGE_MSG", "hello.txt"];
+        let before:Vec<_> = paths.iter().map(|p|fs::read(d.path().join(p)).unwrap()).collect();
+        let mut session = Session::new(d.path().into()).unwrap();
+        let snap = session.snapshot().unwrap();
+        let mut signer = |_:&[u8]| Err("SIGNING_CANCELLED".to_string());
+        let result = session.signed_git_write(&snap.revision, Action::ContinueExternalMerge {message:"Merge".into(),author:"Merger".into(),email:"merge@example.invalid".into()}, &"A".repeat(40), &mut signer);
+        assert_eq!(result.unwrap_err(), "SIGNING_CANCELLED");
+        for (path, bytes) in paths.iter().zip(before) {assert_eq!(fs::read(d.path().join(path)).unwrap(), bytes);}
+        assert_eq!(open(d.path()).unwrap().head().unwrap().target(), Some(old));
+        assert!(!merge_finish::pending(d.path()));
+    }
+
+    #[test]
     fn external_merge_continue_commits_index_preserves_dirty_files_and_orig_head() {
         let d = fixture();
         let (old, incoming) = resolved_external_fixture(d.path());

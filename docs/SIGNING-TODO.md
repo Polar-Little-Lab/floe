@@ -129,3 +129,7 @@ Deferred verification: signed two-parent payload; configured-key mismatch; cance
 External merge inspection now provides the current HEAD OID and bounded UTF-8 MERGE_MSG with default Git comment cleanup. The existing message field starts from that draft, preserving custom merge subjects/body instead of replacing them with generic text. React draft identity includes repository, HEAD, and incoming heads so switching repositories/merges resets message, identity overrides and signing selection; staging within the same merge preserves edits. Oversized drafts are shown without truncation and completion is disabled until shortened.
 
 TODO: custom message/body and comment cleanup; absent/empty MERGE_MSG; oversized and invalid UTF-8 message; draft preserved after staging and signing cancellation; switching repositories/HEAD/incoming heads resets draft. UI reference remains `design/reference/screenshots/live/026-merge-conflicts.jpg`; rendered parity and macOS/Windows execution remain unverified. No build/test run for this batch.
+
+## 2026-12-02 — Grouped verification started
+
+TypeScript check and existing frontend suite passed (223 tests / 63 files) at 755ae7d. These do not establish interactive UI or real GPG acceptance. Added synthetic external-merge tests for configured signing refusal of unsigned completion, cleaned MERGE_MSG, exact signed payload and parent preservation, and cancelled signer preserving index/merge metadata/worktree. Native execution pending CI; fake armor tests cover transaction plumbing, not cryptographic verification.
