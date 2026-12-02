@@ -1,36 +1,28 @@
 # FLOE current checkpoint
 
-Updated 2026-12-02. This is a navigation aid, not proof of current remote/runtime state. Replace this checkpoint after a meaningful batch; verify relevant Git/CI facts before acting.
+Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. Replace after meaningful batches.
 
-## Current work
-- Latest implemented source: 93d3e13, LFS toolbar → tracking preferences → objects/transfers panel; 16c33f6 keeps Clone/Init mode inside approved navigation and retains Launchpad on dialog cancellation.
-- Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape close, and Actions search/Enter to Commit Signing. Native/dirty-form acceptance still pending.
-- Latest screen connections: repository ISSUES → Launchpad, searchable existing settings pages, top-level provider draft guards and guarded Escape. Grouped TypeScript + 223 tests / 63 files passed; interactive draft cases remain TODO.
-- Repository: Polar-Little-Lab/floe, direct main; no PR. Non-AI macOS/Windows GitKraken reference app. Full scope remains incomplete.
-- Implementation first, then grouped verification. GitKraken screen composition and shared components remain prerequisites. See AGENTS.md for durable constraints.
-- Current priority: connect implemented functions to GitKraken-reference screens; defer backend expansion.
-- Latest UI: 952a1a3/a78f82b connect Launchpad GitHub service entries to existing Integrations settings and preserve mounted Launchpad state on return. Browser preview verified Integrations opens and closing restores the search value and focus; native access checks and dirty-form paths remain TODO. TypeScript passed.
-- Previous implementation: f2454ba, combined LFS/OpenPGP full-file staging, signed commit/amend and UI entry points (backend 990f034, synthetic regression b2efa29). External merge signing/drafts are in 755ae7d. Native combined-policy verification is pending.
-- Latest settings fix: 282aff2, External Tools launch/refresh operation coordination with the Preferences departure guard. TypeScript check passed; native interaction still pending.
-- Latest test fix: 377dbeb, explicit byte slices in signature assertions. Added synthetic signed-merge cancellation, concurrent metadata change and interruption recovery tests; these do not verify real cryptography.
+## Current priority
+- Direct main, Polar-Little-Lab/floe; no PR. Connect existing non-AI functions to GitKraken-reference screens and shared menus. Defer backend expansion. Full product scope remains incomplete.
+- CI-only packages; the earlier one-time local-build exception has expired. No real provider mutations or personal-repository writes for testing.
+- Latest source 2e7f3ad: general Preferences retains mounted Launchpad after guarded departure. Explicit commit-template/Gitflow/identity actions target the repository screen.
+- Recent batch: Actions → PR/Issue/WIP/Repositories and implemented settings; sidebar Issues; LFS toolbar → tracking settings → objects/transfers; Open/Clone/Init share confirmed activation and preserve Launchpad on cancellation. Top-level tab/settings/open/Escape routes use provider draft guards. Same-view requests retain editors.
+- Unsupported Cloud Patches/Teams/Upgrade show disabled explanations. Their implementation is not claimed.
 
-## Verification checkpoint
-- Grouped frontend at 93d3e13: TypeScript and 223 tests / 63 files passed. No local package build.
-- CI 46903061259 retry: macOS job 143552297428 is now actually running native synthetic tests; Windows success remains. Same tested SHA cf58695, not latest UI source. Do not restart while live.
-- CI 46903061259 at cf58695 completed: Windows success, macOS cancelled. This covers the fixture configuration corrections but predates sidebar/Actions/parent navigation changes. macOS remains unverified. Check annotation confirms hosted runner capacity failure before any step started; rerun only unsuccessful jobs on this same SHA.
-- Frontend after Launchpad shared empty-state and integration navigation changes: TypeScript check + 223 tests / 63 files passed. These do not cover actual GPG/native mutations or every new UI interaction.
-- CI 46895638827 failed to compile new tests (ambiguous AsRef); native tests did not run. Corrected in 377dbeb.
-- CI 46896992566 for 377dbeb9a755c1e8a69ae84571db893caf85eee0 is now completed with failure. Job logs still need inspection; do not treat the native changes as verified.
-- Earlier fully green native baseline: CI 46359643878 at 0682dbc; it does not cover later changes.
-- One-time user-authorized local macOS build at 1564349 succeeded; FLOE window opened in demo mode. No notarization. Later source changes are not in that running app. Default CI-only policy resumes.
+## Evidence
+- TypeScript and frontend 223 tests / 63 files passed at 2e7f3ad. They do not cover every new UI callback or native/provider acceptance case.
+- Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape closing Launchpad, Actions search/Enter to Commit Signing. Later general-settings and direct-view changes need interaction checks.
+- CI 46903061259 at cf586958d4fe2cb375ba9faf861a0372de4c7e74: Windows succeeded. macOS initial attempt was never acquired due hosted runner capacity; retry job 143552297428 passed native tests, strict clippy and audit, and is now running tauri --no-bundle. Poll same run; do not restart while live. This predates later UI changes.
+- Prior CI 46896992566: macOS 615 passed / 2 failed / 8 ignored; Windows 561 passed / 2 failed / 3 ignored. Failures were signed fixture setup writing read-only isolated config; cf58695 corrects fixture-local config writes, including newer combined LFS/signing fixture.
+- One-time local app build at 1564349 succeeded and opened; ad hoc signing, no notarization. Later source is not in that app.
 
-## Next work / limitations
-- Continue existing-function screen/menu connections in complete batches; track existing CI separately without repeated builds.
-- External/linked merge and replay/rebase signing coverage, LFS/Worktree restrictions, provider integrations, Settings/Launchpad/menu fidelity and installed-app acceptance remain incomplete. Read relevant feature TODO before selecting a batch; no overall completion percentage is established.
-- Real GPG, actual remote writes, rendered fidelity, Windows installed-app and release acceptance are not established by synthetic tests.
-- Local build generated a Cargo.lock reorder and untracked permissions/autogenerated TOML files. Inspect separately; do not sweep them into unrelated commits or delete them blindly.
+## Remaining work and limits
+- Native/interactive acceptance: dirty PR/Issue Keep/Discard, busy guards, retained settings views, direct task view changes, Clone/Init success/cancel, LFS settings handoff. Cases are in docs/LAUNCHPAD-TODO.md and docs/LFS-TODO.md.
+- GitKraken visual parity, advanced/linked Git restrictions, additional providers, installed macOS/Windows acceptance and release verification remain incomplete. No reliable overall percentage.
+- Continue actual screen/feature batches; avoid repeated no-change tests, builds or status-only commits. Current CI is older source; group newer UI into a later check when justified.
+- Local build left Cargo.lock package ordering and untracked permissions/autogenerated TOML files; inspect separately, do not sweep into UI commits or delete blindly.
 
-## Useful pointers
-- Signing implementation/evidence: docs/SIGNING-TODO.md; LFS: docs/LFS-TODO.md; Worktree: docs/WORKTREE-TODO.md.
-- UI: src/PreferencesScreen.tsx, src/Launchpad*.tsx; original captures: design/reference/screenshots/.
-- CI status: `gh run view 46896992566`; code status: `git status --short`.
+## Pointers
+- AGENTS.md: durable scope/workflow.
+- UI: src/App.tsx, src/Launchpad*.tsx, src/PreferencesScreen.tsx, src/ProviderNavigation.tsx. Captures: design/reference/screenshots/.
+- Backend scope/evidence: docs/SIGNING-TODO.md, docs/LFS-TODO.md, docs/WORKTREE-TODO.md. No developer RE engines in runtime packages.
