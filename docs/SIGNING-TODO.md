@@ -123,3 +123,9 @@ ContinueExternalMerge now supports the native signed-write approval/configuratio
 ExternalMergePanel reuses SigningOption and exposes cancellation. Reference inspected: `design/reference/screenshots/live/026-merge-conflicts.jpg`; this incremental control wiring does not establish complete visual parity.
 
 Deferred verification: signed two-parent payload; configured-key mismatch; cancellation preserves HEAD/index/MERGE_*; repository metadata changed during pinentry; interruption at every merge-finish checkpoint; recovery retains exact signed OID; UI required-signing and cancellation; macOS/Windows regression and real GPG key execution. Linked-worktree merges and LFS merges remain unsupported. No tests or builds were run for this implementation batch. The earlier local build predates these changes.
+
+## 2026-12-02 — External merge draft continuity
+
+External merge inspection now provides the current HEAD OID and bounded UTF-8 MERGE_MSG with default Git comment cleanup. The existing message field starts from that draft, preserving custom merge subjects/body instead of replacing them with generic text. React draft identity includes repository, HEAD, and incoming heads so switching repositories/merges resets message, identity overrides and signing selection; staging within the same merge preserves edits. Oversized drafts are shown without truncation and completion is disabled until shortened.
+
+TODO: custom message/body and comment cleanup; absent/empty MERGE_MSG; oversized and invalid UTF-8 message; draft preserved after staging and signing cancellation; switching repositories/HEAD/incoming heads resets draft. UI reference remains `design/reference/screenshots/live/026-merge-conflicts.jpg`; rendered parity and macOS/Windows execution remain unverified. No build/test run for this batch.

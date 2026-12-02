@@ -5,6 +5,8 @@ fn journal(root:&Path)->Result<PathBuf>{layout::private_file(root,"branchdesk-me
 #[serde(rename_all = "camelCase")]
 pub struct ExternalMerge {
     pub heads: Vec<String>,
+    pub head_oid: String,
+    pub message: Option<String>,
     pub conflicts: Vec<merge::MergeConflict>,
 }
 pub(super) fn inspect(root: &Path, repo: &Repository) -> Result<Option<ExternalMerge>> {
@@ -37,7 +39,15 @@ pub(super) fn inspect(root: &Path, repo: &Repository) -> Result<Option<ExternalM
             theirs: merge::version(c.their)?,
         });
     }
-    Ok(Some(ExternalMerge { heads, conflicts }))
+    let head_oid = repo.head().map_err(err)?.peel_to_commit().map_err(err)?.id().to_string();
+    let message_path = layout::private_file(root, "MERGE_MSG")?;
+    let message = if message_path.exists() {
+        let text = String::from_utf8(bounded(&message_path, 1024 * 1024)?).map_err(err)?;
+        // Match Git's default editor cleanup without interpreting message text
+        // as executable instructions or silently truncating the user's draft.
+        Some(git2::message_prettify(&text, Some(b'#')).map_err(err)?)
+    } else { None };
+    Ok(Some(ExternalMerge { heads, head_oid, message, conflicts }))
 }
 pub(super) fn pending(root: &Path) -> bool {
     journal(root).is_ok_and(|path|path.exists())
