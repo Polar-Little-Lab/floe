@@ -10,6 +10,8 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state. R
 - Unsupported Cloud Patches/Teams/Upgrade show disabled explanations. Their implementation is not claimed.
 
 ## Evidence
+- Latest screen batch: shared PR/Issue empty service cards follow the captured Launchpad composition; GitHub uses the square service icon instead of a compressed wordmark. Underlying repository controls are inert while Launchpad is open. Stop-tracking eligibility matches native constraints.
+- Browser preview verified retained repository search through settings, Save and Open destination switching, and empty-card GitHub → Integrations → Return. Native/provider acceptance remains TODO.
 - Browser at 16d107a verified General Save and Open changes an already mounted Launchpad to All, then restored original Pull requests and verified it. Shared tabs/Actions/default settings destination catalog is now in place.
 - TypeScript and frontend 223 tests / 63 files passed at 2e7f3ad. They do not cover every new UI callback or native/provider acceptance case.
 - Browser preview at 16c33f6 verified sidebar Issues, integration return preserving search/view, plain Escape closing Launchpad, Actions search/Enter to Commit Signing. Later general-settings and direct-view changes need interaction checks.

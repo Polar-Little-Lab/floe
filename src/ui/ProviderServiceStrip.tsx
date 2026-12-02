@@ -1,8 +1,8 @@
 import {createContext,useContext} from 'react';
 export const ProviderIntegrationNavigation=createContext<(()=>void)|undefined>(undefined);
 const services=[
- {name:'GitHub',image:'github-logo.png',available:true},
- {name:'GitHub Enterprise Server',image:'github-logo.png',available:false},
+ {name:'GitHub',image:'github.png',available:true},
+ {name:'GitHub Enterprise Server',image:'github.png',available:false},
  {name:'GitLab',image:'gitlab-color.png',available:false},
  {name:'GitLab Self-Managed',image:'gitlab-color.png',available:false},
  {name:'Bitbucket',image:'bitbucket-color.png',available:false},
