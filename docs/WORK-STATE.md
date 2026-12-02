@@ -19,7 +19,9 @@ Updated 2026-12-03. Navigation aid, not proof of current remote/runtime state.
 
 - 940aa74 toolbar/settings batch: BranchSwitcher matches live/025 with search/current highlight and existing checkout; compact Editor and Commit preferences from live/014 and 022.
 
-- Current Diff batch: compact shared file/layout toolbar, secondary tools disclosures, collapsible search, real before/after file-line gutters from validated parser; patch headers can be shown and malformed/limited raw fallback retained. live/003 reference.
+- 7c534ce Diff batch: compact shared file/layout toolbar, secondary tools disclosures, collapsible search, real before/after file-line gutters from validated parser; patch headers can be shown and malformed/limited raw fallback retained. live/003 reference.
+
+- Current provider-table batch: shared status symbols, compact initials and panel/action split groups across PR/Issue/workspace tables. Floating PanelTools prevents table clipping. Synthetic preview only; no provider requests.
 
 ## Evidence and live processes
 - Frontend consolidated suite after repository panel batch: **224 tests / 63 files passed**; TypeScript passed. No local package build.

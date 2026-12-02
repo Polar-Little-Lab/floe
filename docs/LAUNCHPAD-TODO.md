@@ -303,3 +303,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Validated unified patches now show before/after file line numbers derived from the parser, including context. Raw patch headers are hidden by default but retained and available from Diff actions; searching exposes them. Unsupported/limited patches retain raw text/line fallback. Backend hunk/line identifiers are unchanged.
 - Frontend suite 224/63 passed before two new gutter regression cases; targeted DiffView/lineSelection/splitDiff 20 tests passed including new cases. Browser confirmed search results, Escape/return focus, Unified/Split and restore. Screenshot /tmp/floe-diff-fidelity.png.
 - TODO: native stage/unstage from header/hunks, export patch, long paths/narrow panels, multi-file provider diffs. No actual repository mutation or local package build used for this batch.
+
+## 2026-12-03 provider table composition
+- Compared official/2267b0d77fe1-launchpad-open-pr-panel-2025_2x.png and 630625d13d3b-github-pr-view-launchpad.png. Shared ProviderItemStatus, compact avatar fallback and split action group now apply to single-repository PR/Issue and workspace task tables. Existing open-panel, pin, snooze and copy operations retained. No unsupported Open in GitHub action was added.
+- PanelTools can float via portal to escape table clipping; outside click, viewport/ancestor scroll and Escape close it, with Escape returning focus.
+- Isolated synthetic visual fixture confirmed table composition, menu escaping short table, local pin toggle and Escape focus return. Fixture files removed; /tmp/floe-launchpad-table-fidelity.png is presentation proof only. No provider requests or actual preferences changed.
+- TODO: native feed/action acceptance, table column preferences and narrow-window horizontal scrolling.

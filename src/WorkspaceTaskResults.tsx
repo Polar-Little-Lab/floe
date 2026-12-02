@@ -1,3 +1,5 @@
+import {ProviderItemStatus} from './ui/ProviderItemStatus';
+import {ProviderItemActions} from './ui/ProviderItemActions';
 import {ProviderItemSummary,ProviderRepositorySummary,ProviderPeople} from './ui/ProviderItemSummary';
 import {MetadataFilter} from './ui/MetadataFilter';
 import {Tag,Users,FileText} from './OriginalIcons';
@@ -61,12 +63,12 @@ export function WorkspaceTaskResults({group,view,disabled=false,onViewChange,onS
     id:item.id,updatedAt:item.updatedAt,
     selected:panel?.number===item.number&&panel.repository.toLowerCase()===source.repository.toLowerCase()&&panel.pull===(source.kind==='pulls'),
     onOpen:disabled||state.running?undefined:()=>requestPanel({repository:source.repository,number:item.number,pull:source.kind==='pulls'}),
-    status:'headBranch'in item?(item.draft===true?'Draft':item.draft===null?'Draft status unknown':'Open'):'Open',
+    status:<ProviderItemStatus pull={source.kind==='pulls'} draft={'headBranch'in item?item.draft:false}/>,
     item:<ProviderItemSummary number={item.number} title={item.title} labels={item.labels} milestone={item.milestone} disabled={disabled||state.running} onOpen={()=>requestPanel({repository:source.repository,number:item.number,pull:source.kind==='pulls'})}/>,
     author:<ProviderPeople names={item.author?[item.author]:null}/>,
     collaborators:<ProviderPeople names={'headBranch'in item?item.requestedReviewers:item.assignees}/>,
     repository:<ProviderRepositorySummary repository={source.repository} head={'headBranch'in item?item.headBranch:undefined} base={'headBranch'in item?item.baseBranch:undefined}/>,
-    actions:<><button disabled={disabled||state.running} onClick={()=>requestPanel({repository:source.repository,number:item.number,pull:source.kind==='pulls'})}>{source.kind==='pulls'?'Open Pull Request Panel':'Open Issue Panel'}</button><details className="provider-more-actions"><summary>More</summary><button disabled={disabled} aria-pressed={pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))} onClick={()=>void changePin(source.repository,source.kind,item.id)}>{pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))?'Unpin task':'Pin task'}</button>{view==='snoozed'?<button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,null)}>Unsnooze</button>:<><button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,1)}>Snooze 1 hour</button><button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,4)}>Snooze 4 hours</button></>}<CopyTextButton text={item.url} label={`Copy ${source.repository} ${source.kind} #${item.number} URL`} disabled={disabled||state.running}/></details></>
+    actions:<ProviderItemActions pull={source.kind==='pulls'} disabled={disabled||state.running} onOpen={()=>requestPanel({repository:source.repository,number:item.number,pull:source.kind==='pulls'})}><button disabled={disabled} aria-pressed={pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))} onClick={()=>void changePin(source.repository,source.kind,item.id)}>{pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))?'Unpin task':'Pin task'}</button>{view==='snoozed'?<button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,null)}>Unsnooze</button>:<><button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,1)}>Snooze 1 hour</button><button disabled={disabled} onClick={()=>void changeSnooze(source.repository,source.kind,item.id,4)}>Snooze 4 hours</button></>}<CopyTextButton text={item.url} label={`Copy ${source.repository} ${source.kind} #${item.number} URL`} disabled={disabled||state.running}/></ProviderItemActions>
    }))}/>
 
    {source.error&&<button disabled={disabled||state.running} onClick={()=>void feed.current?.loadSource(source.key)}>Retry {source.repository} {source.kind}</button>}
