@@ -5,15 +5,15 @@ import './ui/gitflow-panel.css';
 import {FilterSelect} from './ui/FilterSelect';
 import type {GitflowFinishOptions,GitflowFinishProgress} from './gitflowFinish';
 import type {CommitIdentity} from './commitIdentity';
-import {useLayoutEffect,useState} from 'react';
+import {useState} from 'react';
+import {useSidebarPanelPosition} from './ui/useSidebarPanelPosition';
 import type {Snapshot} from './types';
 import type {GitflowSettings,GitflowFinishPreview} from './api';
 import {validDefaultBranch} from './generalPreferences';
 import {X} from './OriginalIcons';
 export type GitflowKind='feature'|'release'|'hotfix';
 export function GitflowPanel({snapshot,settings,busy,error,onClose,onConfigure,onReload,onStart,onPreviewFinish,onFinish,identity,finish,progress,initialKind}:{initialKind?:GitflowKind;snapshot:Snapshot;settings:GitflowSettings;busy:boolean;error:string;onClose:()=>void;onConfigure:()=>void;onReload:()=>void;onStart:(name:string,oid:string)=>void;onPreviewFinish:(kind:GitflowKind,source:string)=>void;finish?:GitflowFinishPreview;progress?:{source:string;progress:GitflowFinishProgress};identity:CommitIdentity;onFinish:(options:GitflowFinishOptions)=>void}){
- const [position,setPosition]=useState({left:220,top:120});
- useLayoutEffect(()=>{const place=()=>{const sidebar=document.querySelector('.sidebar')?.getBoundingClientRect();const anchor=document.querySelector('[aria-label="Gitflow branches"]')?.getBoundingClientRect();setPosition({left:Math.max(8,Math.min(sidebar?.right??220,window.innerWidth-500)),top:Math.max(92,Math.min((anchor?.top??160)-50,window.innerHeight-300))});};place();window.addEventListener('resize',place);return()=>window.removeEventListener('resize',place);},[]);
+ const position=useSidebarPanelPosition('[aria-label="Gitflow branches"]',480);
  const [kind,setKind]=useState<GitflowKind|null>(initialKind??null),[name,setName]=useState(''),[attempted,setAttempted]=useState(false);
  const [tagMessage,setTagMessage]=useState(''),[deleteBranch,setDeleteBranch]=useState(true),[finishing,setFinishing]=useState(false);
  const [reuseTag,setReuseTag]=useState(false);
@@ -27,7 +27,7 @@ export function GitflowPanel({snapshot,settings,busy,error,onClose,onConfigure,o
  const configured=isGitflowConfigured(settings);
  const duplicate=snapshot.branches.some(branch=>branch.name===fullName);
  const ready=configured&&!!kind&&!!branch?.oid&&!!name.trim()&&validDefaultBranch(fullName)&&!duplicate&&!busy&&!attempted&&!finishing&&!snapshot.writeBlock&&!snapshot.recoveryPending;
- return <div className="modal-backdrop gitflow-backdrop"><section className="modal gitflow-panel" style={{left:position.left,top:position.top,maxHeight:`calc(100dvh - ${position.top+24}px)`}} role="dialog" aria-modal="true" aria-label="Gitflow"><header className="modal-header"><h2><GitflowMark size={22}/>Gitflow</h2><span className="grow"/><PanelTools label="Gitflow options"><button disabled={busy} onClick={onReload}>Reload Gitflow</button><button disabled={busy} onClick={onConfigure}>Gitflow preferences</button></PanelTools><button disabled={busy} data-modal-close aria-label="Close Gitflow" onClick={onClose}><X size={18}/></button></header>
+ return <div className="modal-backdrop gitflow-backdrop"><section className="modal gitflow-panel" style={position} role="dialog" aria-modal="true" aria-label="Gitflow"><header className="modal-header"><h2><GitflowMark size={22}/>Gitflow</h2><span className="grow"/><PanelTools label="Gitflow options"><button disabled={busy} onClick={onReload}>Reload Gitflow</button><button disabled={busy} onClick={onConfigure}>Gitflow preferences</button></PanelTools><button disabled={busy} data-modal-close aria-label="Close Gitflow" onClick={onClose}><X size={18}/></button></header>
  <div hidden={!!selectedFinish}><h3>Start</h3><div className="gitflow-action-grid">{(['feature','release','hotfix'] as const).map(value=><button key={value} disabled={busy||attempted||finishing||!configured} aria-pressed={kind===value} onClick={()=>{setKind(value);setName('');}}>{value[0].toUpperCase()+value.slice(1)}</button>)}</div>
  {settings.warnings?.map(warning=><p key={warning} role="alert">{warning}: review Gitflow preferences before starting a branch.</p>)}
  {!configured&&<p>Configure and initialize Gitflow for this repository first.</p>}

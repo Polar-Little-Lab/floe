@@ -358,3 +358,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ## Changed-file tree fidelity (2026-12-03)
 - Reference: live/036-commit-options.jpg. Shared Expand All / Collapse All control in working and committed file trees; hover/focus folder staging actions. Collapsed working-file groups release their height instead of leaving empty space. Selection menu floats outside clipped list.
 - Preview: tree → collapse folders → collapsed Unstaged group visibly removed rows and reclaimed its space. TypeScript passed. Native stage/unstage is unchanged and not rerun in this presentation batch.
+
+## Remote configuration screen (2026-12-03)
+- References: official/ebe449fd1f21-add-remote_2x.png and 1752a23049b7-remote_2x.png. REMOTE header hover/focus + entry opens a sidebar-adjacent Add/Edit Remote form. Existing URL operation retained; hosted pickers visibly unavailable. Separate push URL remains accessible in disclosure.
+- Shared useSidebarPanelPosition now positions both Remote and Gitflow panels. Existing endpoint replacement and credential-entry notices retained.
+- Synthetic browser fixture: name/fetch URL/separate push URL reached the exact callback, no network or repository writes. TypeScript passed. Native save/cancel/revision failure acceptance remains TODO.
