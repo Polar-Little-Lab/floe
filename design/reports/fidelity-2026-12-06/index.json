@@ -30,6 +30,11 @@
       "kind": "installed-ci-app",
       "sha": "b43b34ba0d6f91452832c59c32a4b7e34838ca00",
       "scope": "Regression evidence: clean conflict preview incorrectly disables Start conflict resolution; not acceptance of the fix."
+    },
+    {
+      "file": "preferences-tab-navigation.png",
+      "kind": "actual-vite-app",
+      "scope": "Settings top-tab navigation, unsaved-draft retention after cancelling navigation"
     }
   ]
 }

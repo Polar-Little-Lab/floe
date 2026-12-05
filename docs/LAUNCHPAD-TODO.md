@@ -500,3 +500,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Native testing exposed three integration defects: successful Worktree creation remained on its now-invalid creation form; removal confirmation appeared behind the manager; normal merge conflicts disabled the conflict-resolution entry point. The source now returns to the worktree list only after successful creation, renders removal above its manager, and uses a native canStartResolution flag separate from publication blockers.
 - Removal recovery also rejected libgit2's absolute commondir, accepting only Git CLI's ../... Recovery now accepts either ../.. or the exact main repository .git path; other destinations remain rejected. Removed-worktree roundtrip, prune restoration and wrong-destination regression cases were added for CI.
 - TODO: new SHA CI and installed-app confirmation of all four corrections. Existing b43b34b evidence does not validate these later fixes.
+
+### 2026-12-06 preferences top-tab navigation
+- Reference live/012-preferences-general.jpg retains the application tabs above Preferences. Preferences now behaves as a workspace region, leaving that tab bar usable while making covered repository controls inert. Nested confirmation dialogs still use the shared modal focus trap.
+- Actual Vite UI verified edited Default Branch → top Launchpad → Keep editing preserves the draft and restores focus to Launchpad → Discard and continue opens Launchpad. Escape while focus is in the tab bar prioritizes the settings leave guard; repository search/actions shortcuts do not open behind Preferences.
+- TODO installed-app confirmation on the final SHA; browser preview does not prove native window behavior.
