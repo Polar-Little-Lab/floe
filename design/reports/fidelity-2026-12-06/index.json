@@ -20,6 +20,10 @@
     {
       "file": "support-navigation.png",
       "kind": "actual-vite-app"
+    },
+    {
+      "file": "conflict-cancelled-save.png",
+      "kind": "synthetic-component-fixture"
     }
   ]
 }

@@ -16,3 +16,6 @@ Temporary fixture source/pages removed. Distribution resources exclude this dire
 - `clone-destination.png`: real Clone component with synthetic parent-folder callback; no native clone. Reference: live/028-clone-dialog.jpg. URL suggestion → Browse → full destination → submit payload observed.
 
 - `support-navigation.png`: actual Vite app Support destination and release URL copy success. This is FLOE-specific support content, not a claim to reproduce GitKraken support.
+
+- `conflict-cancelled-save.png`: cancelled synthetic resolution save retains manual text and close confirmation. Successful choice save separately verified replacement output and clean state.
+- Keyboard fixture: context submenu Right → Escape returns to parent; second Escape returns to invoker. Real RepositoryTabs portal: Shift+F10 focuses Close tab; Escape restores the invoking tab. No repository close or mutation was invoked.

@@ -13,5 +13,5 @@ export function RepositoryTabs({tabs,active,busy,onSelect,onClose,onCloseMany}:{
  {label:'Close tab',disabled:busy,action:()=>onClose(current.repoId)},
  {label:'Close other tabs',disabled:busy||!onCloseMany||!others.length,action:()=>onCloseMany?.(others)},
  {label:'Close tabs to the right',disabled:busy||!onCloseMany||!right.length,action:()=>onCloseMany?.(right)},
- ]}/>,document.body)}</>;
+ ]}/>,document.getElementById('root')??document.body)}</>;
 }

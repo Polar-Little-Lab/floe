@@ -100,6 +100,9 @@ export function installModalFocus(root:HTMLElement,canDismiss:()=>boolean=()=>tr
    const next=index<0?(event.shiftKey?controls.length-1:0):(index+(event.shiftKey?-1:1)+controls.length)%controls.length;
    controls[next].focus();
   }else if(event.key==='Escape'){
+   // Nested context menus own their back/close stack; keep the shared focus trap.
+   const escapeTarget=event.target instanceof Element?event.target:null;
+   if(canDismiss()&&escapeTarget?.closest('[data-modal-escape-owner]')===active)return;
    event.preventDefault();event.stopImmediatePropagation();
    // Secondary menus belong to the active dialog; Escape closes the menu first.
    const target=event.target instanceof Element?event.target:null;
