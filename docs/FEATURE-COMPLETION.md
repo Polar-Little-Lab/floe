@@ -63,3 +63,12 @@ Clippy findings corrected without lowering warnings: separated adjacent independ
 [Check desktop run 46359643878](https://github.com/Polar-Little-Lab/floe/actions/runs/46359643878) succeeded for source 0682dbc4f1a59b38b049f7aeb00b5117552465ef on macOS 15 and Windows 2022. Job step results confirm npm run check, isolated native tests, strict Clippy, npm high-severity audit and tauri build --no-bundle all succeeded.
 
 This confirms CI compilation/tests for that exact implementation snapshot. It does not produce a new public release or prove installer/notarization, real remote-provider writes, real GPG key execution, visual parity or installed-app end-to-end behavior. The later a699bce LFS workflow tests are not included and remain pending execution. Original feature scope remains incomplete.
+
+## Current screen-integration audit — 2026-12-06
+
+This checkpoint supersedes the older "next implementation" ordering above for the current five-hour session: existing behavior → GitKraken-reference UI is the user's priority, not expansion into new provider/backend features.
+
+- Static audit of the current source found frontend references for all 98 command declarations matched in `main.rs`, and UI references for all 106 arrow-method declarations matched in `api.ts`. This is wiring evidence only: it does not prove every branch is reachable or passes native/provider acceptance.
+- Launchpad loaded counts, pin/snooze actions, retained WIP views; expanded PR review file rail; grouped conflict files; native File/View/Help entries; Clone/Init destination picker; settings search and support routing are connected in the current implementation batch.
+- GPG verification and LFS clean-on-whole-file-staging already have source/UI paths; older entries calling them wholly absent are stale. Their documented format/policy restrictions and native acceptance remain open. Other providers, SSH settings, embedded terminal, automatic fetch and full LFS attributes/hooks/lock enforcement remain unavailable or incomplete.
+- No overall percentage, full GitKraken parity or new released/installed build is asserted. Latest exact source/test/package evidence belongs in `WORK-STATE.md`.
