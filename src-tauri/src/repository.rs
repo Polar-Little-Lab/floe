@@ -172,6 +172,8 @@ pub struct Snapshot {
     pub signed_lfs_write_block: Option<String>,
     pub signed_write_block: Option<String>,
     pub recovery_pending: bool,
+    pub linked_worktree: bool,
+    pub worktree_group: String,
     pub linked_local_writes: bool,
     pub linked_signed_local_writes: bool,
     pub head_oid: Option<String>,
@@ -952,6 +954,8 @@ impl Session {
             lfs_checkout_block: if recovery_pending {Some("RECOVERY_REQUIRED".into())}else{validate_lfs_checkout(&self.root)?},
             write_block,
             recovery_pending,
+            linked_worktree: layout.linked && !layout.submodule,
+            worktree_group: file_id(&layout.common.to_string_lossy()),
             linked_local_writes,
             linked_signed_local_writes,
             head_oid: head

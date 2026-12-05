@@ -62,6 +62,11 @@
       "file": "rebase-preview-side-panel.png",
       "kind": "synthetic-component-fixture",
       "scope": "Remote menu → rebase preview. Callback and Escape focus restoration checked; no Git writes."
+    },
+    {
+      "file": "worktree-tab-groups.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "Group order, linked icons and close-to-right callback; native metadata validation pending CI."
     }
   ]
 }

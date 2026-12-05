@@ -414,6 +414,17 @@ mod checkout_tests {
     fn preserved(root:&Path)->Vec<Vec<u8>>{[".git/index",".git/HEAD","file","untracked"].iter().map(|p|fs::read(root.join(p)).unwrap()).collect()}
     fn create_action(target:&Path)->Action{Action::CreateWorktree{name:"linked".into(),path:target.to_str().unwrap().into(),branch:None}}
     #[test]
+    fn checkout_tabs_share_group_identity_without_sharing_session_identity() {
+        let (_temp,root,target)=fixture();let mut main=Session::new(root.clone()).unwrap();
+        let snapshot=main.snapshot().unwrap();let snapshot=main.mutate(&snapshot.revision,create_action(&target)).unwrap();
+        let mut linked=Session::new(target).unwrap();let linked=linked.snapshot().unwrap();
+        assert!(!snapshot.linked_worktree);assert!(linked.linked_worktree);
+        assert_eq!(snapshot.worktree_group,linked.worktree_group);
+        assert_ne!(snapshot.repo_id,linked.repo_id);
+        let (_other_temp,other_root,_)=fixture();let mut other=Session::new(other_root).unwrap();
+        assert_ne!(snapshot.worktree_group,other.snapshot().unwrap().worktree_group);
+    }
+    #[test]
     fn removal_archives_checkout_and_verifiable_metadata_without_changing_main() {
         let (_temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();
         let snap=session.snapshot().unwrap();let snap=session.mutate(&snap.revision,create_action(&target)).unwrap();

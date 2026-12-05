@@ -19,6 +19,3 @@
 .repository-home-recents .reference-item-more{opacity:0}
 .repository-home-recents .reference-item:hover .reference-item-more,.repository-home-recents .reference-item:focus-within .reference-item-more{opacity:1}
 @media(max-width:1000px){.repository-home-screen .screen-content{padding:32px 5%}.repository-home-columns{gap:24px;grid-template-columns:minmax(0,3fr) minmax(240px,2fr)}.repository-home-recents .reference-item-name{align-items:flex-start;flex-direction:column;gap:2px}.repository-home-recents .reference-item{margin-bottom:8px}}
-
-.repository-tab.top-tab{display:flex;align-items:center}
-.repository-tab>button:last-child{min-width:20px;justify-content:center}

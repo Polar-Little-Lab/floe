@@ -1,0 +1,11 @@
+/* Reference: official/7a188ba72dc0-gkd-worktree-tab-groups-01-v4_2x.png. */
+.repository-tab-group{display:flex;align-items:stretch;flex-shrink:0;min-width:0}
+.repository-tab-group.linked-tabs{border:1px solid var(--line);border-bottom:0;border-radius:5px 5px 0 0;overflow:hidden}
+.repository-tab-group-marker{width:15px;flex-shrink:0;background:radial-gradient(circle,var(--muted) 1px,transparent 1.5px) center/5px 6px;opacity:.4;border-right:1px solid var(--line);margin:6px 2px}
+.repository-tab-group.linked-tabs .repository-tab{border-radius:0;border-right:1px solid var(--line)}
+.repository-tab-group.linked-tabs .repository-tab:last-child{border-right:0}
+
+.repository-tab.top-tab{display:flex;align-items:center}
+.repository-tab>button:last-child{min-width:20px;justify-content:center}
+.repository-tab:not(.active)>button:last-child{opacity:0}
+.repository-tab:hover>button:last-child,.repository-tab:focus-within>button:last-child{opacity:1}

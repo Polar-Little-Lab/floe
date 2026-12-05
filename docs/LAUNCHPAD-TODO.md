@@ -529,3 +529,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Rebase preview now shares the repository operation panel used by merge/replay/resolution, keeping the graph visible and matching its confirmation layout.
 - Synthetic browser fixture verified remote Reset submenu forwards the target SHA, Rebase opens the right panel, Resolve invokes the existing callback, and Escape restores the remote-row menu trigger. Fixture removed. TypeScript and 238 frontend tests passed after the main batch; final visual footer-only adjustment checked in browser.
 - TODO installed final-SHA remote-reference actions, clean/conflicted rebase publication and cancellation. This synthetic capture does not prove native acceptance.
+
+### 2026-12-06 linked-worktree tab groups
+- Reference official/7a188ba72dc0-gkd-worktree-tab-groups-01-v4_2x.png. Snapshot metadata now includes an opaque common-directory group identity and a linked-worktree flag independent of write capability. Linked checkouts use the Worktree icon; related tabs share a boundary and main checkout precedes linked tabs. Display names never determine membership. The marker is visual grouping only, not a drag/reorder control.
+- Shared RepositoryTabs owns its layout CSS. Close tabs to the right follows the displayed grouped order; existing parent draft-save/close flow is retained.
+- Synthetic browser fixture verified four out-of-order input tabs become main → linked1 → linked2 → unrelated, and closing to the right of linked1 requests only linked2/unrelated while retaining focus. 240 frontend tests / 68 files and TypeScript passed. Added native identity/isolation regression for CI; not run locally.
+- TODO final-SHA native grouping after open/restart and tab close with saved commit drafts; Windows native display.
