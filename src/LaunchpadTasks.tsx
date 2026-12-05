@@ -1,3 +1,6 @@
+import {LaunchpadCounts,useLaunchpadCounts} from './ui/LaunchpadCounts';
+import {combinedTaskCount,taskCountLabel,taskCountDescription,type TaskCount} from './launchpadCounts';
+import {snoozeActive,taskIdentityKey} from './taskSnoozes';
 import {launchpadDestinations,type LaunchpadTaskView} from './launchpadDestinations';
 export type {LaunchpadTaskView} from './launchpadDestinations';
 import {SettingsPopover} from './ui/SettingsPopover';
@@ -25,7 +28,7 @@ type TaskView='all'|'pulls'|'issues'|'wips'|'snoozed';
 export type LaunchpadViewRequest=RefObject<((view:LaunchpadTaskView,after?:()=>void)=>void)|null>;
 export type RepositoryManagementActions={onNewWorkspace:()=>void;workspaceDisabled:boolean;workspaceLoading:boolean;groups:NamedWorkspaceGroup[];workspaceWarning:string;onWorkspace:(id:string,manage:boolean)=>void;onReloadWorkspaces:()=>void};
 type LaunchpadTasksProps={onViewChange?:(view:LaunchpadTaskView)=>void;viewRequest?:LaunchpadViewRequest;initialView?:LaunchpadTaskView;disabled?:boolean;onSelect?:(id:string)=>void;onOpenPath?:(path:string)=>void;repositories?:ReactNode|((actions:RepositoryManagementActions)=>ReactNode);openWips?:ReactNode};
-export function LaunchpadTasks(props:LaunchpadTasksProps){const navigation=useProviderNavigation();return <LaunchpadSearchProvider>{navigation?<LaunchpadTasksContent {...props}/>:<ProviderNavigation><LaunchpadTasksContent {...props}/></ProviderNavigation>}</LaunchpadSearchProvider>;}
+export function LaunchpadTasks(props:LaunchpadTasksProps){const navigation=useProviderNavigation();return <LaunchpadCounts><LaunchpadSearchProvider>{navigation?<LaunchpadTasksContent {...props}/>:<ProviderNavigation><LaunchpadTasksContent {...props}/></ProviderNavigation>}</LaunchpadSearchProvider></LaunchpadCounts>;}
 function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=false,onSelect,onOpenPath,repositories,openWips}:LaunchpadTasksProps){
  const navigation=useProviderNavigation();
  const [workspaceEditorRequest,setWorkspaceEditorRequest]=useState(0);
@@ -44,12 +47,25 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
  const openWorkspace=(id:string,manage:boolean)=>{if(disabled||managementBusy||savingRef.current||!settings?.workspace||settings.warning||!settings.workspace.groups.some(group=>group.id===id))return;navigation?.request(()=>{void(async()=>{if(savingRef.current)return;savingRef.current=true;setSaving(true);setWorkspaceNavigationError('');try{const result=settings.workspace!.selected===id?settings:await api.saveNamedWorkspaces(settings.revision,{...settings.workspace!,selected:id});setSettings(result);setView('all');if(manage)setWorkspaceManageRequest(value=>value+1);}catch(error){setWorkspaceNavigationError(String(error));}finally{savingRef.current=false;setSaving(false);}})();});};
  const [viewSelectionVersion,setViewSelectionVersion]=useState(0);
  useLayoutEffect(()=>{if(!viewRequest)return;viewRequest.current=(next,after)=>{if(disabled||saving||managementBusy)return;if(next===view){after?.();return;}changeView(next,()=>{setViewSelectionVersion(value=>value+1);after?.();});};return()=>{viewRequest.current=null;};});
+ const [wipsVisited,setWipsVisited]=useState(view==='wips'||view==='all');
+ useEffect(()=>{if(view==='wips'||view==='all')setWipsVisited(true);},[view]);
+ const countScope=group?JSON.stringify([group.id,group.repositories.map(r=>[r.owner,r.repo])]):'single';
+ const counts=useLaunchpadCounts(countScope);
+ const [countNow,setCountNow]=useState(Date.now);
+ useEffect(()=>{const timer=window.setInterval(()=>setCountNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
+ const memberships=group?new Set(group.repositories.map(repo=>(repo.owner+'/'+repo.repo).toLowerCase())):null;
+ const snoozedCount=new Set(preferences.snoozes.filter(entry=>snoozeActive(entry,countNow)&&(!memberships||memberships.has(entry.task.repository.toLowerCase()))).map(entry=>taskIdentityKey(entry.task))).size;
+ const destinations=launchpadDestinations.filter(item=>item.id!=='repositories'||!!repositories).map(item=>{
+  if(item.id==='repositories')return item;
+  const count:TaskCount|undefined=item.id==='snoozed'?(settings?{value:snoozedCount,partial:false}:undefined):item.id==='all'?combinedTaskCount(counts):counts[item.id];
+  return {...item,badge:taskCountLabel(count),badgeDescription:item.id==='snoozed'&&settings?`${snoozedCount} active saved snoozes on this device`:taskCountDescription(count)};
+ });
  const tablePreferences=useLaunchpadViewPreferences();
  const [filterHost,setFilterHost]=useState<HTMLSpanElement|null>(null),[refreshHost,setRefreshHost]=useState<HTMLSpanElement|null>(null);
  const [saveViewActionHost,setSaveViewActionHost]=useState<HTMLSpanElement|null>(null);
  return <LaunchpadSlots.Provider value={{scope:view==='repositories'?null:group?'workspace':view==='pulls'?'pulls':view==='issues'?'issues':null,filters:filterHost,refresh:refreshHost}}><TaskGroupProvider><ProviderTablePreferences.Provider value={tablePreferences.value}><section aria-label="Launchpad tasks">
  <div className="launchpad-navigation-bar" hidden={view==='repositories'}>
-  <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={launchpadDestinations.filter(item=>item.id!=='repositories'||!!repositories)}/>
+  <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={destinations}/>
   <span className="launchpad-save-view-slot" ref={setSaveViewActionHost} hidden={view==='repositories'}>{!group&&<button className="save-view-entry" disabled title="Select a workspace to save its task view"><Plus size={13}/>Save a View</button>}</span>
   <div className="launchpad-scope"><button aria-pressed="true" title="Tasks and workspaces on this device"><Users size={15}/>Personal</button><button disabled title="Team accounts and shared workspaces are not implemented">Team</button><SettingsPopover label="View Settings" icon={<Settings size={15}/>} disabled={disabled||saving||managementBusy}>{close=><LaunchpadViewSettings value={tablePreferences.value} onChange={tablePreferences.save} onReset={tablePreferences.reset} warning={tablePreferences.warning} onClose={close}/>}</SettingsPopover></div></div>
   <div hidden={view!=='repositories'}>{typeof repositories==='function'?repositories({workspaceLoading:saving||managementBusy,groups:settings?.workspace?.groups??[],workspaceWarning:workspaceNavigationError||settings?.warning||'',onWorkspace:openWorkspace,onReloadWorkspaces:()=>{void reloadViews().then(()=>setWorkspaceNavigationError('')).catch(error=>setWorkspaceNavigationError(String(error)));},workspaceDisabled:disabled||saving||managementBusy||!settings||!!settings.warning,onNewWorkspace:()=>{if(disabled||saving||managementBusy||!settings||settings.warning)return;navigation?.request(()=>{setView('all');setWorkspaceEditorRequest(value=>value+1);});}}):repositories}</div>
@@ -60,7 +76,7 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
   </div>
   {/* LaunchpadWorkspaces owns the loading, failure and recovery messages. */}
   {group&&<WorkspaceTaskResults viewSelectionVersion={viewSelectionVersion} saveViewActionHost={saveViewActionHost} key={JSON.stringify([group.id,group.repositories.map(r=>[r.owner,r.repo])])} group={group} view={view==='repositories'?'all':view} onSelect={onSelect} onOpenPath={onOpenPath} snoozes={settings?.workspace?.snoozes??[]} onSaveSnoozes={saveSnoozes} pins={settings?.workspace?.pins??[]} onSavePins={savePins} disabled={disabled||saving||managementBusy} onViewChange={changeView} onSaveViews={saveViews} onReloadViews={reloadViews}/>}
-  {!group&&(view==='wips'||view==='all')&&(openWips??<p>Open a repository to check local changes.</p>)}
+  {!group&&wipsVisited&&<div hidden={view!=='wips'&&view!=='all'}>{openWips??<p>Open a repository to check local changes.</p>}</div>}
   {!group&&view!=='wips'&&(view==='snoozed'||preferences.pins.length>0)&&<SavedTaskPreferences kind={view==='pulls'||view==='issues'?view:'all'} preferences={preferences} mode={view==='snoozed'?'snoozes':'pins'} disabled={disabled||saving||managementBusy||!settings||!!settings.warning}/>}
   <div hidden={!!group||view==='issues'||view==='wips'||view==='snoozed'}><LaunchpadPullRequests disabled={disabled||saving||managementBusy||!settings||!!settings.warning} preferences={preferences}/></div>
   <div hidden={!!group||view==='pulls'||view==='wips'||view==='snoozed'}><LaunchpadIssues disabled={disabled||saving||managementBusy||!settings||!!settings.warning} preferences={preferences}/></div>

@@ -11,8 +11,8 @@ export function WorkspaceScreen({label,title,icon,sidebar,actions,children,busy=
   </div>
  </section>;
 }
-export function ScreenNavigation<T extends string>({label,items,value,onChange,vertical=false,disabled=false}:{label:string;items:readonly {id:T;label:string;icon?:ReactNode;disabled?:boolean;unavailableReason?:string}[];value:T;onChange:(value:T)=>void;vertical?:boolean;disabled?:boolean}){
- return <nav className={`screen-navigation ${vertical?'vertical':'horizontal'}`} aria-label={label}>{items.map(item=><button key={item.id} disabled={disabled||item.disabled} title={item.unavailableReason} aria-label={item.unavailableReason?`${item.label}: ${item.unavailableReason}`:undefined} aria-pressed={value===item.id} aria-current={value===item.id?'page':undefined} onClick={()=>onChange(item.id)}>{item.icon}{item.label}</button>)}</nav>;
+export function ScreenNavigation<T extends string>({label,items,value,onChange,vertical=false,disabled=false}:{label:string;items:readonly {id:T;label:string;icon?:ReactNode;badge?:ReactNode;badgeDescription?:string;disabled?:boolean;unavailableReason?:string}[];value:T;onChange:(value:T)=>void;vertical?:boolean;disabled?:boolean}){
+ return <nav className={`screen-navigation ${vertical?'vertical':'horizontal'}`} aria-label={label}>{items.map(item=><button key={item.id} disabled={disabled||item.disabled} title={item.unavailableReason??item.badgeDescription} aria-label={item.unavailableReason?`${item.label}: ${item.unavailableReason}`:item.badgeDescription?`${item.label}: ${item.badgeDescription}`:undefined} aria-pressed={value===item.id} aria-current={value===item.id?'page':undefined} onClick={()=>onChange(item.id)}>{item.icon}{item.label}{item.badge!==undefined&&<span className="screen-navigation-count" aria-hidden="true">{item.badge}</span>}</button>)}</nav>;
 }
 export function SettingsSection({title,children,divider='inline'}:{title:string;children:ReactNode;divider?:'inline'|'below'|'none'}){
  return <section className={`settings-section settings-divider-${divider}`} aria-label={title}><h3><span>{title}</span></h3>{children}</section>;

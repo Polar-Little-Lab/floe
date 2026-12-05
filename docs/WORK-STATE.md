@@ -1,13 +1,14 @@
 # FLOE current checkpoint
 
-Updated 2026-12-03. Verify live remote/CI state before continuing.
+Updated 2026-12-05. New five-hour UI/integration session in progress; earlier three-hour session finished.
 
 ## Scope and timebox
 - Direct main, Polar-Little-Lab/floe; no PR. Existing non-AI functions → GitKraken-reference screens and shared components. No backend expansion in this session.
-- User authorized 3 hours: **00:19:34–03:19:34 KST**, ending **2026-12-02 18:19:34 UTC**. Stop and pause the active broad goal at that deadline; do not claim full product parity.
+- User authorized 5 more hours, starting **2026-12-05 23:58:42 KST** and ending **2026-12-06 04:58:42 KST** (**2026-12-05 19:58:42 UTC**). Prioritize screen fidelity and already-implemented feature integration, then consolidated validation. Stop at the deadline; do not claim full product parity.
 - CI-only builds/packages. No local build or release replacement in this session. No personal-repository/provider writes for UI checks.
 
 ## Implemented screen groups
+- Current five-hour batch: loaded-result tab badges, shared pin/snooze row controls, retained WIP lists and common group collapse; full-width PR review file rail/diff with state retained on overview navigation. Synthetic UI evidence under design/reports/fidelity-2026-12-06/.
 - Preferences: General/UI/editor layout, Profiles, integrations rail, External Tools, Gitflow/signing/LFS settings. Unsupported controls remain disabled.
 - Launchpad: provider tables, filters, workspace groups/editor, dedicated Repository Management navigation, aligned repository rows and shared menus. Folder → management; Launchpad returns to task view. Existing task view is retained when reselecting Launchpad.
 - Repository: branch/tag/remote/Stash/tab menus, graph reference overflow, branch picker, inline branch/Stash composition, working/commit/file panels, status totals, diff/blame/history, search and command palette.
@@ -16,8 +17,8 @@ Updated 2026-12-03. Verify live remote/CI state before continuing.
 - Final implementation through **72cde5a**; **0e712ec** refreshes the stale root README while preserving its historical content in docs/archive/.
 
 ## Validation and remote
-- Frontend after final implementation: **229 tests / 64 files passed**, `npx tsc --noEmit` and diff whitespace checks passed. No local package build.
-- CI **46935027567 @dcf4881** completed successfully on macOS and Windows at ~03:14 KST. The final implementation through **72cde5a** plus README/checkpoint documentation is being pushed as one final batch after that completed run. The next CI is pending; inspect the live run for the final pushed SHA.
+- Current frontend batch: **232 tests / 65 files passed**, `npx tsc --noEmit` and diff whitespace checks passed. No local package build. Current changes are ready for a grouped main push; inspect its CI separately from the earlier successful snapshot.
+- Final CI **46937267447 @ba4a3935b73d111b5b638af77b996ecd0c285020** completed successfully on macOS and Windows (live result rechecked 2026-12-05). Earlier CI **46935027567 @dcf4881** also succeeded. No new release or installed-app acceptance is implied.
 - Earlier both-platform successes: **46934021822 @329ac72**, **46932514176 @69e2a21**, **46929530064 @a10d0f5**, **46925686584 @94c4876**.
 - These runs prove their own source snapshot only. A later push needs its own CI result; no new public release is implied.
 

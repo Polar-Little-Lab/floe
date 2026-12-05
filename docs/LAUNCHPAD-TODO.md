@@ -458,3 +458,11 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Synthetic fixture verified totals and file selection callback. TODO native large/truncated revision list and filtered status-summary acceptance. Fixture removed.
 
 - Final sidebar check removed remaining demo-only LOCAL/Viewing numbers. LOCAL reports snapshot branches; Viewing explicitly reports distinct reference labels in the loaded graph (tooltip explains page scope). No whole-repository count is implied.
+
+### 2026-12-06 loaded task counts, quick actions and review workspace
+- References: official/b5e42e0b76cf-launchpad-prs.png, d40bbd218b22-snooze-tab-launchpad-2025_2x.png, 83419bbf06d2-code-review-comment.png.
+- Launchpad navigation reports loaded/filter-matching task counts. Unknown views show an em dash, incomplete pages/sources show +, failed refreshes retain a stale caveat. Saved snoozes are scoped to the selected workspace. Counts do not claim whole-account totals.
+- Shared TaskQuickActions adds left-column pin and snooze entry points to personal/workspace lists through existing persistence callbacks. WIP groups now participate in Collapse All/Expand All and remain mounted after their first visit; navigating tabs no longer drops the loaded WIP snapshot.
+- Review Code expands the existing detail surface into a file-rail/diff workspace; leaving review restores the prior docked/expanded preference without remounting files. Read marks, filters, selection, existing stale-head checks and native confirmations remain intact. No new provider writes or inline code-comment API were added.
+- Synthetic component fixtures verified pin callback, snooze duration/menu closure/count change, and review → overview → review retaining viewed marks/filter. These are not native/provider acceptance. Screenshots: design/reports/fidelity-2026-12-06/.
+- TODO native persistence/restart of task preferences; workspace switch and pagination/failure count acceptance; real PR file loading/refresh and review submission; keyboard/focus on the expanded review surface. Temporary fixtures removed.

@@ -1,3 +1,5 @@
+import {TaskQuickActions} from './ui/TaskQuickActions';
+import {useReportTaskCount} from './ui/LaunchpadCounts';
 import {ProviderItemStatus} from './ui/ProviderItemStatus';
 import {ProviderItemActions} from './ui/ProviderItemActions';
 import {ProviderItemSummary,ProviderRepositorySummary,ProviderPeople} from './ui/ProviderItemSummary';
@@ -38,6 +40,16 @@ export function WorkspaceTaskResults({group,view,disabled=false,onViewChange,onS
  const unloaded=snoozes.filter(e=>snoozeActive(e,now)&&memberships.has(e.task.repository)&&!loadedKeys.has(taskIdentityKey(e.task)));
  const unloadedPins=pins.filter(task=>memberships.has(task.repository)&&!loadedKeys.has(taskIdentityKey(task))&&active.has(taskIdentityKey(task))===(view==='snoozed')&&(view==='all'||view==='snoozed'||view===task.kind));
  const sources=state.sources.filter(s=>view==='all'||view==='snoozed'||s.kind===view);
+ const countFor=(kind:'pulls'|'issues')=>{
+  const selected=state.sources.filter(source=>source.kind===kind);
+  if(!group.repositories.length)return {value:0,partial:false};
+  if(!selected.length||!selected.some(source=>source.loaded))return undefined;
+  return {value:selected.reduce((sum,source)=>sum+filterWorkspaceTasks(source,query,filters).filter(item=>!active.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))).length,0),partial:selected.some(source=>!source.loaded||source.nextPage!==null),stale:selected.some(source=>!!source.error||source.loading)};
+ };
+ useReportTaskCount(scope,'pulls',countFor('pulls'));
+ useReportTaskCount(scope,'issues',countFor('issues'));
+ const [wipsVisited,setWipsVisited]=useState(view==='wips'||view==='all');
+ useEffect(()=>{if(view==='wips'||view==='all')setWipsVisited(true);},[view]);
  return <section aria-label="Workspace task results">
   {panel&&<ProviderItemPanel registerNavigationGuard={registerNavigationGuard} repository={panel.repository} number={panel.number} pull={panel.pull} onClose={refresh=>{const key=panel.repository.toLowerCase()+':'+(panel.pull?'pulls':'issues');setPanel(null);if(refresh)void feed.current?.refreshSource(key);}}/>}
   <SavedWorkspaceViews selectionVersion={viewSelectionVersion} actionHost={saveViewActionHost} views={group.views??[]} current={{query,kind:view,filters}} disabled={disabled} onSave={onSaveViews} onReload={onReloadViews} onApply={(saved,applied)=>onViewChange(saved.kind,()=>{setQuery(saved.query);setFilters({...saved.filters});applied?.();})}/>
@@ -49,7 +61,7 @@ export function WorkspaceTaskResults({group,view,disabled=false,onViewChange,onS
   {snoozeError&&<p role="alert">{snoozeError} Reload saved views to refresh settings before retrying.</p>}
   {state.running&&<p role="status">Loading workspace sources…</p>}{state.cancelled&&<p>Loading stopped. Completed results are retained.</p>}
   {!group.repositories.length&&<p>This workspace has no repositories.</p>}
-  {(view==='all'||view==='wips')&&<WorkspaceWips group={group} query={query} filtered={Object.values(filters).some(v=>v!==null)} disabled={disabled} onSelect={onSelect} onOpenPath={onOpenPath}/>}
+  {wipsVisited&&<div hidden={view!=='all'&&view!=='wips'}><WorkspaceWips countScope={scope} group={group} query={query} filtered={Object.values(filters).some(v=>v!==null)} disabled={disabled} onSelect={onSelect} onOpenPath={onOpenPath}/></div>}
   {view==='snoozed'&&unloaded.length>0&&<section aria-label="Snoozed tasks without loaded details"><h4>Saved snoozes · details not loaded</h4><p>These saved entries may be closed, deleted or on unloaded pages. Search and metadata filters do not apply to this list.</p>{unloaded.map(entry=><div className="recent-repository" key={taskIdentityKey(entry.task)}><div><strong>{entry.task.repository} · {entry.task.kind} · ID {entry.task.id}</strong><p>Until {new Date(entry.until).toLocaleString()}</p></div><button disabled={disabled} onClick={()=>void changeSnooze(entry.task.repository,entry.task.kind,entry.task.id,null)}>Unsnooze saved task</button></div>)}</section>}
   {unloadedPins.length>0&&<section aria-label="Pinned tasks without loaded details"><h4>Saved pins · details not loaded</h4><p>These saved entries may be closed, deleted or on unloaded pages. Search and metadata filters do not apply to this list.</p>{unloadedPins.map(task=><div className="recent-repository" key={taskIdentityKey(task)}><strong>{task.repository} · {task.kind} · ID {task.id}</strong><button disabled={disabled} onClick={()=>void changePin(task.repository,task.kind,task.id)}>Unpin saved task</button></div>)}</section>}
   {sources.map(source=>{const visible=filterWorkspaceTasks(source,query,filters).filter(item=>active.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))===(view==='snoozed')).sort((a,b)=>Number(pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,b.id))))-Number(pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,a.id)))));return <TaskGroup key={source.key} id={`workspace:${group.id}:${source.key}`} title={`${source.repository} · ${source.kind==='pulls'?'Pull requests':'Issues'}`} count={visible.length} warning={!!source.error}>
@@ -61,6 +73,7 @@ export function WorkspaceTaskResults({group,view,disabled=false,onViewChange,onS
    {source.items.length>0&&!visible.length&&<p>No matching loaded items.</p>}
    <ProviderTable label={`${source.repository} ${source.kind}`} empty={source.loading?'Loading…':source.loaded?'No matching loaded items.':'Load workspace tasks to see this repository.'} rows={visible.map(item=>({
     id:item.id,updatedAt:item.updatedAt,
+    pin:<TaskQuickActions pinned={pinned.has(taskIdentityKey(taskIdentity(source.repository,source.kind,item.id)))} snoozed={view==='snoozed'} disabled={disabled||state.running} onPin={()=>void changePin(source.repository,source.kind,item.id)} onSnooze={hours=>void changeSnooze(source.repository,source.kind,item.id,hours)}/>,
     selected:panel?.number===item.number&&panel.repository.toLowerCase()===source.repository.toLowerCase()&&panel.pull===(source.kind==='pulls'),
     onOpen:disabled||state.running?undefined:()=>requestPanel({repository:source.repository,number:item.number,pull:source.kind==='pulls'}),
     status:<ProviderItemStatus pull={source.kind==='pulls'} draft={'headBranch'in item?item.draft:false}/>,

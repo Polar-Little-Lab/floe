@@ -1,0 +1,9 @@
+.provider-table th[data-column=pin],.provider-table td[data-column=pin]{width:42px;min-width:42px;padding-left:8px;padding-right:2px}
+.task-quick-actions{display:flex;align-items:center;gap:0;min-height:24px}
+.task-quick-actions>.task-pin{padding:3px;color:var(--muted)}
+.task-quick-actions.is-pinned>.task-pin{color:var(--accent)}
+.task-quick-actions>.panel-tools>summary{padding:2px;min-width:14px;height:24px}
+.task-snooze-icon{font-size:13px;line-height:1;font-weight:600}
+.task-quick-actions:not(.is-pinned)>.task-pin,.task-quick-actions>.panel-tools{opacity:0}
+.provider-table tr:hover .task-quick-actions>.task-pin,.provider-table tr:focus-within .task-quick-actions>.task-pin,.provider-table tr:hover .task-quick-actions>.panel-tools,.provider-table tr:focus-within .task-quick-actions>.panel-tools,.task-quick-actions>.panel-tools[open]{opacity:1}
+@media(hover:none){.task-quick-actions:not(.is-pinned)>.task-pin,.task-quick-actions>.panel-tools{opacity:1}}

@@ -1,0 +1,13 @@
+{
+  "nativeAcceptance": false,
+  "captures": [
+    {
+      "file": "launchpad-quick-actions.png",
+      "kind": "synthetic-component-fixture"
+    },
+    {
+      "file": "provider-review.png",
+      "kind": "synthetic-component-fixture"
+    }
+  ]
+}

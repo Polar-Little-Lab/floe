@@ -1,0 +1,20 @@
+/* official/83419bbf06d2-code-review-comment.png: file rail beside the review diff. */
+.provider-review-screen .screen-content{padding:18px 24px 24px;display:flex;flex-direction:column}
+.provider-review-screen .screen-content>.provider-summary{width:100%;max-width:none;flex-shrink:0}
+.provider-review-screen .provider-summary>h2{font-size:19px}
+.provider-review-screen .provider-detail-columns.provider-code-review{display:block;width:100%;max-width:none;flex:1;min-height:0}
+.provider-code-review>.provider-detail-main{height:100%;display:flex;flex-direction:column}
+.provider-code-review>.provider-detail-main>div:not([hidden]){flex:1;min-height:0}
+.provider-review-files{display:flex;flex-direction:column;height:100%;min-height:0;font-size:12px}
+.provider-review-heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex-shrink:0;border-bottom:1px solid var(--line);padding-bottom:7px}
+.provider-review-heading>h3{margin:0;font-size:13px;font-weight:600}.provider-review-heading>.change-statistics{margin:0}.provider-review-heading>button{margin-left:auto;color:var(--muted)}
+.provider-review-tools{display:flex;align-items:center;gap:16px;padding:7px 0;flex-shrink:0;color:var(--muted)}
+.provider-review-tools>label{display:flex;align-items:center;gap:6px}.provider-review-tools>.panel-tools{margin-left:auto}
+.provider-review-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;flex:1;min-height:280px}
+.provider-review-layout>nav{min-width:0;overflow:auto}.provider-review-layout>section{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:var(--canvas)}
+.provider-review-layout .provider-file-heading{padding:8px 12px;margin:0;background:var(--panel);gap:10px;font-size:12px;flex-shrink:0}.provider-review-layout .provider-file-heading>h4{font-size:12px;font-weight:400;min-width:100px}.provider-review-layout .provider-file-heading>label{margin-left:auto}
+.provider-review-layout .diff-file-navigation{flex-shrink:0;margin:0;border:0;border-bottom:1px solid var(--line)}
+.provider-review-layout .diff-workspace{flex:1;min-height:0;min-width:0}
+.provider-review-layout>section>p{padding:0 12px;font-size:11px;color:var(--muted)}
+.provider-review-layout nav .commit-file-tools{padding-left:0;padding-right:0}
+@media(max-width:900px){.provider-review-layout{grid-template-columns:190px minmax(0,1fr);gap:10px}.provider-review-screen .screen-content{padding:12px}}
