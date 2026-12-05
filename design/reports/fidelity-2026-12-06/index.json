@@ -57,6 +57,11 @@
       "file": "branch-tip-actions.png",
       "kind": "actual-vite-app",
       "scope": "Read-only preview menu layout; native branch-tip actions still require installed acceptance"
+    },
+    {
+      "file": "rebase-preview-side-panel.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "Remote menu → rebase preview. Callback and Escape focus restoration checked; no Git writes."
     }
   ]
 }

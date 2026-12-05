@@ -523,3 +523,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Reference official/ecdff0fa4e11-cherrypick-left-panel_2x.png: local branch menus now expose existing Cherry-pick, soft Reset and Revert previews. Tag replay actions resolve commits through the existing bounded history search when they are outside the loaded graph page, instead of requiring a manual page change first. No new Git write implementation.
 - Rebase conflict resolution now shares RepositoryOperationPanel with Merge and Cherry-pick/Revert. Sequence previews suppress incomplete conflict-index diffs just like individual replay previews.
 - Actual Vite menu layout and Escape/focus return checked in read-only preview. TypeScript passed. Native actions and off-page lookup remain TODO; Mac locked during this batch.
+
+### 2026-12-06 remote reference actions and rebase preview
+- Reference official/be61ddddcf58-rebase-N-commits.png shows remote-reference Reset/Revert entry points. Remote branches now reuse the same Cherry-pick/Reset/Revert action factory as local branches and tags. Existing writable/detached/current-tip gates and bounded off-page lookup remain in force. No remote write is implied: these previews act on the current local checkout.
+- Rebase preview now shares the repository operation panel used by merge/replay/resolution, keeping the graph visible and matching its confirmation layout.
+- Synthetic browser fixture verified remote Reset submenu forwards the target SHA, Rebase opens the right panel, Resolve invokes the existing callback, and Escape restores the remote-row menu trigger. Fixture removed. TypeScript and 238 frontend tests passed after the main batch; final visual footer-only adjustment checked in browser.
+- TODO installed final-SHA remote-reference actions, clean/conflicted rebase publication and cancellation. This synthetic capture does not prove native acceptance.
