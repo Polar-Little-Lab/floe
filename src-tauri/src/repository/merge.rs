@@ -19,6 +19,7 @@ pub struct MergeConflict {
 pub struct MergePlan {
     pub revision: String,
     pub requires_signing: bool,
+    pub can_start_resolution: bool,
     pub current_branch: String,
     pub target_branch: String,
     pub head_oid: String,
@@ -127,6 +128,7 @@ pub(super) fn preview(session: &mut Session, revision: &str, name: &str) -> Resu
         base_oid: None,
         kind: String::new(),
         requires_signing: !session.layout.linked && snap.write_block.is_some() && snap.signed_write_block.is_none(),
+        can_start_resolution: false,
         blockers: Vec::new(),
         files: Vec::new(),
         conflicts: Vec::new(),
@@ -247,6 +249,9 @@ pub(super) fn preview(session: &mut Session, revision: &str, name: &str) -> Resu
         "conflicts"
     }
     .into();
+    // Conflicts block publication, but are the prerequisite for creating a resolution draft.
+    plan.can_start_resolution = plan.kind == "conflicts" && plan.blockers.is_empty()
+        && snap.signed_write_block.is_none();
     if !plan.conflicts.is_empty() {
         plan.blockers.push("충돌 파일을 해결해야 합니다.".into());
     }
@@ -398,7 +403,13 @@ mod tests {
         assert_ne!(c.ours.as_ref().unwrap().oid, c.theirs.as_ref().unwrap().oid);
         assert!(c.ancestor.is_some());
         assert!(!plan.blockers.is_empty());
+        assert!(plan.can_start_resolution);
         assert_eq!(before, fingerprint(d.path()));
+        fs::write(d.path().join("file.txt"), "unsaved working edit\n").unwrap();
+        let dirty = session.snapshot().unwrap();
+        let blocked = preview(&mut session, &dirty.revision, "topic").unwrap();
+        assert_eq!(blocked.kind, "conflicts");
+        assert!(!blocked.can_start_resolution);
     }
     #[test]
     fn fast_forward_up_to_date_unrelated_and_dirty_are_distinguished() {

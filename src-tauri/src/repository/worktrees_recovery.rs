@@ -52,7 +52,7 @@ fn ready(root:&Path,c:&Candidate)->Result<()> {
     let gitdir=bounded(&c.metadata_backup.join("metadata/gitdir"),8192)?;
     if Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim())!=target.join(".git"){return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
     let common=bounded(&c.metadata_backup.join("metadata/commondir"),2048)?;
-    if std::str::from_utf8(&common).map_err(err)?.trim()!="../.."{return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    validate_archived_commondir(root,&common)?;
     let head=bounded(&c.metadata_backup.join("metadata/HEAD"),2048)?;
     let head=std::str::from_utf8(&head).map_err(err)?.trim();
     let repo=open(root)?;

@@ -24,6 +24,12 @@
     {
       "file": "conflict-cancelled-save.png",
       "kind": "synthetic-component-fixture"
+    },
+    {
+      "file": "native-merge-start-before-fix.png",
+      "kind": "installed-ci-app",
+      "sha": "b43b34ba0d6f91452832c59c32a4b7e34838ca00",
+      "scope": "Regression evidence: clean conflict preview incorrectly disables Start conflict resolution; not acceptance of the fix."
     }
   ]
 }

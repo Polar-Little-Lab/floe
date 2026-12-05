@@ -52,3 +52,12 @@ test('signing-required merge preselects signing and blocks unsupported signing e
  expect(html).toMatch(/<input(?=[^>]*type="checkbox")(?=[^>]*checked="")(?=[^>]*disabled="")[^>]*>/);
  expect(html).toContain('disabled="">Create merge commit');
 });
+
+test('conflict resolution starts only when native preview explicitly permits draft creation',()=>{
+ const plan:MergePlan={revision:'r',currentBranch:'main',targetBranch:'topic',headOid:'1',targetOid:'2',baseOid:'3',kind:'conflicts',blockers:['충돌 파일을 해결해야 합니다.'],canStartResolution:true,files:[],conflicts:[],diff:null};
+ const render=(value:MergePlan,busy=false)=>renderToStaticMarkup(<MergePreviewDialog plan={value} busy={busy} onClose={()=>{}} onStart={()=>{}}/>);
+ expect(render(plan)).toContain('<button>Start conflict resolution</button>');
+ expect(render({...plan,canStartResolution:false})).toContain('<button disabled="">Start conflict resolution</button>');
+ expect(render(plan,true)).toContain('<button disabled="">Start conflict resolution</button>');
+ expect(render({...plan,canStartResolution:undefined})).toContain('<button disabled="">Start conflict resolution</button>');
+});

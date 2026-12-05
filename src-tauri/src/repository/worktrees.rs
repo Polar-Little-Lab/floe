@@ -26,6 +26,15 @@ fn prune_archive(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
     if !Path::new(&manifest.path).is_absolute(){return Err("INVALID_WORKTREE_PATH".into());}
     Ok((archive,manifest))
 }
+// Git CLI writes ../..; libgit2 writes the absolute common directory.
+// Accept only these two exact destinations, never arbitrary relative traversal.
+pub(super) fn validate_archived_commondir(root:&Path,bytes:&[u8])->Result<()> {
+    let value=std::str::from_utf8(bytes).map_err(err)?.trim();
+    if value!="../.." && Path::new(value)!=root.join(".git") {
+        return Err("WORKTREE_BACKUP_LINK_CHANGED".into());
+    }
+    Ok(())
+}
 fn restore_prune_candidate(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
     let (archive,manifest)=prune_archive(root,id)?;
     let metadata=archive.join("metadata");real_directory(&metadata)?;
@@ -36,7 +45,7 @@ fn restore_prune_candidate(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> 
     let gitdir=bounded(&metadata.join("gitdir"),8192)?;
     if Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim())!=Path::new(&manifest.path).join(".git") {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
     let common=bounded(&metadata.join("commondir"),2048)?;
-    if std::str::from_utf8(&common).map_err(err)?.trim()!="../.." {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    validate_archived_commondir(root,&common)?;
     let head=bounded(&metadata.join("HEAD"),2048)?;
     let head=std::str::from_utf8(&head).map_err(err)?.trim();
     let repo=open(root)?;
@@ -407,6 +416,32 @@ mod checkout_tests {
         assert!(session.worktrees(&receipt.snapshot.revision).unwrap().entries.is_empty());
     }
     #[test]
+    fn removed_worktree_restores_cli_and_libgit2_common_directory_formats() {
+        for relative in [false,true] {
+            let (_temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();
+            let snap=session.snapshot().unwrap();session.mutate(&snap.revision,create_action(&target)).unwrap();
+            if relative {fs::write(root.join(".git/worktrees/linked/commondir"),"../..\n").unwrap();}
+            let before=preserved(&root);let snap=session.snapshot().unwrap();
+            let preview=session.worktree_removal_preview(&snap.revision,"linked").unwrap();
+            let receipt=session.remove_worktree_archived(&snap.revision,"linked",preview.token.as_deref().unwrap()).unwrap();
+            let listing=session.worktrees(&receipt.snapshot.revision).unwrap();
+            let archive=&listing.removed_archives[0];assert!(archive.blocker.is_none(),"{:?}",archive.blocker);
+            let restored=session.mutate(&receipt.snapshot.revision,Action::RestoreRemovedWorktree{archive_id:archive.id.clone(),expected_token:archive.token.clone().unwrap()}).unwrap();
+            assert_eq!(fs::read(target.join("file")).unwrap(),b"committed\n");
+            assert_eq!(preserved(&root),before);assert!(open(&root).unwrap().find_worktree("linked").unwrap().validate().is_ok());
+            assert!(session.worktrees(&restored.revision).unwrap().removed_archives.is_empty());
+        }
+    }
+    #[test]
+    fn archived_common_directory_rejects_other_repositories_and_traversal() {
+        let (_temp,root,_target)=fixture();
+        validate_archived_commondir(&root,b"../..\n").unwrap();
+        validate_archived_commondir(&root,root.join(".git").to_str().unwrap().as_bytes()).unwrap();
+        for value in ["", "../../other", "../../../.git", "/other/.git"] {
+            assert!(validate_archived_commondir(&root,value.as_bytes()).is_err());
+        }
+    }
+    #[test]
     fn removal_refuses_changed_or_locked_checkout_after_inspection() {
         for locked in [false,true] {
             let (_temp,root,target)=fixture();let mut session=Session::new(root.clone()).unwrap();
@@ -456,6 +491,17 @@ mod checkout_tests {
         assert!(open(&root).unwrap().find_reference("refs/heads/linked").is_ok());
         // The archived metadata can be put back without losing any bytes.
         fs::rename(archive.join("metadata"),&metadata).unwrap();let snap=session.snapshot().unwrap();assert_eq!(session.worktrees(&snap.revision).unwrap().entries.len(),1);assert_eq!(metadata_digest(&metadata).unwrap(),old_digest);
+    }
+    #[test]
+    fn pruned_libgit2_registration_can_be_restored_without_recreating_checkout(){
+        let (_temp,root,target,mut session,token)=prepare_missing();let before=preserved(&root);
+        let snap=session.snapshot().unwrap();
+        let snap=session.mutate(&snap.revision,Action::PruneWorktree{name:"linked".into(),expected_metadata:token}).unwrap();
+        let listing=session.worktrees(&snap.revision).unwrap();let archive=&listing.archives[0];
+        assert!(archive.blocker.is_none(),"{:?}",archive.blocker);
+        let restored=session.mutate(&snap.revision,Action::RestorePrunedWorktree{archive_id:archive.id.clone(),expected_metadata:archive.token.clone().unwrap()}).unwrap();
+        assert!(!target.exists());assert_eq!(preserved(&root),before);
+        let listing=session.worktrees(&restored.revision).unwrap();assert_eq!(listing.entries.len(),1);assert!(listing.archives.is_empty());
     }
     #[test]
     fn prune_rejects_locks_reappearing_checkout_and_changed_metadata(){

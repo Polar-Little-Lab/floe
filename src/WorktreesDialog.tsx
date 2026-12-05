@@ -6,8 +6,9 @@ import type {WorktreeListing,SubmoduleCheckout} from './api';
 import type {Branch} from './types';
 import {X,GitBranch} from './OriginalIcons';
 import {ReferenceRow} from './ui/ReferenceRow';
-export function WorktreesDialog({onChooseParent,initialBranch,checkouts,onInspect,listing,branches,busy:parentBusy,canCreate,error,onClose,onReload,onCreate,onCopy,onTerminal,onLock,onOpen,onReveal,onPrune,onRemove,onRestorePruned,onRestoreRemoved}:{onChooseParent:()=>Promise<string|null>;initialBranch?:string;checkouts:Record<string,SubmoduleCheckout>;onInspect:(name:string)=>void;onReveal?:(name:string)=>void;listing:WorktreeListing;branches:Branch[];busy:boolean;canCreate:boolean;error:string;onClose:()=>void;onReload:()=>void;onCreate:(name:string,path:string,branch:string|null)=>void;onCopy:(path:string)=>void;onTerminal:(name:string)=>void;onLock:(name:string,locked:boolean)=>void;onOpen:(path:string)=>void;onPrune?:(name:string,token:string)=>void;onRemove?:(name:string)=>void;onRestorePruned?:(id:string,token:string)=>void;onRestoreRemoved?:(id:string,token:string)=>void}) {
+export function WorktreesDialog({onChooseParent,initialBranch,checkouts,onInspect,listing,branches,busy:parentBusy,canCreate,error,onClose,onReload,onCreate,onCopy,onTerminal,onLock,onOpen,onReveal,onPrune,onRemove,onRestorePruned,onRestoreRemoved}:{onChooseParent:()=>Promise<string|null>;initialBranch?:string;checkouts:Record<string,SubmoduleCheckout>;onInspect:(name:string)=>void;onReveal?:(name:string)=>void;listing:WorktreeListing;branches:Branch[];busy:boolean;canCreate:boolean;error:string;onClose:()=>void;onReload:()=>void;onCreate:(name:string,path:string,branch:string|null)=>Promise<boolean>;onCopy:(path:string)=>void;onTerminal:(name:string)=>void;onLock:(name:string,locked:boolean)=>void;onOpen:(path:string)=>void;onPrune?:(name:string,token:string)=>void;onRemove?:(name:string)=>void;onRestorePruned?:(id:string,token:string)=>void;onRestoreRemoved?:(id:string,token:string)=>void}) {
  const [creating,setCreating]=useState(!!initialBranch);
+ const [creationNotice,setCreationNotice]=useState('');
  const [picking,setPicking]=useState(false),[pathError,setPathError]=useState('');
  const choosing=useRef(false);
  const busy=parentBusy||picking;
@@ -46,7 +47,7 @@ export function WorktreesDialog({onChooseParent,initialBranch,checkouts,onInspec
   {!!listing.archives?.length&&<section aria-label="Pruned worktree recovery"><h3>Pruned worktree registrations</h3><p>Restore registration metadata from a prune backup. This does not recreate missing checkout files. Removed worktree checkout backups are separate.</p>{listing.archives.map(archive=><article className="worktree-entry" key={archive.id}><ReferenceRow onSelect={()=>onCopy(archive.path)} label={archive.name} icon={<GitBranch size={16}/>} title={archive.path} disabled={busy} busy={busy} menuLabel={`Recovery actions: ${archive.name}`} actions={[{label:'Restore registration',disabled:!canCreate||!archive.token||!onRestorePruned,action:()=>{if(archive.token)onRestorePruned?.(archive.id,archive.token);}},{label:'Copy original path',disabled:!archive.path,action:()=>onCopy(archive.path)}]}/><code>{archive.path}</code>{archive.blocker&&<p role="status">{archive.blocker}</p>}</article>)}</section>}
   {listing.archivesTruncated&&<p role="status">Only the first 200 recovery records are shown.</p>}
   </div>
-  <form hidden={!creating} className="worktree-create-form" onSubmit={event=>{event.preventDefault();if(ready)onCreate(cleanName,path.trim(),branch||null);}}>
+  <form hidden={!creating} className="worktree-create-form" onSubmit={event=>{event.preventDefault();if(ready){setCreationNotice('');void onCreate(cleanName,path.trim(),branch||null).then(created=>{if(created){setCreating(false);setCreationNotice(`Created worktree ${cleanName}. Select it from the list to open it.`);setName('');setPath('');setBranch('');}}).catch(error=>setPathError(String(error)));}}}>
    {!branchAvailable&&<p role="alert">The selected branch "{branch}" is no longer available. Choose another branch before creating the worktree.</p>}
    <label>Name<input autoFocus={!!initialBranch} className="wide-input" aria-label="Worktree name" aria-invalid={!!nameError} aria-describedby={nameError?'worktree-name-error':undefined} placeholder="Worktree name (letters, numbers, - or _)" maxLength={80} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>
    <label>Location<input className="wide-input" aria-label="New worktree path" placeholder="Absolute path to a new folder outside this repository" maxLength={4096} value={path} disabled={busy} onChange={e=>setPath(e.target.value)}/></label>
@@ -57,6 +58,7 @@ export function WorktreesDialog({onChooseParent,initialBranch,checkouts,onInspec
    <p>The parent folder must exist. Existing paths are not overwritten. Creation failures may leave a branch or partial folder for inspection.</p>
    <button className="primary" disabled={!ready}>Create worktree</button>
   </form>
+  {creationNotice&&<p role="status">{creationNotice}</p>}
   {error&&<p role="alert">{error}</p>}
  </section></div>;
 }
