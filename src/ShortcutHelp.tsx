@@ -4,6 +4,8 @@ export function ShortcutHelp(){
  const [query,setQuery]=useState('');const mac=typeof navigator!=='undefined'&&navigator.platform.includes('Mac');const mod=mac?'⌘':'Ctrl';const alt=mac?'Option':'Alt';
  const shortcuts=[
   {action:'New repository tab',keys:`${mod} T`,scope:'Main window; idle and no modal open'},
+  {action:'Open repository',keys:`${mod} O`,scope:'Desktop File menu; idle and no blocking dialog'},
+  {action:'Preferences',keys:`${mod} ,`,scope:'Desktop menu; preserves unsaved settings drafts'},
   {action:'Search commits',keys:`${mod} K`,scope:'Main window; no modal open'},
   {action:'Command palette',keys:`${mod} Shift P`,scope:'Main window; idle and no modal open'},
   {action:'Focus branch filter',keys:`${mod} ${alt} F`,scope:'Main window; expands the local branch group'},

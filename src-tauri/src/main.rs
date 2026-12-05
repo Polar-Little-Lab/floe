@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod desktop_menu;
 mod exclusive_rename;
 mod git_signing;
 mod signing_settings;
@@ -1979,39 +1980,6 @@ fn request_shutdown(app: &tauri::AppHandle) -> bool {
     }
     true
 }
-#[cfg(target_os = "macos")]
-fn application_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
-    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem as P, Submenu};
-    let menu = Menu::default(app)?;
-    // The default macOS Quit item calls NSApplication.terminate directly, bypassing
-    // RunEvent::ExitRequested. Keep standard menus, replace the application menu.
-    menu.remove_at(0)?;
-    let quit = MenuItem::with_id(
-        app,
-        "branchdesk.quit",
-        "Quit FLOE",
-        true,
-        Some("CmdOrCtrl+Q"),
-    )?;
-    let application = Submenu::with_items(
-        app,
-        "FLOE",
-        true,
-        &[
-            &P::about(app, Some("About FLOE"), None)?,
-            &P::separator(app)?,
-            &P::services(app, None)?,
-            &P::separator(app)?,
-            &P::hide(app, None)?,
-            &P::hide_others(app, None)?,
-            &P::show_all(app, None)?,
-            &P::separator(app)?,
-            &quit,
-        ],
-    )?;
-    menu.insert(&application, 0)?;
-    Ok(menu)
-}
 fn main() {
     if let Some(code) = network_worker::entry() {
         std::process::exit(code);
@@ -2028,9 +1996,9 @@ fn main() {
             if let Some(window) = _app.get_webview_window("main") {
                 window.open_devtools();
             }
+            _app.set_menu(desktop_menu::build(_app.handle())?)?;
             #[cfg(target_os = "macos")]
             {
-                _app.set_menu(application_menu(_app.handle())?)?;
                 macos_termination::install(_app.handle())?;
             }
             Ok(())
@@ -2038,6 +2006,8 @@ fn main() {
         .on_menu_event(|app, event| {
             if event.id().as_ref() == "branchdesk.quit" {
                 app.exit(0);
+            } else if let Some(action) = desktop_menu::action(event.id().as_ref()) {
+                let _ = app.emit_to("main", "floe://menu-action", action);
             }
         })
         .invoke_handler(tauri::generate_handler![

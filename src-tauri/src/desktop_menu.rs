@@ -1,0 +1,107 @@
+use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem as P, Submenu};
+
+const ACTIONS: &[&str] = &[
+    "new-tab",
+    "close-tab",
+    "clone",
+    "init",
+    "open",
+    "repositories",
+    "editor",
+    "terminal",
+    "reveal",
+    "preferences",
+];
+
+pub fn action(id: &str) -> Option<&str> {
+    id.strip_prefix("floe.menu.")
+        .filter(|action| ACTIONS.contains(action))
+}
+
+fn item(
+    app: &tauri::AppHandle,
+    action: &str,
+    title: &str,
+    accelerator: Option<&str>,
+) -> tauri::Result<MenuItem<tauri::Wry>> {
+    MenuItem::with_id(app, format!("floe.menu.{action}"), title, true, accelerator)
+}
+
+/// Native entry points dispatch to the same guarded frontend actions as toolbar buttons.
+/// Keep platform Edit/Window menus and the existing draft-saving quit handshake.
+pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::default(app)?;
+    let quit = MenuItem::with_id(
+        app,
+        "branchdesk.quit",
+        "Quit FLOE",
+        true,
+        Some("CmdOrCtrl+Q"),
+    )?;
+    #[cfg(target_os = "macos")]
+    {
+        menu.remove_at(0)?;
+        menu.insert(
+            &Submenu::with_items(
+                app,
+                "FLOE",
+                true,
+                &[
+                    &P::about(app, Some("About FLOE"), None)?,
+                    &P::separator(app)?,
+                    &item(app, "preferences", "Preferences…", Some("CmdOrCtrl+,"))?,
+                    &P::separator(app)?,
+                    &P::services(app, None)?,
+                    &P::separator(app)?,
+                    &P::hide(app, None)?,
+                    &P::hide_others(app, None)?,
+                    &P::show_all(app, None)?,
+                    &P::separator(app)?,
+                    &quit,
+                ],
+            )?,
+            0,
+        )?;
+    }
+    // Replace only the default File submenu, preserving standard text-edit commands.
+    let mut position = 0;
+    for (index, entry) in menu.items()?.iter().enumerate() {
+        match entry {
+            MenuItemKind::Submenu(submenu) if submenu.text()? == "File" => {
+                menu.remove_at(index)?;
+                position = index;
+                break;
+            }
+            _ => {}
+        }
+    }
+    let file = Submenu::with_items(
+        app,
+        "File",
+        true,
+        &[
+            &item(app, "new-tab", "New Tab", Some("CmdOrCtrl+T"))?,
+            // Cmd+W remains the standard Window > Close shortcut; closing a tab is separate.
+            &item(app, "close-tab", "Close Tab", None)?,
+            &P::separator(app)?,
+            &item(app, "clone", "Clone Repo…", None)?,
+            &item(app, "init", "Init Repo…", None)?,
+            &item(app, "open", "Open Repo…", Some("CmdOrCtrl+O"))?,
+            &item(app, "repositories", "Open Repo Management", None)?,
+            &P::separator(app)?,
+            &item(app, "editor", "Open Repo in External Editor", None)?,
+            &item(app, "terminal", "Open External Terminal", None)?,
+            &item(app, "reveal", "Open in File Manager", None)?,
+            #[cfg(not(target_os = "macos"))]
+            &P::separator(app)?,
+            #[cfg(not(target_os = "macos"))]
+            &item(app, "preferences", "Preferences…", Some("CmdOrCtrl+,"))?,
+            #[cfg(not(target_os = "macos"))]
+            &P::separator(app)?,
+            #[cfg(not(target_os = "macos"))]
+            &quit,
+        ],
+    )?;
+    menu.insert(&file, position)?;
+    Ok(menu)
+}

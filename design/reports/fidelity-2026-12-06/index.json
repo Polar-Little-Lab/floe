@@ -8,6 +8,10 @@
     {
       "file": "provider-review.png",
       "kind": "synthetic-component-fixture"
+    },
+    {
+      "file": "conflict-file-groups.png",
+      "kind": "synthetic-component-fixture"
     }
   ]
 }

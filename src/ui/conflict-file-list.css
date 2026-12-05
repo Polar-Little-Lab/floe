@@ -1,0 +1,16 @@
+/* live/026-merge-conflicts.jpg: unresolved and resolved file groups. */
+.conflict-file-list{margin:18px 0;border:1px solid var(--line);background:var(--panel)}
+.conflict-file-group>summary{padding:10px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)}
+.conflict-file-group+.conflict-file-group{border-top:1px solid var(--line)}
+.conflict-files-empty{font-size:12px;color:var(--muted);padding:0 12px}
+.conflict-file-row{padding:8px 12px;border-bottom:1px solid var(--line);min-width:0}.conflict-file-row:last-child{border-bottom:0}
+.conflict-file-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.conflict-file-title>button{display:flex;flex:1;justify-content:space-between;min-width:0;text-align:left;padding:4px 0}
+.conflict-file-title>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conflict-file-state{color:var(--warning-border,#d6a453)}.resolved .conflict-file-state{color:var(--green)}
+.conflict-saved-choice{display:block;margin:3px 0 5px 23px;color:var(--muted);font-size:11px}
+.conflict-file-options{margin:4px 0 0 23px;font-size:11px;color:var(--muted)}.conflict-file-options>summary{cursor:pointer;padding:4px 0}
+.conflict-file-options>p,.conflict-file-options>div,.conflict-file-options>details{color:var(--text)}
+.conflict-file-options pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.conflict-file-options textarea{display:block;width:100%;min-height:100px;margin:8px 0;padding:8px}
+.conflict-file-options button{padding:4px 8px;border:1px solid var(--line);margin:3px 6px 3px 0}
