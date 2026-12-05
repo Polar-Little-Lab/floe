@@ -419,6 +419,7 @@ mod checkout_tests {
         let snapshot=main.snapshot().unwrap();let snapshot=main.mutate(&snapshot.revision,create_action(&target)).unwrap();
         let mut linked=Session::new(target).unwrap();let linked=linked.snapshot().unwrap();
         assert!(!snapshot.linked_worktree);assert!(linked.linked_worktree);
+        assert!(snapshot.worktree_listing_available);assert!(!linked.worktree_listing_available);
         assert_eq!(snapshot.worktree_group,linked.worktree_group);
         assert_ne!(snapshot.repo_id,linked.repo_id);
         let (_other_temp,other_root,_)=fixture();let mut other=Session::new(other_root).unwrap();

@@ -85,6 +85,7 @@ mod submodule_tests {
         assert!(validate(&child).unwrap().unwrap().contains("read-only"));
         let mut session=Session::new(child.clone()).unwrap();
         let snapshot=session.snapshot().unwrap();
+        assert!(!snapshot.worktree_listing_available);assert!(!snapshot.linked_worktree);
         assert!(session.mutate(&snapshot.revision,Action::StageAll).is_err());
         config.set_str("core.worktree",root.to_str().unwrap()).unwrap();
         assert!(Layout::read(&child).is_err());

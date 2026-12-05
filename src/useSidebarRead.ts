@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Snapshot} from './types';
 
 /** Reads share App's operation gate with mutations; never retry a write here. */
@@ -20,5 +20,6 @@ export function useSidebarRead<T>(snapshot:Snapshot,enabled:boolean,busy:boolean
    catch(reason){if(mounted.current&&scope.current===key)setResult({key,value:null,error:String(reason)});}
   }).finally(()=>{pending.current=false;if(mounted.current)setSettled(value=>value+1);});
  },[key,enabled,busy,result,settled]);
- return {value:result?.key===key?result.value:null,error:result?.key===key?result.error:'',reload:()=>setRetry(value=>value+1)};
+ const reload=useCallback(()=>setRetry(value=>value+1),[]);
+ return {value:result?.key===key?result.value:null,error:result?.key===key?result.error:'',reload};
 }
