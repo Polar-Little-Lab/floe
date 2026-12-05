@@ -40,6 +40,7 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
  const saveSnoozes=async(snoozes:TaskSnooze[])=>{if(disabled||managementBusy||savingRef.current||!settings||settings.warning)throw Error('Workspace settings are not ready.');savingRef.current=true;setSaving(true);try{setSettings(await api.saveNamedWorkspaces(settings.revision,{...(settings.workspace??{groups:[],selected:null}),snoozes}));}finally{savingRef.current=false;setSaving(false);}};
  const savePins=async(pins:TaskIdentity[])=>{if(disabled||managementBusy||savingRef.current||!settings||settings.warning)throw Error('Workspace settings are not ready.');savingRef.current=true;setSaving(true);try{setSettings(await api.saveNamedWorkspaces(settings.revision,{...(settings.workspace??{groups:[],selected:null}),pins}));}finally{savingRef.current=false;setSaving(false);}};
  const reloadViews=async()=>{if(savingRef.current||managementBusy)throw Error('Workspace settings are busy.');savingRef.current=true;setSaving(true);try{setSettings(await api.loadNamedWorkspaces());}finally{savingRef.current=false;setSaving(false);}};
+ const preferencesReady=!!settings&&!settings.warning;
  const preferences:TaskPreferences={pins:settings?.workspace?.pins??[],snoozes:settings?.workspace?.snoozes??[],savePins,saveSnoozes};
  const [view,setView]=useState<TaskView|'repositories'>(()=>initialView??readGeneralPreferences().launchpadView);
  useEffect(()=>{onViewChange?.(view);},[view,onViewChange]);
@@ -57,8 +58,8 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
  const snoozedCount=new Set(preferences.snoozes.filter(entry=>snoozeActive(entry,countNow)&&(!memberships||memberships.has(entry.task.repository.toLowerCase()))).map(entry=>taskIdentityKey(entry.task))).size;
  const destinations=launchpadDestinations.filter(item=>item.id!=='repositories'||!!repositories).map(item=>{
   if(item.id==='repositories')return item;
-  const count:TaskCount|undefined=item.id==='snoozed'?(settings?{value:snoozedCount,partial:false}:undefined):item.id==='all'?combinedTaskCount(counts):counts[item.id];
-  return {...item,badge:taskCountLabel(count),badgeDescription:item.id==='snoozed'&&settings?`${snoozedCount} active saved snoozes on this device`:taskCountDescription(count)};
+  const count:TaskCount|undefined=item.id==='snoozed'?(preferencesReady?{value:snoozedCount,partial:false}:undefined):item.id==='all'?combinedTaskCount(counts):counts[item.id];
+  return {...item,badge:taskCountLabel(count),badgeDescription:item.id==='snoozed'&&preferencesReady?`${snoozedCount} active saved snoozes on this device`:taskCountDescription(count)};
  });
  const tablePreferences=useLaunchpadViewPreferences();
  const [filterHost,setFilterHost]=useState<HTMLSpanElement|null>(null),[refreshHost,setRefreshHost]=useState<HTMLSpanElement|null>(null);
@@ -74,12 +75,13 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
   <div className="workspace-management">
    <LaunchpadWorkspaces manageRequest={workspaceManageRequest} editorRequest={workspaceEditorRequest} onFilterHost={setFilterHost} compact disabled={disabled||saving} onSelection={setGroup} externalState={settings} onState={setSettings} onBusy={setManagementBusy}/>
   </div>
-  {/* LaunchpadWorkspaces owns the loading, failure and recovery messages. */}
+  {/* Workspace storage failures do not block independent personal repository actions. */}
+  {!group&&!managementBusy&&!saving&&!preferencesReady&&<p role="status" className="history-base">Workspace preferences are unavailable. Personal repository actions remain available; saved pins and snoozes are not applied until workspace settings recover.</p>}
   {group&&<WorkspaceTaskResults viewSelectionVersion={viewSelectionVersion} saveViewActionHost={saveViewActionHost} key={JSON.stringify([group.id,group.repositories.map(r=>[r.owner,r.repo])])} group={group} view={view==='repositories'?'all':view} onSelect={onSelect} onOpenPath={onOpenPath} snoozes={settings?.workspace?.snoozes??[]} onSaveSnoozes={saveSnoozes} pins={settings?.workspace?.pins??[]} onSavePins={savePins} disabled={disabled||saving||managementBusy} onViewChange={changeView} onSaveViews={saveViews} onReloadViews={reloadViews}/>}
   {!group&&wipsVisited&&<div hidden={view!=='wips'&&view!=='all'}>{openWips??<p>Open a repository to check local changes.</p>}</div>}
   {!group&&view!=='wips'&&(view==='snoozed'||preferences.pins.length>0)&&<SavedTaskPreferences kind={view==='pulls'||view==='issues'?view:'all'} preferences={preferences} mode={view==='snoozed'?'snoozes':'pins'} disabled={disabled||saving||managementBusy||!settings||!!settings.warning}/>}
-  <div hidden={!!group||view==='issues'||view==='wips'||view==='snoozed'}><LaunchpadPullRequests disabled={disabled||saving||managementBusy||!settings||!!settings.warning} preferences={preferences}/></div>
-  <div hidden={!!group||view==='pulls'||view==='wips'||view==='snoozed'}><LaunchpadIssues disabled={disabled||saving||managementBusy||!settings||!!settings.warning} preferences={preferences}/></div>
+  <div hidden={!!group||view==='issues'||view==='wips'||view==='snoozed'}><LaunchpadPullRequests disabled={disabled||saving||managementBusy} preferences={preferencesReady?preferences:undefined}/></div>
+  <div hidden={!!group||view==='pulls'||view==='wips'||view==='snoozed'}><LaunchpadIssues disabled={disabled||saving||managementBusy} preferences={preferencesReady?preferences:undefined}/></div>
   </div>
  </section></ProviderTablePreferences.Provider></TaskGroupProvider></LaunchpadSlots.Provider>;
 }
