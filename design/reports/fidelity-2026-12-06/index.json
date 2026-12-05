@@ -35,6 +35,12 @@
       "file": "preferences-tab-navigation.png",
       "kind": "actual-vite-app",
       "scope": "Settings top-tab navigation, unsaved-draft retention after cancelling navigation"
+    },
+    {
+      "file": "native-launchpad-filtered.png",
+      "kind": "installed-ci-app",
+      "sha": "b43b34ba0d6f91452832c59c32a4b7e34838ca00",
+      "scope": "Public PR list read, filter 1 of 62, local pin/unpin; no provider writes or authenticated detail acceptance"
     }
   ]
 }

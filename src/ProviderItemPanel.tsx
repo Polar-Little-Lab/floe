@@ -121,7 +121,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
   {!number&&pull&&<ProviderServiceStrip/>}
   {!number&&<p>GitHub · {repository}</p>}
   {busy&&<p role="status">Waiting for native confirmation or GitHub…</p>}
-  {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+  {message&&<p role="status">{message}</p>}{error&&<p role="alert">{providerWriteFailure(error).message}</p>}
   {stale&&!unknown&&<p role="status">Refresh this item to load current GitHub state before submitting another change. Your drafts remain until you confirm a refresh.</p>}
   {unknown&&<p role="alert">GitHub may have applied this change. Submission is disabled in this panel. Inspect the item on GitHub before starting another operation.</p>}
   {needsListRefresh.current&&<p className="history-base">Closing this panel refreshes the list from GitHub. No write is retried.</p>}

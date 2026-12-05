@@ -1,3 +1,4 @@
+import {providerWriteFailure} from './providerWriteFailure';
 import './ui/provider-review-files.css';
 import {PanelTools} from './ui/PanelTools';
 import {ChangeStats,type ChangeStatistics} from './ui/ChangeStats';
@@ -39,7 +40,7 @@ export function ProviderPullFiles({repository,number,head,base,disabled,onBusy,o
  const file=files.find(file=>file.path===selected);
  return <section className="provider-review-files" aria-label="Pull request changed files">
   <div className="provider-review-heading"><h3>Files {loaded?`(${files.length}${next!==null?'+':''})`:'changed'}</h3>{statistics&&<ChangeStats value={statistics}/>}<button disabled={disabled||busy} onClick={()=>void load(1)}>{loaded?'Reload changed files':'Load changed files'}</button></div>
-  {busy&&<p role="status">Loading changed files…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+  {busy&&<p role="status">Loading changed files…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{providerWriteFailure(error).message}</p>}
   {loaded&&<><div className="provider-review-tools"><span>{viewed.size} of {files.length} loaded files viewed</span><label><input type="checkbox" checked={onlyUnviewed} onChange={event=>setOnlyUnviewed(event.target.checked)}/>Show unviewed files only</label><PanelTools label="Review file options" floating><button disabled={disabled||busy||!viewed.size} onClick={()=>setViewed(new Set())}>Reset viewed files</button><p>Viewed marks apply to this loaded review only. They are not submitted to GitHub.</p><p>Provider patches may be incomplete. They do not modify local files.</p></PanelTools></div>
    {limited&&<p role="status">GitHub exposes at most 3,000 changed files. This list may be incomplete.</p>}
    <div className="provider-review-layout"><nav aria-label="Pull request files"><CommitFileList showStatusSummary files={visibleFiles.map(file=>({id:file.path,path:file.path,status:file.status,staged:false,unstaged:false}))} busy={disabled||busy} selected={selected??undefined} onSelect={file=>setSelected(file.id)} emptyMessage={onlyUnviewed?'All loaded files have been viewed.':'No changed files returned.'}/></nav>

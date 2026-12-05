@@ -505,3 +505,9 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Reference live/012-preferences-general.jpg retains the application tabs above Preferences. Preferences now behaves as a workspace region, leaving that tab bar usable while making covered repository controls inert. Nested confirmation dialogs still use the shared modal focus trap.
 - Actual Vite UI verified edited Default Branch → top Launchpad → Keep editing preserves the draft and restores focus to Launchpad → Discard and continue opens Launchpad. Escape while focus is in the tab bar prioritizes the settings leave guard; repository search/actions shortcuts do not open behind Preferences.
 - TODO installed-app confirmation on the final SHA; browser preview does not prove native window behavior.
+
+### 2026-12-06 native Launchpad reads and failure presentation
+- Installed b43b34b: FLOE repository returned an empty PR feed; desktop/desktop returned 62 PRs. Searching #23284 reduced the displayed count to 1 of 62 and updated tab badges. Pin then unpin persisted locally; the temporary pin was removed. No provider write was performed.
+- Public list reads work anonymously. Detailed reads currently require a credential even when the native dialog offers Anonymous; anonymous selection produced PROVIDER_AUTH_REQUIRED. No token was accessed or sent for this check. Detail/review success is still unverified.
+- Source now reuses the existing provider failure mapper in read surfaces, explaining authentication/retry instead of exposing a bare code. Loading/failed initial feeds no longer show a misleading empty-success/onboarding panel. Authentication policy is unchanged.
+- Installed b43b34b also verified Create Pull Request → type a local title → close → Keep editing retains title → close/discard returns to the same filtered list and restores focus to Create Pull Request. No branch lookup, credential use or submission occurred.

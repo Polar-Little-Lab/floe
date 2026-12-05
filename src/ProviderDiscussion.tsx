@@ -1,3 +1,4 @@
+import {providerWriteFailure} from './providerWriteFailure';
 import type {ReactNode} from 'react';
 import {PanelTools} from './ui/PanelTools';
 import {ProviderAvatar} from './ui/ProviderAvatar';
@@ -38,7 +39,7 @@ function ReplyEditor({commentId,disabled,onReply,onDirty}:{onDirty?:DraftPresenc
   <MarkdownEditor label={`Reply to comment ${commentId}`} rows={3} disabled={disabled||sending} value={body} onChange={value=>{setBody(value);setError('');setMessage('');}}/>
   <div className="setting-row"><button type="button" disabled={disabled||sending} onClick={()=>setOpen(false)}>Cancel reply</button><button disabled={disabled||sending||!body.trim()}>{sending?'Sending…':'Send reply'}</button><CopyTextButton text={body} label={`Copy reply draft for comment ${commentId}`}/></div>
  </form>:<button disabled={disabled||sending} aria-label={`Reply to thread ${commentId}`} onClick={()=>setOpen(true)}>{body?'Continue reply':'Reply'}</button>}
- {error&&<p role="alert">{error} Your reply draft is retained.</p>}{message&&<p role="status">{message}</p>}</div>;
+ {error&&<p role="alert">{providerWriteFailure(error).message} Your reply draft is retained.</p>}{message&&<p role="status">{message}</p>}</div>;
 }
 
 function DiscussionFeed({kind,...props}:Props&{kind:'reviews'|'comments'}){
@@ -68,7 +69,7 @@ function DiscussionFeed({kind,...props}:Props&{kind:'reviews'|'comments'}){
  return <section aria-label={`Pull request ${name}`}>
   {pendingPage!==null&&<DiscardDraftDialog onCancel={()=>setPendingPage(null)} onDiscard={()=>{const page=pendingPage;setPendingPage(null);void load(page,true);}}/>}
   <div className="provider-discussion-heading"><h4>{kind==='reviews'?'Reviews':'Code comments'}</h4><button disabled={disabled||busy} onClick={()=>requestLoad(1)}>{loaded?`Refresh ${name}`:`Load ${name}`}</button></div>
-  {busy&&<p role="status">Loading {name}…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+  {busy&&<p role="status">Loading {name}…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{providerWriteFailure(error).message}</p>}
   {loaded&&<><p className="history-base">{entries.length} {name} loaded{next!==null?' · more available':''}. Refresh to see edits and new comments.</p>
    {!entries.length&&<p>No {name} returned.</p>}
    {limited&&<p role="status">This app displays up to 3,000 {name}. Additional entries may exist on GitHub.</p>}

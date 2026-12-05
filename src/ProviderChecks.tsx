@@ -1,3 +1,4 @@
+import {providerWriteFailure} from './providerWriteFailure';
 import {useInitialVisibleRead} from './useInitialVisibleRead';
 import {useRef,useState} from 'react';
 import {api} from './api';
@@ -25,7 +26,7 @@ function CheckFeed({kind,onLoaded,...props}:Props&{kind:CheckKind;onLoaded?:()=>
  useInitialVisibleRead(active,disabled||data!==null,()=>load(1));
  return <section aria-label={`Pull request ${name}`}>
   <div className="provider-discussion-heading"><h4>{kind==='checkRuns'?'Checks':'Commit statuses'}</h4><button disabled={disabled||busy} onClick={()=>void load(1)}>{data?`Refresh ${name}`:`Load ${name}`}</button></div>
-  {busy&&<p role="status">Loading {name}…</p>}{error&&<p role="alert">{error}{data?' Previously loaded results remain below.':''}</p>}{message&&<p role="status">{message}</p>}
+  {busy&&<p role="status">Loading {name}…</p>}{error&&<p role="alert">{providerWriteFailure(error).message}{data?' Previously loaded results remain below.':''}</p>}{message&&<p role="status">{message}</p>}
   {!data&&!busy&&<p className="history-base">Not loaded.</p>}
   {data&&<><p className="history-base">Last loaded at {observed} · {data.entries.length} of {data.totalCount} {name}.</p>
    {data.combinedState!==null&&<p>Last loaded combined commit status: {data.combinedState}. This does not include check runs.</p>}

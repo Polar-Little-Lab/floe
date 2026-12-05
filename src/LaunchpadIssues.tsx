@@ -1,3 +1,4 @@
+import {providerWriteFailure} from './providerWriteFailure';
 import {TaskQuickActions} from './ui/TaskQuickActions';
 import {useReportTaskCount} from './ui/LaunchpadCounts';
 import {ProviderItemStatus} from './ui/ProviderItemStatus';
@@ -44,14 +45,14 @@ export function LaunchpadIssues({disabled=false,preferences}:{disabled?:boolean;
   {panel&&<ProviderItemPanel registerNavigationGuard={registerNavigationGuard} repository={panel.repository} number={panel.number} pull={false} onClose={refresh=>{const repository=panel.repository;setPanel(null);if(refresh)void feed.current?.load(repository);}}/>}
   {state.loading&&<p role="status">Loading issues…</p>}
   {preferenceState.error&&<p role="alert">{preferenceState.error} Reload workspaces before retrying.</p>}
-  {state.error&&<p role="alert">{state.error}</p>}
+  {state.error&&<p role="alert">{providerWriteFailure(state.error).message}</p>}
   <ProviderFilterBar scope="issues" label="Issues" query={query} onQuery={setQuery} onRefresh={()=>void feed.current?.load(state.repository)} onReset={()=>{setQuery('');setAssignee(null);setLabel(null);setMilestone(null);}} active={!!query||assignee!==null||label!==null||milestone!==null} disabled={disabled||state.loading} loaded={state.loaded} summary={state.loaded?`${state.repository} · ${visible.length} of ${state.items.length} loaded${state.nextPage!==null?' · more available':''}`:undefined}>
     {select('assignee',assignee,setAssignee,assignees.map(value=>({value,title:value})))}
     {select('label',label,setLabel,labels.map(value=>({value,title:value})))}
     {select('milestone',milestone,setMilestone,milestones.map(m=>({value:m.number,title:`${m.title} (#${m.number})`})))}
   </ProviderFilterBar>
   <TaskGroup id={`single:issues:${state.repository}`} title={state.repository?`${state.repository} · Issues`:'Issues'} count={visible.length} warning={!!state.error}>
-  {!visible.length&&<ProviderTable label="Issues" rows={[]} emptyPanel empty={<ProviderFeedEmpty kind="issues" loaded={state.loaded} hasItems={state.items.length>0} hasMore={state.nextPage!==null}/>}/> }
+  {!visible.length&&<ProviderTable label="Issues" rows={[]} emptyPanel empty={<ProviderFeedEmpty loading={state.loading} failed={!!state.error} kind="issues" loaded={state.loaded} hasItems={state.items.length>0} hasMore={state.nextPage!==null}/>}/> }
   {visible.length>0&&<ProviderTable label="Issues" rows={visible.map(item=>({id:item.id,pin:preferences?<TaskQuickActions pinned={preferenceState.pinned.has(taskIdentityKey(taskIdentity(state.repository,'issues',item.id)))} disabled={disabled||state.loading} onPin={()=>void preferenceState.change(taskIdentity(state.repository,'issues',item.id),preferenceState.pinned.has(taskIdentityKey(taskIdentity(state.repository,'issues',item.id)))?'unpin':'pin')} onSnooze={hours=>void preferenceState.change(taskIdentity(state.repository,'issues',item.id),hours??'unsnooze')}/>:undefined,updatedAt:item.updatedAt,selected:panel?.number===item.number&&panel.repository.toLowerCase()===state.repository.toLowerCase(),onOpen:disabled||state.loading?undefined:()=>requestPanel({repository:state.repository,number:item.number}),status:<ProviderItemStatus pull={false}/>,item:<ProviderItemSummary number={item.number} title={item.title} labels={item.labels} milestone={item.milestone} disabled={disabled||state.loading} onOpen={()=>requestPanel({repository:state.repository,number:item.number})}/>,author:<ProviderPeople names={item.author?[item.author]:null}/>,collaborators:<ProviderPeople names={item.assignees}/>,repository:<ProviderRepositorySummary repository={state.repository}/>,actions:<ProviderItemActions pull={false} disabled={disabled||state.loading} onOpen={()=>requestPanel({repository:state.repository,number:item.number})}>{preferences&&<TaskPreferenceControls task={taskIdentity(state.repository,'issues',item.id)} pinned={preferenceState.pinned.has(taskIdentityKey(taskIdentity(state.repository,'issues',item.id)))} disabled={disabled||state.loading} change={preferenceState.change}/>}<CopyTextButton text={item.url} label={`Copy issue #${item.number} URL`} disabled={disabled||state.loading}/></ProviderItemActions>}))}/>}
   {state.nextPage!==null&&<button disabled={disabled||state.loading} onClick={()=>void feed.current?.load(state.repository,true)}>Load more issues</button>}
   </TaskGroup>

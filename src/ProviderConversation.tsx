@@ -1,3 +1,4 @@
+import {providerWriteFailure} from './providerWriteFailure';
 import {useDraftPresence,type DraftPresence} from './useDraftPresence';
 import {MarkdownEditor} from './ui/MarkdownEditor';
 import {CopyTextButton} from './CopyTextButton';
@@ -35,7 +36,7 @@ export function ProviderConversation({repository,number,pull,disabled,onBusy,onS
  };
  return <section aria-label="General conversation comments">
   <div className="provider-discussion-heading"><h3>Conversation</h3><button disabled={locked||!!editing} onClick={()=>void load(1)}>{loaded?'Refresh comments':'Load comments'}</button></div>
-  {busy&&<p role="status">Loading conversation…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}{loaded?' Previous comments are retained.':''}</p>}
+  {busy&&<p role="status">Loading conversation…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{providerWriteFailure(error).message}{loaded?' Previous comments are retained.':''}</p>}
   {!loaded&&!busy&&<p className="history-base">Load general comments on this {pull?'pull request':'issue'}.</p>}{loaded&&!entries.length&&<p>No conversation comments returned.</p>}
   {entries.map(entry=><div key={entry.id}><ProviderCommentCard entry={entry} actions={<><button disabled={locked||!!editing} onClick={()=>setEditing({id:entry.id,previous:entry.body,body:entry.body})}>Edit comment</button><button disabled={locked||!!editing} onClick={()=>void remove(entry)}>Delete comment…</button></>}/>{editing?.id===entry.id?<form onSubmit={event=>{event.preventDefault();void submit(true);}}><MarkdownEditor label={`Edit comment ${entry.id}`} value={editing.body} onChange={body=>setEditing({...editing,body})} disabled={locked} rows={4}/><div className="setting-row"><button className="primary" disabled={locked||!editing.body.trim()||editing.body===editing.previous}>Save comment</button><button type="button" disabled={locked} onClick={()=>setEditing(null)}>Cancel edit</button><CopyTextButton text={editing.body} label="Copy edited comment"/></div><p className="history-base">GitHub checks edit permissions. The current remote body is checked before replacement.</p></form>:null}</div>)}
   {limited&&<p role="status">Display limit of 3,000 comments reached. More may exist on GitHub.</p>}{next!==null&&<button disabled={locked||needsReload||!!editing} onClick={()=>void load(next)}>Load more comments</button>}
