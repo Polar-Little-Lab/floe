@@ -1,3 +1,4 @@
+import {RepositoryOperationPanel} from './ui/RepositoryOperationPanel';
 import {ConflictFileList} from './ui/ConflictFileList';
 import {ConflictEditor} from './ConflictEditor';
 import {useIdentityFields} from './useIdentityFields';
@@ -18,7 +19,7 @@ export function ReplayPreviewDialog({initialKind='cherryPick',defaultIdentity,co
  const {author,email,setAuthor,setEmail}=useIdentityFields(defaultIdentity);
  const needsParent=commit.parents.length>1;
  const resolutionsReady=!!draft&&typeof plan?.resolvedEmpty==='boolean';
- return <div className="modal-backdrop"><section className="modal merge-preview replay-preview" role="dialog" aria-modal="true" aria-label="Cherry-pick / Revert preview">
+ return <RepositoryOperationPanel className="replay-preview" label="Cherry-pick / Revert preview">
   <div className="modal-header"><h2>Cherry-pick / Revert preview</h2><button autoFocus disabled={busy} aria-label="Close replay preview" data-modal-close onClick={onClose}><X size={18}/></button></div>
   <p>{commit.summary}</p><p className="history-base">{commit.oid}</p>
   <form className="replay-options" onSubmit={e=>{e.preventDefault();if(!busy&&(!needsParent||parent))onPreview(kind,needsParent?Number(parent):null);}}>
@@ -41,5 +42,5 @@ export function ReplayPreviewDialog({initialKind='cherryPick',defaultIdentity,co
   {error&&<p role="alert">{error}</p>}
   {plan&&<><h3>{resolutionsReady?'Saved conflict resolutions':plan.conflicts.length?'Conflicts':plan.empty?'No changes':'Changes ready to preview'}</h3><p className="history-base">HEAD {plan.head.slice(0,12)} · Parent {plan.parent?.slice(0,12)??'Empty tree'}</p>{plan.blockers.filter(b=>!(resolutionsReady&&b==='CONFLICTS')).map((b,i)=><p className="readonly-note" key={i}>{blockers[b]??b}</p>)}{plan.conflicts.length>0&&<ConflictFileList busy={busy} items={plan.conflicts.map((c,i)=>{const file=c.ours??c.theirs??c.ancestor;return {id:file?.id??String(i),path:file?.path??'Unknown file',resolution:file?draft?.resolutions[file.id]:undefined,onOpen:onReadVersion?()=>setEditorIndex(i):undefined,details:<>{(['ancestor','ours','theirs'] as const).map(side=><p key={side}><strong>{side==='ancestor'?'Base':side==='ours'?'Current':'Incoming'}: </strong>{c[side]?`${c[side]!.path} · ${c[side]!.oid.slice(0,12)}`:'Absent'}{c[side]&&onRead&&<button disabled={busy} onClick={()=>onRead(c[side]!.id,i,side,kind,needsParent?Number(parent):null)}>Read {side==='ancestor'?'Base':side==='ours'?'Current':'Incoming'}</button>}</p>)}{draft&&onResolve&&file&&<ResolutionEditor value={draft.resolutions[file.id]} busy={busy} onSave={resolution=>onResolve(file.id,resolution)}/>}</>};})}/>}{content&&<section aria-label="Replay conflict version content"><h3>{content.path}</h3><FileContentView content={content}/></section>}{plan.conflicts.length===0?<DiffView diff={plan.diff} busy={false}/>:<p role="status">{plan.resolvedEmpty?'현재 HEAD와 같은 해결 결과입니다. Skip으로 커밋 없이 마칠 수 있습니다.':'충돌 파일은 위에서 해결 내용을 확인하세요. 저장한 내용은 Continue에서 적용됩니다.'}</p>}</>}
  {editorIndex!==null&&plan?.conflicts[editorIndex]&&onReadVersion&&<ConflictEditor conflict={plan.conflicts[editorIndex]} currentLabel="Current HEAD" incomingLabel={`${kind==='revert'?'Revert':'Cherry-pick'} ${commit.oid.slice(0,7)}`} value={draft?.resolutions[(plan.conflicts[editorIndex].ours??plan.conflicts[editorIndex].theirs??plan.conflicts[editorIndex].ancestor)!.id]} busy={busy} onRead={(id,side)=>onReadVersion(id,editorIndex,side,kind,needsParent?Number(parent):null)} onSave={draft&&onResolve?resolution=>onResolve((plan.conflicts[editorIndex].ours??plan.conflicts[editorIndex].theirs??plan.conflicts[editorIndex].ancestor)!.id,resolution):undefined} onClose={()=>setEditorIndex(null)}/>}
- </section></div>;
+ </RepositoryOperationPanel>;
 }

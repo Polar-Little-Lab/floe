@@ -20,7 +20,7 @@ const messages:Record<string,string>={
  PROVIDER_UNAVAILABLE:'GitHub is temporarily unavailable. Retry later.',
  PROVIDER_REDIRECT_REFUSED:'GitHub redirected this request. Check the repository name; redirected destinations are not followed automatically.',
  PROVIDER_READ_FAILED:'Could not read this GitHub item. Check the repository and connection, then retry.',
- PROVIDER_AUTH_REQUIRED:'This operation requires GitHub authentication. Retry and choose a token or saved login for this repository in the native authentication dialog.',
+ PROVIDER_AUTH_REQUIRED:'This operation requires GitHub authentication. Anonymous access is not supported for this action. Retry with a token or saved login if offered by the native dialog.',
  PROVIDER_ACCESS_OR_RATE_LIMIT:'GitHub denied access or rate-limited this request. Check permissions and rate limits before retrying.',
  PROVIDER_NOT_FOUND_OR_PRIVATE:'The item was not found or the credential cannot access this private repository.',
  PROVIDER_WRITE_OUTCOME_UNKNOWN:'The change may have reached GitHub, but its outcome could not be confirmed. Inspect the item before starting another operation.',

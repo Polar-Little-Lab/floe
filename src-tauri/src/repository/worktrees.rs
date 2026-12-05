@@ -26,11 +26,29 @@ fn prune_archive(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> {
     if !Path::new(&manifest.path).is_absolute(){return Err("INVALID_WORKTREE_PATH".into());}
     Ok((archive,manifest))
 }
+// Compare archived links without resolving missing destinations. On Windows,
+// libgit2 writes ordinary drive paths while canonicalize adds a verbatim prefix.
+// Only that prefix spelling may differ; components must still match exactly.
+pub(super) fn archived_path_matches(actual:&Path,expected:&Path)->bool {
+    #[cfg(windows)] {
+        use std::path::Prefix;
+        let mut left=actual.components();let mut right=expected.components();
+        let drive=|part:Option<Component<'_>>|match part {
+            Some(Component::Prefix(prefix))=>match prefix.kind(){Prefix::Disk(d)|Prefix::VerbatimDisk(d)=>Some(d.to_ascii_uppercase()),_=>None},
+            _=>None,
+        };
+        let a=drive(left.next());let b=drive(right.next());
+        if a.is_some()&&a==b {
+            return left.eq(right);
+        }
+    }
+    actual==expected
+}
 // Git CLI writes ../..; libgit2 writes the absolute common directory.
 // Accept only these two exact destinations, never arbitrary relative traversal.
 pub(super) fn validate_archived_commondir(root:&Path,bytes:&[u8])->Result<()> {
     let value=std::str::from_utf8(bytes).map_err(err)?.trim();
-    if value!="../.." && Path::new(value)!=root.join(".git") {
+    if value!="../.." && !archived_path_matches(Path::new(value),&root.join(".git")) {
         return Err("WORKTREE_BACKUP_LINK_CHANGED".into());
     }
     Ok(())
@@ -43,7 +61,7 @@ fn restore_prune_candidate(root:&Path,id:&str)->Result<(PathBuf,PruneManifest)> 
     // Restore only registration for a still-missing checkout; never adopt arbitrary files.
     absent(Path::new(&manifest.path))?;
     let gitdir=bounded(&metadata.join("gitdir"),8192)?;
-    if Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim())!=Path::new(&manifest.path).join(".git") {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    if !archived_path_matches(Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim()),&Path::new(&manifest.path).join(".git")) {return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
     let common=bounded(&metadata.join("commondir"),2048)?;
     validate_archived_commondir(root,&common)?;
     let head=bounded(&metadata.join("HEAD"),2048)?;
@@ -430,6 +448,16 @@ mod checkout_tests {
             assert_eq!(fs::read(target.join("file")).unwrap(),b"committed\n");
             assert_eq!(preserved(&root),before);assert!(open(&root).unwrap().find_worktree("linked").unwrap().validate().is_ok());
             assert!(session.worktrees(&restored.revision).unwrap().removed_archives.is_empty());
+        }
+    }
+    #[cfg(windows)]
+    #[test]
+    fn archived_links_accept_only_equivalent_drive_prefixes(){
+        let canonical=Path::new(r"\\?\C:\fixture\repository\.git");
+        assert!(archived_path_matches(Path::new("C:/fixture/repository/.git/"),canonical));
+        assert!(archived_path_matches(Path::new(r"c:\fixture\repository\.git"),canonical));
+        for other in ["D:/fixture/repository/.git","C:/fixture/other/.git","C:/fixture/repository/../repository/.git",r"\\server\fixture\repository\.git"] {
+            assert!(!archived_path_matches(Path::new(other),canonical));
         }
     }
     #[test]

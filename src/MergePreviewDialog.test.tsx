@@ -61,3 +61,11 @@ test('conflict resolution starts only when native preview explicitly permits dra
  expect(render(plan,true)).toContain('<button disabled="">Start conflict resolution</button>');
  expect(render({...plan,canStartResolution:undefined})).toContain('<button disabled="">Start conflict resolution</button>');
 });
+
+test('conflict preview does not present unresolved index entries as deleted files',()=>{
+ const plan:MergePlan={revision:'r',currentBranch:'main',targetBranch:'topic',headOid:'1',targetOid:'2',baseOid:'3',kind:'conflicts',blockers:[],files:[{id:'f',path:'file.txt',status:'deleted',staged:false,unstaged:false}],conflicts:[{ancestor:null,ours:{id:'f',path:'file.txt',oid:'aaaaaaa'},theirs:null}],diff:{text:'deleted file mode 100644',truncated:false}};
+ const html=renderToStaticMarkup(<MergePreviewDialog plan={plan} onClose={()=>{}}/>);
+ expect(html).toContain('repository-operation-panel');expect(html).toContain('Other changed files (0)');
+ expect(html).not.toContain('deleted file mode');expect(html).not.toContain('deleted ·');
+ expect(html).toContain('Conflicted Files (1)');
+});

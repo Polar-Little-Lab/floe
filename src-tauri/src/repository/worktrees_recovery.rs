@@ -48,9 +48,9 @@ fn ready(root:&Path,c:&Candidate)->Result<()> {
     real_directory(metadata.parent().ok_or("INVALID_WORKTREE_LINK")?)?;
     let marker=bounded(&c.checkout_backup.join("checkout/.git"),8192)?;
     let marker=std::str::from_utf8(&marker).map_err(err)?.trim().strip_prefix("gitdir: ").ok_or("WORKTREE_BACKUP_LINK_CHANGED")?;
-    if Path::new(marker)!=metadata{return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    if !archived_path_matches(Path::new(marker),&metadata){return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
     let gitdir=bounded(&c.metadata_backup.join("metadata/gitdir"),8192)?;
-    if Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim())!=target.join(".git"){return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
+    if !archived_path_matches(Path::new(std::str::from_utf8(&gitdir).map_err(err)?.trim()),&target.join(".git")){return Err("WORKTREE_BACKUP_LINK_CHANGED".into());}
     let common=bounded(&c.metadata_backup.join("metadata/commondir"),2048)?;
     validate_archived_commondir(root,&common)?;
     let head=bounded(&c.metadata_backup.join("metadata/HEAD"),2048)?;

@@ -1,0 +1,17 @@
+/* Reference: live/026-merge-conflicts.jpg. Preserve repository graph context. */
+.repository-operation-layer{position:fixed;inset:92px 0 24px;z-index:70;pointer-events:none;display:flex;justify-content:flex-end}
+.repository-operation-panel.modal{pointer-events:auto;position:relative;width:440px;max-width:48vw;height:100%;max-height:none;margin:0;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--panel);padding:16px;overflow:auto;box-shadow:-4px 0 12px #0002}
+.repository-operation-panel .modal-header{position:sticky;top:-16px;background:var(--panel);z-index:1;margin:-16px -16px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.repository-operation-panel .modal-header h2{font-size:16px;font-weight:600}
+.repository-operation-panel.modal>p{margin:8px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.repository-operation-panel.modal>h3{font-size:14px;margin:10px 0}
+.repository-operation-panel.modal>form{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.repository-operation-panel.modal>form label{display:block;margin:10px 0}
+.repository-operation-panel.modal>form input:not([type=checkbox]),.repository-operation-panel.modal>form textarea,.repository-operation-panel.modal>form select{display:block;width:100%;padding:7px 9px;margin-top:6px}
+.repository-operation-panel.modal>form textarea{min-height:64px;resize:vertical}
+.repository-operation-panel.modal>form button[type=submit]{width:100%;padding:10px;border:1px solid var(--green);color:var(--green);margin-top:10px}
+.repository-operation-panel .conflict-file-list{margin:16px -6px}
+@media(max-width:950px){.repository-operation-panel.modal{max-width:65vw;width:440px}}
+@media(max-width:650px){.repository-operation-panel.modal{max-width:100%;width:100%}}
+
+.repository-operation-panel .operation-context{color:var(--muted);margin:10px 0}.repository-operation-panel .operation-context p{margin:8px 0;font-size:12px}

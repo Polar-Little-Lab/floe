@@ -41,6 +41,17 @@
       "kind": "installed-ci-app",
       "sha": "b43b34ba0d6f91452832c59c32a4b7e34838ca00",
       "scope": "Public PR list read, filter 1 of 62, local pin/unpin; no provider writes or authenticated detail acceptance"
+    },
+    {
+      "file": "native-worktree-removal-fixed.png",
+      "kind": "installed-ci-app",
+      "sha": "09bf3f4160e1c95dd261d58e53e12a6b19306e9c",
+      "scope": "Removal preview above manager; prior backup restored successfully"
+    },
+    {
+      "file": "repository-conflict-side-panel.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "Shared repository operation side panel and nested conflict editor navigation"
     }
   ]
 }
