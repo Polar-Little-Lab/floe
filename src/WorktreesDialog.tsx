@@ -1,5 +1,4 @@
 import './ui/worktree-manager.css';
-import {api} from './api';
 import {FilterSelect} from './ui/FilterSelect';
 import {referenceMatcher} from './referenceFilter';
 import {useRef,useState} from 'react';
@@ -7,7 +6,7 @@ import type {WorktreeListing,SubmoduleCheckout} from './api';
 import type {Branch} from './types';
 import {X,GitBranch} from './OriginalIcons';
 import {ReferenceRow} from './ui/ReferenceRow';
-export function WorktreesDialog({initialBranch,checkouts,onInspect,listing,branches,busy:parentBusy,canCreate,error,onClose,onReload,onCreate,onCopy,onTerminal,onLock,onOpen,onReveal,onPrune,onRemove,onRestorePruned,onRestoreRemoved}:{initialBranch?:string;checkouts:Record<string,SubmoduleCheckout>;onInspect:(name:string)=>void;onReveal?:(name:string)=>void;listing:WorktreeListing;branches:Branch[];busy:boolean;canCreate:boolean;error:string;onClose:()=>void;onReload:()=>void;onCreate:(name:string,path:string,branch:string|null)=>void;onCopy:(path:string)=>void;onTerminal:(name:string)=>void;onLock:(name:string,locked:boolean)=>void;onOpen:(path:string)=>void;onPrune?:(name:string,token:string)=>void;onRemove?:(name:string)=>void;onRestorePruned?:(id:string,token:string)=>void;onRestoreRemoved?:(id:string,token:string)=>void}) {
+export function WorktreesDialog({onChooseParent,initialBranch,checkouts,onInspect,listing,branches,busy:parentBusy,canCreate,error,onClose,onReload,onCreate,onCopy,onTerminal,onLock,onOpen,onReveal,onPrune,onRemove,onRestorePruned,onRestoreRemoved}:{onChooseParent:()=>Promise<string|null>;initialBranch?:string;checkouts:Record<string,SubmoduleCheckout>;onInspect:(name:string)=>void;onReveal?:(name:string)=>void;listing:WorktreeListing;branches:Branch[];busy:boolean;canCreate:boolean;error:string;onClose:()=>void;onReload:()=>void;onCreate:(name:string,path:string,branch:string|null)=>void;onCopy:(path:string)=>void;onTerminal:(name:string)=>void;onLock:(name:string,locked:boolean)=>void;onOpen:(path:string)=>void;onPrune?:(name:string,token:string)=>void;onRemove?:(name:string)=>void;onRestorePruned?:(id:string,token:string)=>void;onRestoreRemoved?:(id:string,token:string)=>void}) {
  const [creating,setCreating]=useState(!!initialBranch);
  const [picking,setPicking]=useState(false),[pathError,setPathError]=useState('');
  const choosing=useRef(false);
@@ -20,7 +19,7 @@ export function WorktreesDialog({initialBranch,checkouts,onInspect,listing,branc
  const branchAvailable=!branch||available.some(value=>value.name===branch);
  const cleanName=name.trim();
  const nameError=!cleanName?'':! /^(?!-)[A-Za-z0-9_-]{1,80}$/.test(cleanName)?'Use up to 80 letters, numbers, hyphens or underscores; do not start with a hyphen.':listing.entries.some(entry=>entry.name===cleanName)?'A worktree with this name already exists.':!branch&&branches.some(entry=>entry.name===cleanName)?'A branch with this name exists. Select that branch or choose a different worktree name.':'';
- const browse=async()=>{if(busy||choosing.current||!cleanName||nameError)return;choosing.current=true;setPicking(true);setPathError('');try{const parent=await api.chooseWorktreeParent();if(parent){const separator=!parent.startsWith('/')&&parent.includes('\\')?'\\':'/';setPath(parent.replace(/[\\/]+$/,'')+separator+cleanName);}}catch(error){setPathError(String(error));}finally{choosing.current=false;setPicking(false);}};
+ const browse=async()=>{if(busy||choosing.current||!cleanName||nameError)return;choosing.current=true;setPicking(true);setPathError('');try{const parent=await onChooseParent();if(parent){const separator=!parent.startsWith('/')&&parent.includes('\\')?'\\':'/';setPath(parent.replace(/[\\/]+$/,'')+separator+cleanName);}}catch(error){setPathError(String(error));}finally{choosing.current=false;setPicking(false);}};
  const ready=canCreate&&!busy&&branchAvailable&&!!cleanName&&!nameError&&!!path.trim();
 
  return <div className="modal-backdrop"><section className={`modal worktrees-dialog worktree-manager ${creating?'is-creating':''}`} role="dialog" aria-modal="true" aria-label="Worktrees">

@@ -14,3 +14,5 @@ Native File-menu reference was read through the installed GitKraken 12.7 accessi
 Temporary fixture source/pages removed. Distribution resources exclude this directory.
 
 - `clone-destination.png`: real Clone component with synthetic parent-folder callback; no native clone. Reference: live/028-clone-dialog.jpg. URL suggestion → Browse → full destination → submit payload observed.
+
+- `support-navigation.png`: actual Vite app Support destination and release URL copy success. This is FLOE-specific support content, not a claim to reproduce GitKraken support.

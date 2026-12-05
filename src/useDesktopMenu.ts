@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 import {listen} from '@tauri-apps/api/event';
-export const desktopMenuActions=['new-tab','close-tab','clone','init','open','repositories','editor','terminal','reveal','preferences','sidebar'] as const;
+export const desktopMenuActions=['new-tab','close-tab','clone','init','open','repositories','editor','terminal','reveal','preferences','sidebar','support','shortcuts'] as const;
 export type DesktopMenuAction=typeof desktopMenuActions[number];
 export function useDesktopMenu(enabled:boolean,onAction:(action:DesktopMenuAction)=>void,onError:(message:string)=>void){
  const latest=useRef({onAction,onError});latest.current={onAction,onError};

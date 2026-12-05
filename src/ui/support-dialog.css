@@ -1,0 +1,7 @@
+.support-dialog{width:min(620px,90vw)}
+.support-destinations{margin:20px 0}
+.support-destinations section{margin-bottom:18px}
+.support-destinations h3{font-size:13px;font-weight:600;margin:0 0 6px}
+.support-destinations input{flex:1;min-width:0;font-size:12px;padding:8px;user-select:text}
+.support-destinations button{white-space:nowrap}
+.support-dialog>button{display:flex;align-items:center;gap:6px}

@@ -16,6 +16,10 @@
     {
       "file": "clone-destination.png",
       "kind": "synthetic-component-fixture"
+    },
+    {
+      "file": "support-navigation.png",
+      "kind": "actual-vite-app"
     }
   ]
 }

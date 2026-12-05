@@ -12,6 +12,8 @@ const ACTIONS: &[&str] = &[
     "reveal",
     "preferences",
     "sidebar",
+    "support",
+    "shortcuts",
 ];
 
 pub fn action(id: &str) -> Option<&str> {
@@ -126,6 +128,19 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             )?,
             2,
         )?;
+    }
+    for entry in menu.items()? {
+        match entry {
+            MenuItemKind::Submenu(submenu) if submenu.text()? == "Help" => {
+                if !submenu.items()?.is_empty() {
+                    submenu.append(&P::separator(app)?)?;
+                }
+                submenu.append(&item(app, "shortcuts", "Keyboard Shortcuts", None)?)?;
+                submenu.append(&item(app, "support", "FLOE Support", None)?)?;
+                break;
+            }
+            _ => {}
+        }
     }
     Ok(menu)
 }
