@@ -1997,10 +1997,6 @@ fn main() {
         .manage(Mutex::new(None::<String>))
         .plugin(tauri_plugin_dialog::init())
         .setup(|_app| {
-            #[cfg(feature = "developer-test")]
-            if let Some(window) = _app.get_webview_window("main") {
-                window.open_devtools();
-            }
             _app.set_menu(desktop_menu::build(_app.handle())?)?;
             #[cfg(target_os = "macos")]
             {
@@ -2009,6 +2005,17 @@ fn main() {
             Ok(())
         })
         .on_menu_event(|app, event| {
+            #[cfg(feature = "developer-test")]
+            if event.id().as_ref() == "floe.developer-tools" {
+                if let Some(window) = app.get_webview_window("main") {
+                    if window.is_devtools_open() {
+                        window.close_devtools();
+                    } else {
+                        window.open_devtools();
+                    }
+                }
+                return;
+            }
             if event.id().as_ref() == "branchdesk.quit" {
                 app.exit(0);
             } else if let Some(action) = desktop_menu::action(event.id().as_ref()) {

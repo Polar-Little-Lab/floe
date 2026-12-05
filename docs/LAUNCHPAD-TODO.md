@@ -542,3 +542,7 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Synthetic fixture verified exact Worktree path callback, no duplicate checkout row for its branch, invalid row disabled, manager callback, ordinary branch checkout, and trigger focus return. Repository tab Arrow/End navigation was also checked without automatic activation. Fixture removed; native picker → approval → saved-draft tab switch remains TODO.
 
 - Follow-up: picker re-opening invalidates its prior listing; Retry restores the search-field focus before replacing the error controls. A synthetic hook fixture verified failed lookup → retry/read 2 → Escape → reopen/read 3, without a retry loop. Native snapshots now explicitly report whether Worktree listing is supported; linked checkouts and absorbed submodules show main-checkout guidance instead of attempting unsupported metadata reads. Added capability assertions to native fixture tests for CI.
+
+### 2026-12-06 developer preview startup
+- Installed developer-test builds opened Web Inspector on every launch, covering the app until manually dismissed. Developer-test now keeps it closed on launch and adds Help → Toggle Developer Tools (Cmd+Option+I on macOS, Ctrl+Shift+I on Windows). Production builds do not gain the developer menu or devtools feature. Updated developer-test instructions.
+- No local native build; both normal and developer-feature compilation are delegated to CI. Installed startup/toggle/shortcut acceptance remains TODO while the Mac is locked.

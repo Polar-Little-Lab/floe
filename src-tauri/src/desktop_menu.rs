@@ -137,6 +137,17 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 }
                 submenu.append(&item(app, "shortcuts", "Keyboard Shortcuts", None)?)?;
                 submenu.append(&item(app, "support", "FLOE Support", None)?)?;
+                #[cfg(feature = "developer-test")]
+                {
+                    #[cfg(target_os = "macos")]
+                    let shortcut = "CmdOrCtrl+Alt+I";
+                    #[cfg(not(target_os = "macos"))]
+                    let shortcut = "CmdOrCtrl+Shift+I";
+                    submenu.append(&P::separator(app)?)?;
+                    submenu.append(&MenuItem::with_id(
+                        app, "floe.developer-tools", "Toggle Developer Tools", true, Some(shortcut),
+                    )?)?;
+                }
                 break;
             }
             _ => {}

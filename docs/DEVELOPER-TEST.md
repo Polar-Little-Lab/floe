@@ -8,7 +8,7 @@ Download the matching package from the `v0.1.0-devtest.*` GitHub release. CI pub
 
 ## Developer settings
 
-This is a release build with the `developer-test` Cargo feature. Web Inspector opens automatically at launch; restart the app to reopen it after closing. Normal previews do not enable this feature. CSP, IPC origin restrictions, native credential prompts and repository write policies remain enabled.
+This is a release build with the `developer-test` Cargo feature. Web Inspector stays closed at launch. Use **Help → Toggle Developer Tools** to open or close it (macOS: Cmd+Option+I; Windows: Ctrl+Shift+I). Normal previews do not enable this feature. CSP, IPC origin restrictions, native credential prompts and repository write policies remain enabled.
 
 App name, identifier (`dev.branchdesk.desktop.devtest`), app data directory and the app's HTTPS credential service namespace are separate from the normal application. Existing settings/logins are not copied. Selected Git repositories and system Git/SSH configuration are NOT isolated: use disposable clones and test accounts.
 
