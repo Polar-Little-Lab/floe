@@ -1,6 +1,6 @@
 # FLOE current checkpoint
 
-Updated 2026-12-06 01:51 KST. Five-hour UI/integration session is in progress.
+Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are complete; latest installed-app acceptance is waiting for Mac unlock. The original five-hour deadline remains below.
 
 ## Scope / deadline
 - User authorized 5 hours from **2026-12-05 23:58:42 KST** to **2026-12-06 04:58:42 KST** (19:58:42 UTC). Existing non-AI functions → GitKraken-reference screens/shared components; fix discovered defects. No full-product-parity claim.
@@ -8,15 +8,15 @@ Updated 2026-12-06 01:51 KST. Five-hour UI/integration session is in progress.
 - Synthetic repositories only for mutations. Public GitHub list reads were anonymous; no provider writes or credential use in this session.
 
 ## Current source / checks
-- Remote main **e8e68f0cca8c290be414e028659f8be1d2cd0fcd** includes Launchpad counts/quick actions/review layout, native menus/pickers, preference navigation, provider failure/loading states, conflict side panel and archive-link fixes.
-- Local code head **7ed3d03**, not pushed while Check desktop is live: worktree-aware branch picker, fresh lookup/retry focus, native Worktree-list capability metadata and unsupported-layout guidance; developer-test Inspector stays closed until Help → Toggle Developer Tools. TypeScript, 240 frontend tests and distribution boundary passed.
+- Remote/code package source **4dd419f5b353ae27b8d3326498db6b714233367a**. All implementation batches are pushed directly to main. Subsequent edits are documentation only.
+- Includes reference menus and off-page replay lookup, shared merge/replay/rebase panels, preference navigation, provider read feedback, Worktree tab groups, worktree-aware branch picker and fresh/retry lookup, explicit native layout capability, developer-test Inspector under Help instead of automatic startup.
 - Latest frontend batch **240 tests / 68 files passed**; TypeScript and distribution boundary passed. No local native/package build.
-- **47542572352 @e8e68f0** Check desktop running; macOS check passed; Windows synthetic tests/clippy/audit passed, final build running. **47542571973 @e8e68f0** artifact-only package passed both OS; publish skipped. Prior **47540700720 @7b846d1** passed both OS (macOS 621 passed/8 ignored; Windows 568 passed/3 ignored). Inspect these IDs before another push/package.
-- Prior **47538884162 @09bf3f4**: macOS passed; Windows failed two newly added Worktree archive roundtrip tests (565 passed, 2 failed, 3 ignored). 7b846d1 normalizes only ordinary/verbatim drive prefixes and retains exact path components; fresh Windows synthetic tests passed.
-- Earlier **47536722642 @b43b34b** and **47534439945 @99cd616** passed both platforms. Later source needs its own CI.
+- **47544649539 @4dd419f** Check desktop passed both platforms: macOS 622 native tests passed / 8 ignored; Windows 569 passed / 3 ignored. Frontend tests, strict Clippy, dependency audit and native build also passed. Full log `/tmp/floe-4dd419f-check.log`; watcher finished.
+- **47544649663 @4dd419f** artifact-only package passed macOS/Windows; publish skipped. Signature, notarization and archive round-trip checks passed in CI.
+- **47542572352 @e8e68f0** and **47540700720 @7b846d1** passed both platforms. 7b846d1 had macOS 621 passed/8 ignored; Windows 568 passed/3 ignored, including the earlier failing Worktree archive roundtrips.
 
 ## Installed evidence
-- Prepared (not launched) `/Users/polar/Applications/FLOE Preview/CI-e8e68f0/FLOE Dev Test.app`; package SHA256 **6cb0c8ee70bbc1d4b99aa40977536204e50547f95cd8e52e78e51f1bc74f497a**. Local checksum/codesign/stapler/spctl passed (Notarized Developer ID). Archive contains only the app, no developer directories. Mac remains locked.
+- Latest prepared (not launched) `/Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app`; package SHA256 **d25b89375d441fc25b6d3e6e8684dd890759454e6ea07b9605ff3e502c284b5a**. Local checksum/codesign/stapler/spctl passed (Notarized Developer ID). Archive contains only the app, no developer directories. Mac remains locked; no quarantine-launch acceptance is implied.
 - Current test app: `/Users/polar/Applications/FLOE Preview/CI-09bf3f4/FLOE Dev Test.app`, artifact run **47538894705**, publish skipped. SHA256/signature/stapler/Gatekeeper passed locally; source=Notarized Developer ID. This is not browser-quarantine acceptance.
 - Synthetic root: `/var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj`.
 - `repository`: stage/commit, linked-worktree isolated commit, lock/unlock, archive removal/restore, successful-create return, foreground removal preview/cancel. Restored linked commit **842f600** and its file; main unchanged by restoration.
@@ -29,8 +29,8 @@ Updated 2026-12-06 01:51 KST. Five-hour UI/integration session is in progress.
 - `design/reports/fidelity-2026-12-06/index.json` distinguishes actual installed artifacts, actual Vite previews and synthetic component fixtures. Top-level nativeAcceptance:false is intentional: captures are not blanket acceptance.
 - Vite on http://127.0.0.1:1421/ (session 52454). Temporary fixture source/HTML removed. CUA bindings: `fixedFloe` is installed09bf; `fiveHourTab` is IAB tab7. Read CUA docs after compaction; use fresh AX indices.
 - **Mac locked at ~01:17 KST**. Async unlock question pending. Continue independent source/CI work; do not attempt unlock.
-- Still needed: push the committed branch-picker/capability/developer-menu batch after live CI completes, then run its checks and artifact-only packaging; final installed preferences-topbar/side-panel/menu acceptance; rebase/replay scope if time permits. Real authenticated provider writes, Windows runtime, full advanced/LFS parity remain separate limitations.
+- Still needed after unlock: quit the running CI-09bf3f4 app and launch the prepared CI-4dd419f app; final installed preferences-topbar/side-panel/menu acceptance; rebase/replay scope if time permits. Real authenticated provider writes, Windows runtime, full advanced/LFS parity remain separate limitations.
 - Preserve old residue: modified `src-tauri/Cargo.lock` and untracked `src-tauri/permissions/autogenerated/*.toml`. Do not stage/delete these. Old Branchdesk process/app remains untouched.
 - Developer evidence/skills/analysis engines remain excluded from runtime. No secrets or caches committed.
 
-- Current CI watcher: exec session 46486 (`gh run watch 47542572352`, log `/tmp/floe-e8e68f0-ci-watch.log`). Native Mac remains locked at the latest check. No temporary fixture HTML/TSX files remain.
+- Native Mac remains locked at the latest check. No temporary fixture HTML/TSX files remain. Current browser preview is back on the main repository screen.

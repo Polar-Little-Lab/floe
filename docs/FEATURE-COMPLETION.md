@@ -1,22 +1,23 @@
 # FLOE non-AI completion gates
 
-Updated 2026-11-29 from the current source and feature-specific TODOs. This is a scope ledger, not a completion percentage. A visible screen or passing unit test does not establish end-to-end functionality. AI is excluded. All screens must follow captured GitKraken composition and reuse shared components; implementation and native acceptance are separate requirements.
+Current summary updated 2026-12-06; dated historical findings below retain their original SHA and scope. This is a scope ledger, not a completion percentage. A visible screen or passing unit test does not establish end-to-end functionality. AI is excluded. All screens must follow captured GitKraken composition and reuse shared components; implementation and native acceptance are separate requirements.
 
 ## Current integration work
 
-- Launchpad, settings draft protection, provider write-state fixes and worktree archival changes are integrated directly into main. PRs #4–6 are superseded by direct integration; future implementation uses main per user instruction.
-- Pruned worktree registration recovery is implemented but unverified. Full checkout-removal restoration is now implemented for intact paired archives but remains unverified; partial-state resumption is incomplete.
-- Tests/builds for the new implementation batch are deferred and documented in WORKTREE-TODO.md. Source integration is not runtime acceptance.
-- Public preview v0.1.0-devtest.6 does not include these changes. No new release is implied.
+- Current priority is existing non-AI behavior → GitKraken-reference screens, shared components and guarded navigation, integrated directly into main.
+- Installed macOS CI artifact **09bf3f4** exercised synthetic-repository stage/commit, Init/first commit, linked-worktree create/open/isolated commit, lock/unlock, removal/restore and successful conflict-resolved merge. These results are scoped to those scenarios, not all failure boundaries.
+- Later preferences navigation, operation side panels, shared reference menus, Worktree tab groups and branch-picker routing have source/browser evidence; final installed acceptance is pending while the Mac is locked.
+- **e8e68f0** passed both-platform Check desktop and artifact-only packaging. **4dd419f** also passed both-platform checks and artifact-only packaging (macOS 622 native tests passed, Windows 569 passed; ignored tests remain excluded). See `WORK-STATE.md` for exact scope and installed paths.
+- This session creates test artifacts only. It does not replace a public release.
 
 ## Required feature groups, in user priority order
 
 | Group | Current source evidence | Completion gate and remaining scope |
 | --- | --- | --- |
 | PR / Issue create, edit, review, approve, merge | ProviderItemPanel, ProviderConversation, ProviderDiscussion, ProviderMetadata, ProviderMergePanel, ProviderChecks | GitHub flows are present; verify each action against a disposable remote, including permission failures, stale heads, cancelled native approval, draft retention and partial/uncertain outcomes. Other provider integrations are explicitly unavailable. See LAUNCHPAD-TODO.md. |
-| Worktree writes, remove, prune | repository/worktrees.rs, WorktreesDialog, WorktreeRemovalDialog | Linked-worktree operations and removal backups have source implementations. Verify independent worktree/index ownership, lock/prune preflight and recovery after each mutation boundary on both platforms. Restoration of intact removal backups and pruned registrations is implemented but unverified; interrupted partial-state resumption remains incomplete. See WORKTREE-TODO.md. |
-| Advanced Git | RebaseDialog, ReplaySequenceDialog, GitflowPanel and repository/rebase modules | Rebase/replay/Gitflow paths exist, with partial-flow recovery constraints. GPG preferences, explicit commit/amend/annotated-tag signing, compatible OpenPGP repository policy and staging are connected but unverified. Signature presence is displayed separately from verification. Merge/replay signing and general signature verification remain incomplete. Verify conflict, continue/skip/abort, stale refs and interrupted operations; Gitflow completion is not an atomic transaction. See GITFLOW-TODO.md. |
-| LFS object transfer, checkout, locks | LfsBatchTransferPanel, LfsCheckoutPreview, repository/lfs/* | Transfer/cache/upload-record flows exist. Single-file checkout publication, native confirmation, preparation cancellation and recovery action are now connected but unverified. Whole-index checkout orchestration is also connected but unverified. Combined fetch/checkout (Pull) and toolbar entry points are connected but unverified. Complete standard LFS filter/attributes support; current read-only restrictions remain enforced. Root tracking-pattern edits and remote lock list/ownership/create/non-force release are connected but unverified. Cleaning during stage/commit, full attributes/hooks support and push-time lock enforcement remain required. See LFS-TODO.md. |
+| Worktree writes, remove, prune | repository/worktrees.rs, WorktreesDialog, WorktreeRemovalDialog | Linked-worktree operations and removal backups have source implementations. Verify independent worktree/index ownership, lock/prune preflight and recovery after each mutation boundary on both platforms. Intact removal-backup restoration passed the scoped macOS installed scenario; removal/prune restoration regressions passed CI on both platforms at 7b846d1. Windows installed acceptance and interrupted partial-state resumption remain open. See WORKTREE-TODO.md. |
+| Advanced Git | RebaseDialog, ReplaySequenceDialog, GitflowPanel and repository/rebase modules | Rebase/replay/Gitflow paths exist, with partial-flow recovery constraints. GPG preferences, explicit commit/amend/annotated-tag signing, compatible OpenPGP repository policy and staging are connected but unverified. Signature presence is displayed separately from verification. Merge/replay signing remains incomplete. OpenPGP verification has source/UI paths within its supported policy; real-key acceptance and other formats remain separate gates. Verify conflict, continue/skip/abort, stale refs and interrupted operations; Gitflow completion is not an atomic transaction. See GITFLOW-TODO.md. |
+| LFS object transfer, checkout, locks | LfsBatchTransferPanel, LfsCheckoutPreview, repository/lfs/* | Transfer/cache/upload-record flows exist. Single-file checkout publication, native confirmation, preparation cancellation and recovery action are now connected but unverified. Whole-index checkout orchestration is also connected but unverified. Combined fetch/checkout (Pull) and toolbar entry points are connected but unverified. Complete standard LFS filter/attributes support; current read-only restrictions remain enforced. Root tracking-pattern edits and remote lock list/ownership/create/non-force release are connected but unverified. Cleaning on supported whole-file staging has source/UI paths. Full attributes/hooks support, other staging paths and push-time lock enforcement remain separate scope. See LFS-TODO.md. |
 
 ## Cross-cutting unfinished scope
 
@@ -30,9 +31,9 @@ Updated 2026-11-29 from the current source and feature-specific TODOs. This is a
 
 Record source SHA, platform, test/interaction evidence, normal result, cancellation, stale state, permission/disk failure, interruption/recovery and known limits. Use disposable repositories/remotes for mutations. A CI build proves compilation/package gates, not visual parity or remote-provider behavior. No global complete/perfect claim until every required group and cross-cutting gate is evidenced.
 
-## Next implementation priority after current PR integration
+## Beyond the current screen-integration session
 
-Return to the remaining feature groups above instead of extending settings polish indefinitely. Start with an audit of PR/Issue end-to-end action coverage, then worktree recovery gaps, advanced Git/signing, and LFS transactional checkout/locks. Keep implementation batches reviewable and run grouped checks rather than restarting CI after every small change.
+Broader provider/backend expansion is deferred by the current user instruction. After the connected screens receive scoped installed acceptance, revisit real PR/Issue writes, remaining recovery boundaries, advanced Git/signing and LFS limitations above. Run grouped checks; do not rebuild after each small UI or documentation change.
 
 ## Grouped frontend integration check — 2026-11-30
 
@@ -71,4 +72,4 @@ This checkpoint supersedes the older "next implementation" ordering above for th
 - Static audit of the current source found frontend references for all 98 command declarations matched in `main.rs`, and UI references for all 106 arrow-method declarations matched in `api.ts`. This is wiring evidence only: it does not prove every branch is reachable or passes native/provider acceptance.
 - Launchpad loaded counts, pin/snooze actions, retained WIP views; expanded PR review file rail; grouped conflict files; native File/View/Help entries; Clone/Init destination picker; settings search and support routing are connected in the current implementation batch.
 - GPG verification and LFS clean-on-whole-file-staging already have source/UI paths; older entries calling them wholly absent are stale. Their documented format/policy restrictions and native acceptance remain open. Other providers, SSH settings, embedded terminal, automatic fetch and full LFS attributes/hooks/lock enforcement remain unavailable or incomplete.
-- No overall percentage, full GitKraken parity or new released/installed build is asserted. Latest exact source/test/package evidence belongs in `WORK-STATE.md`.
+- No overall percentage or full GitKraken parity is asserted. Scoped installed evidence is summarized above; latest exact source/test/package evidence belongs in `WORK-STATE.md`.

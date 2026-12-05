@@ -32,6 +32,6 @@ Packaging success is not runtime acceptance. Check the source commit and linked 
 
 ## Reporting a problem
 
-Include OS version, commit/runId from `manifest-<platform>.json`, reproduction steps and expected/actual behavior. Copy only relevant console errors; redact tokens, authorization headers, signed URLs and personal paths. There is no automatic log upload. Compare downloads with `SHA256SUMS-<platform>.txt`.
+Include OS version, commit/runId from the manifest, reproduction steps and expected/actual behavior. Actions artifacts use `manifest.json` and `SHA256SUMS`; published releases use `manifest-<platform>.json` and `SHA256SUMS-<platform>.txt`. Copy only relevant console errors; redact tokens, authorization headers, signed URLs and personal paths. There is no automatic log upload. Compare the application download with the matching checksum file.
 
 Developer-console configuration reference: https://v2.tauri.app/develop/debug/
