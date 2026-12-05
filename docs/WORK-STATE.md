@@ -1,34 +1,33 @@
 # FLOE current checkpoint
 
-Updated 2026-12-05. New five-hour UI/integration session in progress; earlier three-hour session finished.
+Updated 2026-12-06 01:18 KST. Five-hour UI/integration session is in progress.
 
-## Scope and timebox
-- Direct main, Polar-Little-Lab/floe; no PR. Existing non-AI functions → GitKraken-reference screens and shared components. No backend expansion in this session.
-- User authorized 5 more hours, starting **2026-12-05 23:58:42 KST** and ending **2026-12-06 04:58:42 KST** (**2026-12-05 19:58:42 UTC**). Prioritize screen fidelity and already-implemented feature integration, then consolidated validation. Stop at the deadline; do not claim full product parity.
-- CI-only builds/packages. No local build or release replacement in this session. No personal-repository/provider writes for UI checks.
+## Scope / deadline
+- User authorized 5 hours from **2026-12-05 23:58:42 KST** to **2026-12-06 04:58:42 KST** (19:58:42 UTC). Existing non-AI functions → GitKraken-reference screens/shared components; fix discovered defects. No full-product-parity claim.
+- Direct main: https://github.com/Polar-Little-Lab/floe. CI-only builds; artifact-only developer packages (`publish=false`), no public release replacement.
+- Synthetic repositories only for mutations. Public GitHub list reads were anonymous; no provider writes or credential use in this session.
 
-## Implemented screen groups
-- Current five-hour batch: loaded-result tab badges, shared pin/snooze row controls, retained WIP lists and common group collapse; full-width PR review file rail/diff with state retained on overview navigation. Synthetic UI evidence under design/reports/fidelity-2026-12-06/.
-- Preferences: General/UI/editor layout, Profiles, integrations rail, External Tools, Gitflow/signing/LFS settings. Unsupported controls remain disabled.
-- Launchpad: provider tables, filters, workspace groups/editor, dedicated Repository Management navigation, aligned repository rows and shared menus. Folder → management; Launchpad returns to task view. Existing task view is retained when reselecting Launchpad.
-- Repository: branch/tag/remote/Stash/tab menus, graph reference overflow, branch picker, inline branch/Stash composition, working/commit/file panels, status totals, diff/blame/history, search and command palette.
-- Existing advanced flows: comparison/replay/conflict workspaces, Gitflow Start/Finish, focused worktree creation, submodule sidebar and remote configuration.
-- Providers: docked create form, PR/Issue detail/metadata, merge strategy split button, shared comment cards/actions and local-initial avatars.
-- Final implementation through **72cde5a**; **0e712ec** refreshes the stale root README while preserving its historical content in docs/archive/.
+## Current source / checks
+- Remote main **7b846d1dde166631e4bfe7a80002c4e434c4099a** includes Launchpad counts/quick actions/review layout, native menus/pickers, preference navigation, provider failure/loading states, conflict side panel and archive-link fixes.
+- Uncommitted next batch: branch-tip Cherry-pick/Reset/Revert entries, off-page tag replay lookup, shared rebase resolution panel and suppression of incomplete conflict diffs in sequence preview. TypeScript passed; document/commit after the batch.
+- Latest frontend batch **238 tests / 67 files passed**; TypeScript and distribution boundary passed. No local native/package build.
+- **47540700720 @7b846d1** Check desktop running both OS; **47540706840 @7b846d1** artifact-only package running. Inspect these IDs before another push/package.
+- Prior **47538884162 @09bf3f4**: macOS passed; Windows failed two newly added Worktree archive roundtrip tests (565 passed, 2 failed, 3 ignored). 7b846d1 normalizes only ordinary/verbatim drive prefixes and retains exact path components; fresh Windows result required.
+- Earlier **47536722642 @b43b34b** and **47534439945 @99cd616** passed both platforms. Later source needs its own CI.
 
-## Validation and remote
-- Current frontend batch: **232 tests / 65 files passed**, `npx tsc --noEmit` and diff whitespace checks passed. No local package build. Current changes are ready for a grouped main push; inspect its CI separately from the earlier successful snapshot.
-- Final CI **46937267447 @ba4a3935b73d111b5b638af77b996ecd0c285020** completed successfully on macOS and Windows (live result rechecked 2026-12-05). Earlier CI **46935027567 @dcf4881** also succeeded. No new release or installed-app acceptance is implied.
-- Earlier both-platform successes: **46934021822 @329ac72**, **46932514176 @69e2a21**, **46929530064 @a10d0f5**, **46925686584 @94c4876**.
-- These runs prove their own source snapshot only. A later push needs its own CI result; no new public release is implied.
+## Installed evidence
+- Current test app: `/Users/polar/Applications/FLOE Preview/CI-09bf3f4/FLOE Dev Test.app`, artifact run **47538894705**, publish skipped. SHA256/signature/stapler/Gatekeeper passed locally; source=Notarized Developer ID. This is not browser-quarantine acceptance.
+- Synthetic root: `/var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj`.
+- `repository`: stage/commit, linked-worktree isolated commit, lock/unlock, archive removal/restore, successful-create return, foreground removal preview/cancel. Restored linked commit **842f600** and its file; main unchanged by restoration.
+- `repository`: merge resolution start → read both versions → cancelled save retains manual draft → successful Current choice → Continue creates two-parent commit **4961f022d4e51d1acbb5e031efeef3c95fed7ef4**, clean worktree with expected current-side file.
+- `initialized-ui`: native Init → stage → first commit; restored with repository tabs on restart.
+- b43b34b native Launchpad: FLOE empty PR feed; desktop/desktop 62 PRs; #23284 filter 1/62 and badges; pin/unpin; create-form draft keep/discard without submission. Detail anonymous selection returned AUTH_REQUIRED; authenticated detail/review success unverified.
+- Prepared `rebase-fixture` (topic d754f863, upstream 55e21302), not yet opened/tested.
 
-## Evidence / runtime
-- `design/reports/fidelity-2026-12-03/`: **52 captures**, 24 actual Vite app previews and 28 synthetic component fixtures, each indexed with nativeAcceptance:false. `final-graph.png` is the final main-screen preview. All referenced files exist; temporary fixture source/pages removed.
-- Existing callbacks were exercised in isolated presentation fixtures; native Git/provider writes were not performed. Details and unexecuted checks: docs/LAUNCHPAD-TODO.md and docs/PREFERENCES-DRAFTS-TODO.md.
-- Vite http://127.0.0.1:1421/ (exec session 52454), CUA tab7/fidelityTab marked for handoff. Main graph, LOCAL expanded, Tree layout, Dark theme. Re-read CUA docs after compaction.
-- Installed native app remains old **1564349**, ad-hoc signed. Current source is not installed. Mac was locked when original native GitKraken access was attempted ~02:04 KST; stored captures were used thereafter.
-
-## Remaining and preservation
-- Native keyboard/focus, dirty/busy/restart and failure-state acceptance; real provider actions; linked/advanced Git and LFS restrictions; installed macOS/Windows and release acceptance remain separate TODOs. No overall completion percentage or pixel-perfect claim.
-- Preserve old local build residue: modified src-tauri/Cargo.lock and untracked src-tauri/permissions/autogenerated TOMLs. Do not stage/delete them with UI changes.
-- Developer evidence, skills and analysis engines stay out of application runtime/resources. Tauri resources do not include design/.
+## UI / evidence / remaining
+- `design/reports/fidelity-2026-12-06/index.json` distinguishes actual installed artifacts, actual Vite previews and synthetic component fixtures. Top-level nativeAcceptance:false is intentional: captures are not blanket acceptance.
+- Vite on http://127.0.0.1:1421/ (session 52454). Temporary fixture source/HTML removed. CUA bindings: `fixedFloe` is installed09bf; `fiveHourTab` is IAB tab7. Read CUA docs after compaction; use fresh AX indices.
+- **Mac locked at ~01:17 KST**. Async unlock question pending. Continue independent source/CI work; do not attempt unlock.
+- Still needed: fresh Windows path-fix CI; final installed preferences-topbar/side-panel/menu acceptance; rebase/replay scope if time permits. Real authenticated provider writes, Windows runtime, full advanced/LFS parity remain separate limitations.
+- Preserve old residue: modified `src-tauri/Cargo.lock` and untracked `src-tauri/permissions/autogenerated/*.toml`. Do not stage/delete these. Old Branchdesk process/app remains untouched.
+- Developer evidence/skills/analysis engines remain excluded from runtime. No secrets or caches committed.

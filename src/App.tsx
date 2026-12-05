@@ -514,14 +514,20 @@ export default function App(){
    setTreeBrowser({...current,listing,back,forward,content:null,history:undefined,historySelected:undefined,historyContent:undefined,historyBefore:undefined,treeBlame:undefined});
   });
  }
+ const openReferenceReplay=(oid:string|null|undefined,kind:'cherryPick'|'revert')=>{
+  if(!oid||!writable)return;
+  void run(async()=>{
+   let commit=repo.commits.find(item=>item.oid===oid);
+   if(!commit){const result=await api.searchCommits(repo,oid);commit=result.hits.find(hit=>hit.commit.oid===oid)?.commit;if(!commit)throw new Error(result.truncated?'This commit is outside the bounded history search. Load its graph page before retrying.':'The referenced commit was not found. Refresh this repository before retrying.');}
+   setReplayPlan(null);setReplayContent(null);setReplayCommit({...commit,initialReplayKind:kind});
+  });
+ };
  const tagActions=(tag:Snapshot['tags'][number]):CommitMenuItem[]=>{
- const commit=repo.commits.find(item=>item.oid===tag.oid);
- const replay=(kind:'cherryPick'|'revert')=>{if(!commit)return;setError('');setReplayPlan(null);setReplayContent(null);setReplayCommit({...commit,initialReplayKind:kind});};
  return [
  {label:'Create branch here',disabled:!branchReferenceWritable||!tag.oid,action:()=>{setError('');setBranchName('');setBranchTarget(tag.oid);setBranchDialog(true);}},
- {label:'Cherry-pick commit…',disabled:!writable||!commit,title:commit?'Preview the tagged commit':'Navigate to this tag to load its commit first',action:()=>replay('cherryPick')},
+ {label:'Cherry-pick commit…',disabled:!writable||!tag.oid,title:'Preview the tagged commit',action:()=>openReferenceReplay(tag.oid,'cherryPick')},
  {label:`Reset ${repo.branch} to this commit`,disabled:!writable||!!repo.detached||!tag.oid||tag.oid===repo.headOid,children:[{label:'Soft — keep staged and working changes…',action:()=>{if(tag.oid){setError('');setResetReview({snapshot:repo,oid:tag.oid,mode:'reset'});}}}]},
- {label:'Revert commit…',disabled:!writable||!commit,title:commit?'Preview reversing the tagged commit':'Navigate to this tag to load its commit first',action:()=>replay('revert')},
+ {label:'Revert commit…',disabled:!writable||!tag.oid,title:'Preview reversing the tagged commit',action:()=>openReferenceReplay(tag.oid,'revert')},
  {label:'Compare tag with HEAD',separatorBefore:true,disabled:isDemo||busy||!repo.headOid||!tag.oid,action:()=>{if(tag.oid&&repo.headOid){setError('');setComparison(null);setCompareFile(null);setCompareInitial({base:tag.oid,target:repo.headOid});}}},
  {label:`Delete ${tag.name} locally…`,separatorBefore:true,disabled:!tagWritable,action:()=>void mutate({kind:'deleteTag',name:tag.name})},
  {label:'Copy tag name',separatorBefore:true,action:()=>void run(async()=>{await navigator.clipboard.writeText(tag.name);setNotice('태그 이름을 복사했습니다.');})},
@@ -717,6 +723,9 @@ export default function App(){
    {separatorBefore:true,label:`Checkout ${branchMenu.branch.name}`,disabled:!writable||branchMenu.branch.current,action:()=>void mutate({kind:'checkout',name:branchMenu.branch.name})},
    {separatorBefore:true,label:`Create worktree from ${branchMenu.branch.name}`,disabled:!writable||branchMenu.branch.current||!branchMenu.branch.oid||!repo.headOid||repo.detached,action:()=>void showWorktrees(branchMenu.branch.name)},
    {separatorBefore:true,label:'Create branch here',disabled:!branchReferenceWritable||!branchMenu.branch.oid,action:()=>{setError('');setBranchName('');setBranchTarget(branchMenu.branch.oid);setBranchDialog(true);}},
+   {label:'Cherry-pick commit…',disabled:!writable||!branchMenu.branch.oid,title:'Preview cherry-picking the commit at this branch tip',action:()=>openReferenceReplay(branchMenu.branch.oid,'cherryPick')},
+   {label:`Reset ${repo.branch} to this commit`,disabled:!writable||!!repo.detached||!branchMenu.branch.oid||branchMenu.branch.oid===repo.headOid,children:[{label:'Soft — keep staged and working changes…',action:()=>{setError('');setResetReview({snapshot:repo,oid:branchMenu.branch.oid!,mode:'reset'});}}]},
+   {label:'Revert commit…',disabled:!writable||!branchMenu.branch.oid,title:'Preview reversing the commit at this branch tip',action:()=>openReferenceReplay(branchMenu.branch.oid,'revert')},
    {label:'Compare branch with HEAD',disabled:isDemo||busy||!repo.headOid||!branchMenu.branch.oid,action:()=>{setError('');setComparison(null);setCompareFile(null);setCompareInitial({base:repo.headOid!,target:branchMenu.branch.oid});}},
    {separatorBefore:true,label:'Rename branch…',disabled:!branchReferenceWritable,action:()=>{setError('');setRenameBranch(branchMenu.branch.name);setRenameValue(branchMenu.branch.name);}},
    {label:'Delete merged branch…',disabled:!branchReferenceWritable||branchMenu.branch.current,action:()=>void mutate({kind:'deleteBranch',name:branchMenu.branch.name})},

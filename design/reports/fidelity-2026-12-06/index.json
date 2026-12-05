@@ -52,6 +52,11 @@
       "file": "repository-conflict-side-panel.png",
       "kind": "synthetic-component-fixture",
       "scope": "Shared repository operation side panel and nested conflict editor navigation"
+    },
+    {
+      "file": "branch-tip-actions.png",
+      "kind": "actual-vite-app",
+      "scope": "Read-only preview menu layout; native branch-tip actions still require installed acceptance"
     }
   ]
 }

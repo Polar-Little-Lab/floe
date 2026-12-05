@@ -518,3 +518,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Windows check 47538884162 passed 565 tests but failed the two newly added archive roundtrips with WORKTREE_BACKUP_LINK_CHANGED. Source now compares ordinary/verbatim Windows drive prefixes while retaining exact remaining path components and rejecting other drives/parent traversal. This requires fresh Windows CI. macOS check at that SHA passed.
 - Following live/026-merge-conflicts.jpg, Merge and Cherry-pick/Revert share RepositoryOperationPanel at the detail side, leaving graph context visible. Conflict entries are excluded from regular changed-file summaries and their incomplete merge-index diff is not presented as deletion. File → full conflict editor → Escape restores file-row focus in a synthetic fixture. New layout still requires installed acceptance.
 - Frontend consolidated check: 238 tests / 67 files and TypeScript passed. Temporary visual fixture files removed.
+
+### 2026-12-06 branch-tip menu completion
+- Reference official/ecdff0fa4e11-cherrypick-left-panel_2x.png: local branch menus now expose existing Cherry-pick, soft Reset and Revert previews. Tag replay actions resolve commits through the existing bounded history search when they are outside the loaded graph page, instead of requiring a manual page change first. No new Git write implementation.
+- Rebase conflict resolution now shares RepositoryOperationPanel with Merge and Cherry-pick/Revert. Sequence previews suppress incomplete conflict-index diffs just like individual replay previews.
+- Actual Vite menu layout and Escape/focus return checked in read-only preview. TypeScript passed. Native actions and off-page lookup remain TODO; Mac locked during this batch.
