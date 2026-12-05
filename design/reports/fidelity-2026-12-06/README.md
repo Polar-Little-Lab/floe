@@ -12,3 +12,5 @@ Five-hour session begun 2026-12-05 23:58:42 KST. These captures use real present
 Native File-menu reference was read through the installed GitKraken 12.7 accessibility menu on 2026-12-06: New Tab, Close Tab, Reopen Closed Tab, Clone Repo, Init Repo, Open Repo, Open Repo Management, external editor, external terminal, file manager, Sign Out. Only existing FLOE actions were connected; Reopen Closed Tab and Sign Out were not invented. Menu screenshot capture was unavailable.
 
 Temporary fixture source/pages removed. Distribution resources exclude this directory.
+
+- `clone-destination.png`: real Clone component with synthetic parent-folder callback; no native clone. Reference: live/028-clone-dialog.jpg. URL suggestion → Browse → full destination → submit payload observed.

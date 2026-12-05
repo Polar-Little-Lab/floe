@@ -845,13 +845,18 @@ async fn recent_repositories(
     .map_err(|_| "WORKER_ERROR".to_string())?
 }
 #[tauri::command]
-async fn choose_worktree_parent(window: WebviewWindow, app: tauri::AppHandle) -> Result<Option<String>, String> {
+async fn choose_worktree_parent(window: WebviewWindow, app: tauri::AppHandle, purpose: Option<String>) -> Result<Option<String>, String> {
     window_check(&window)?;
+    let title = match purpose.as_deref() {
+        None | Some("worktree") => "Choose parent folder for the new worktree",
+        Some("repository") => "Choose parent folder for the new repository",
+        _ => return Err("INVALID_FOLDER_PURPOSE".into()),
+    };
     let guard = OperationGuard::acquire(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let Some(path) = app.dialog().file().set_parent(&window)
-            .set_title("Choose parent folder for the new worktree")
+            .set_title(title)
             .blocking_pick_folder() else { return Ok(None); };
         let path = path.into_path().map_err(|_| "INVALID_PATH")?;
         let path = path.to_str().ok_or("UNSUPPORTED_PATH")?;

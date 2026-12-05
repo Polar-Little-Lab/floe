@@ -25,3 +25,12 @@
 .repository-setup>.modal-header h2{padding-right:290px}
 .repository-setup .repository-path-note{margin-left:161px}
 @media(max-width:850px){.repository-setup .repository-path-note{margin-left:127px}}
+.repository-destination-row{display:flex;align-items:stretch;gap:10px}
+.repository-destination-row>.wide-input{flex:1;min-width:0;padding:9px 12px}
+.repository-destination-row>button{flex-shrink:0;white-space:nowrap}
+.repository-setup .settings-field{margin:12px 0}
+.repository-setup .settings-field-control>p.history-base{margin:5px 0;line-height:1.4}
+.repository-clone-options{margin:10px 0 10px 161px;color:var(--muted);font-size:12px}
+.repository-clone-options>summary{cursor:pointer}
+.repository-clone-options .settings-field{margin-left:-161px}
+@media(max-width:850px){.repository-clone-options{margin-left:127px}.repository-clone-options .settings-field{margin-left:-127px}}

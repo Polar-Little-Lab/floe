@@ -3,6 +3,11 @@ export type PreferenceSearchResult={page:PreferencesPage;label:string;keywords:s
 // Only list controls connected to an implemented preference.
 export const preferenceSearchItems:PreferenceSearchResult[]=[
  ...['Main/Master','Develop','Feature','Release','Hotfix','Version Tag'].map(label=>({page:'gitflow' as const,label:`Gitflow ${label}`,keywords:'gitflow branches prefixes 깃플로우 브랜치 접두사'})),
+ {page:'signing',label:'GPG Program',keywords:'gpg executable signing verify 공인 서명 실행 파일'},
+ {page:'signing',label:'Signing key fingerprint',keywords:'gpg key fingerprint signing commit tag 서명 키 지문'},
+ {page:'lfs',label:'New LFS tracking pattern',keywords:'lfs large files attributes tracking pattern 대용량 추적 패턴'},
+ {page:'notifications',label:'Unread Badge',keywords:'notification unread badge bell 알림 읽지 않은 배지'},
+ {page:'notifications',label:'Activity Messages',keywords:'activity notifications informational messages 알림 활동 메시지'},
  {page:'integrations',label:'GitHub repository',keywords:'provider integrations github authentication token 통합 인증 저장소'},
  {page:'external',label:'External Editor',keywords:'vscode code editor external 외부 에디터 편집기'},
  {page:'external',label:'External Terminal',keywords:'terminal shell cmd 외부 터미널'},
@@ -32,5 +37,5 @@ export const preferenceSearchItems:PreferenceSearchResult[]=[
 ];
 export function findPreferences(query:string,repositoryAvailable:boolean){
  const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
- return terms.length?preferenceSearchItems.filter(item=>(repositoryAvailable||!['commit','gitflow'].includes(item.page))&&terms.every(term=>`${item.label} ${item.keywords}`.toLocaleLowerCase().includes(term))):[];
+ return terms.length?preferenceSearchItems.filter(item=>(repositoryAvailable||!['commit','gitflow','lfs'].includes(item.page))&&terms.every(term=>`${item.label} ${item.keywords}`.toLocaleLowerCase().includes(term))):[];
 }

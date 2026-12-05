@@ -122,6 +122,7 @@ export const api = {
  gitflowFinishPreview:(snapshot:Snapshot,kind:'feature'|'release'|'hotfix',source:string)=>invoke<GitflowFinishPreview>('preview_gitflow_finish',{repoId:snapshot.repoId,revision:snapshot.revision,kind,source}),
  gitflowSettings:(snapshot:Snapshot)=>invoke<GitflowSettings>('read_gitflow_settings',{repoId:snapshot.repoId,revision:snapshot.revision}),
  chooseWorktreeParent:()=>invoke<string|null>('choose_worktree_parent'),
+ chooseRepositoryParent:()=>invoke<string|null>('choose_worktree_parent',{purpose:'repository'}),
  open: () => invoke<Snapshot | null>('choose_repository'),
  refresh: (repoId:string) => invoke<Snapshot>('read_snapshot',{repoId}),
  diff: (snapshot:Snapshot,fileId:string,staged:boolean) => invoke<DiffResult>('read_diff',{repoId:snapshot.repoId,revision:snapshot.revision,fileId,staged}),

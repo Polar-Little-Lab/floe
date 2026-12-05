@@ -12,6 +12,10 @@
     {
       "file": "conflict-file-groups.png",
       "kind": "synthetic-component-fixture"
+    },
+    {
+      "file": "clone-destination.png",
+      "kind": "synthetic-component-fixture"
     }
   ]
 }

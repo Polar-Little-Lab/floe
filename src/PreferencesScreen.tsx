@@ -20,7 +20,8 @@ export function PreferencesScreen({initialPage='general',onClose,leaveGuard,gene
  const [searchOpen,setSearchOpen]=useState(false);
  const filterRef=useRef<HTMLButtonElement>(null);
  const contentRef=useRef<HTMLDivElement>(null);
- const matches=findPreferences(query,!!commit);
+ const availablePages:Partial<Record<PreferencesPage,boolean>>={commit:!!commit,gitflow:!!gitflow,lfs:!!lfs,signing:!!signing,integrations:!!integrations,notifications:!!notifications,external:!!external};
+ const matches=findPreferences(query,!!commit).filter(item=>availablePages[item.page]!==false);
  const selectResult=(result:PreferenceSearchResult)=>{
   setPage(result.page);setQuery('');
   requestAnimationFrame(()=>{

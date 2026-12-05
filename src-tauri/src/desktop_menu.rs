@@ -11,6 +11,7 @@ const ACTIONS: &[&str] = &[
     "terminal",
     "reveal",
     "preferences",
+    "sidebar",
 ];
 
 pub fn action(id: &str) -> Option<&str> {
@@ -103,5 +104,28 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         ],
     )?;
     menu.insert(&file, position)?;
+    let mut view_found = false;
+    for entry in menu.items()? {
+        match entry {
+            MenuItemKind::Submenu(submenu) if submenu.text()? == "View" => {
+                submenu.append(&P::separator(app)?)?;
+                submenu.append(&item(app, "sidebar", "Toggle Left Panel", None)?)?;
+                view_found = true;
+                break;
+            }
+            _ => {}
+        }
+    }
+    if !view_found {
+        menu.insert(
+            &Submenu::with_items(
+                app,
+                "View",
+                true,
+                &[&item(app, "sidebar", "Toggle Left Panel", None)?],
+            )?,
+            2,
+        )?;
+    }
     Ok(menu)
 }
