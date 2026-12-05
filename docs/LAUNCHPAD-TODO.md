@@ -535,3 +535,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - Shared RepositoryTabs owns its layout CSS. Close tabs to the right follows the displayed grouped order; existing parent draft-save/close flow is retained.
 - Synthetic browser fixture verified four out-of-order input tabs become main → linked1 → linked2 → unrelated, and closing to the right of linked1 requests only linked2/unrelated while retaining focus. 240 frontend tests / 68 files and TypeScript passed. Added native identity/isolation regression for CI; not run locally.
 - TODO final-SHA native grouping after open/restart and tab close with saved commit drafts; Windows native display.
+
+### 2026-12-06 worktree-aware branch picker
+- Reference live/025-branch-picker.jpg. Opening the branch picker in a main checkout lazily reads the existing Worktree listing through the shared operation gate. Occupied branches show Worktree rows and open their checkout path instead of attempting checkout in the current directory. Missing/invalid Worktrees remain disabled, while a removal lock does not disable opening. Ordinary branches retain the existing checkout path.
+- Listing failures are explicit and do not invent Worktree availability; backend checkout restrictions remain authoritative. Linked-checkout listing itself is still unsupported here and is not requested. The existing manager is available directly from the picker.
+- Synthetic fixture verified exact Worktree path callback, no duplicate checkout row for its branch, invalid row disabled, manager callback, ordinary branch checkout, and trigger focus return. Repository tab Arrow/End navigation was also checked without automatic activation. Fixture removed; native picker → approval → saved-draft tab switch remains TODO.

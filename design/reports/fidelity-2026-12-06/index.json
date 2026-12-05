@@ -67,6 +67,11 @@
       "file": "worktree-tab-groups.png",
       "kind": "synthetic-component-fixture",
       "scope": "Group order, linked icons and close-to-right callback; native metadata validation pending CI."
+    },
+    {
+      "file": "worktree-branch-picker.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "Worktree open vs ordinary checkout callbacks, invalid entry disabled, manager entry; no native Git writes."
     }
   ]
 }
