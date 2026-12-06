@@ -62,3 +62,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Workspace cancellation composition verified in browser: Keep→cancel1/proceed0 with retained draft; retry/discard→proceed1/cancel1 and draft reset. Native shutdown and provider-panel cancellation remain TODO.
 
 - Full Path/Tree blocker identified from tree_browser.rs: read is directory-local MAX_FILES2000 pagination; search requires nonempty query and caps200 hits/50000 scanned/depth64. Do not use search as a complete all-files list. Next full-list implementation needs bounded recursive pagination with explicit partial/count semantics and unchanged commit/revision authorization; current inline browser remains directory navigation, not full reference parity.
+
+- Whole-tree groundwork: CommitTreePager enumerates existing authorized directory pages depth-first,256 entries/64 reads per batch, depth64 partial reporting, no symlink/gitlink traversal; failed batch leaves cursor unchanged. TypeScript and3 synthetic-loader tests passed. Not connected to UI yet; extra malformed/depth/concurrency tests and native UI acceptance remain TODO.
