@@ -1,0 +1,4 @@
+import {expect,test} from 'vitest';import {renderToStaticMarkup} from 'react-dom/server';import {RemoteBranchDialog} from './RemoteBranchDialog';
+const props={remote:'origin',oid:'a'.repeat(40),busy:false,error:'',onClose:()=>{},onCreate:()=>{}};
+test('remote-to-local branch creation preflights local ref collisions',()=>{for(const branch of ['main','main/child','feature']){const html=renderToStaticMarkup(<RemoteBranchDialog {...props} branch={branch} existingNames={['main','feature/one']}/>);expect(html).toContain('already exists or conflicts');expect(html).toContain('class="primary" disabled=""');}});
+test('unused fetched branch name enables creation and preserves upstream review semantics',()=>{const html=renderToStaticMarkup(<RemoteBranchDialog {...props} branch="feature/two" existingNames={['feature/one']}/>);expect(html).toContain('class="primary">Create local branch');expect(html).toContain('cancelling its review keeps the new branch');});
