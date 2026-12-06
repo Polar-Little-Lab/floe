@@ -70,3 +70,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Whole-tree cursor now rejects skipped as well as nonadvancing offsets. Eight synthetic-loader tests + TypeScript passed, including depth64, concurrent request refusal and retry after wrong-commit response. Actual native traversal/stale-revision remains TODO. CI47602147380 still in progress.
 
 - Whole-file toolbar now groups shared tools, Path/Tree and checked View all files on one row; directory breadcrumb hidden in whole mode, retained in directory/modal mode. TypeScript and targeted tests passed; render test checks single toggle and no duplicate breadcrumb. Full suite266/76 passed before this toolbar follow-up; visual/native follow-up TODO.
+
+-420px whole-toolbar visual check found and fixed checkbox flex wrapping; scoped CSS keeps tools/Path/Tree/toggle on one row. Screenshot /tmp/floe-whole-toolbar-fixed.png; temporary fixture removed. Native/full-screen fidelity still pending.

@@ -246,3 +246,7 @@ Eight synthetic-loader tests now cover nested pages/no symlink traversal, failed
 ### Whole-file toolbar composition
 
 Following previously inspected live007 reference, grouped shared PanelTools, Path/Tree and View all files toggle into the list toolbar. Removed redundant breadcrumb in whole-list mode; directory mode unchanged. TypeScript passed;10 targeted tests passed, then new whole-mode render test passed (CommitTreeDialog suite3). Prior full-suite266/76 passed before toolbar change. Render assertion checks exactly one toggle, tools and paging retained, no duplicate breadcrumb; visual/native verification remains pending.
+
+### Whole toolbar 420px visual correction
+
+Rendered production inline CommitTreeDialog with whole-file mode at420px. Found inherited .commit-file-tools input flex-basis100% stretched checkbox and wrapped View all files vertically. Scoped checkbox to auto width/non-growing flex and label to nowrap; screenshot /tmp/floe-whole-toolbar-fixed.png confirms tools, Path/Tree and toggle on one line. Fixture removed. This is component layout evidence, not full native screen parity.
