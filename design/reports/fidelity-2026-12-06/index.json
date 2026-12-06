@@ -83,6 +83,11 @@
       "file": "sequence-conflict-groups.png",
       "kind": "synthetic-component-fixture",
       "scope": "SequenceProgressPanel with actual shared theme: unresolved/resolved groups and saved-choice labels. Not native operation acceptance."
+    },
+    {
+      "file": "external-conflict-inspection.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "External merge conflict row opens shared read-only viewer; actual theme, both version panes and guidance rendered. No native stage/commit or full app layout acceptance."
     }
   ]
 }
