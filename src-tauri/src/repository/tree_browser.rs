@@ -42,9 +42,11 @@ pub fn search(session:&mut Session,revision:&str,oid:&str,query:&str)->Result<Se
     let tree=repo.find_commit(Oid::from_str(oid).map_err(err)?).map_err(err)?.tree().map_err(err)?;
     let mut result=Search{query:query.into(),hits:Vec::new(),scanned:0,truncated:false,skipped:0};
     let mut offsets=std::collections::HashMap::<String,usize>::new();
+    let mut budget_exhausted=false;
     tree.walk(git2::TreeWalkMode::PreOrder,|prefix,entry|{
-        if result.scanned>=50000||result.hits.len()>=200||prefix.bytes().filter(|c|*c==b'/').count()>64 {result.truncated=true;return git2::TreeWalkResult::Abort;}
+        if result.scanned>=50000||result.hits.len()>=200 {result.truncated=true;budget_exhausted=true;return git2::TreeWalkResult::Abort;}
         result.scanned+=1;
+        if prefix.bytes().filter(|c|*c==b'/').count()>64 {result.truncated=true;result.skipped+=1;return git2::TreeWalkResult::Skip;}
         let position=offsets.entry(prefix.into()).or_default();let offset=(*position/MAX_FILES)*MAX_FILES;*position+=1;
         let Ok(name)=entry.name() else {result.skipped+=1;return git2::TreeWalkResult::Ok;};
         let path=format!("{prefix}{name}");
@@ -53,7 +55,7 @@ pub fn search(session:&mut Session,revision:&str,oid:&str,query:&str)->Result<Se
             result.hits.push(SearchHit{id:file_id(&path),path,folder:prefix.trim_end_matches('/').into(),offset});
         }
         git2::TreeWalkResult::Ok
-    }).or_else(|e|if result.truncated{Ok(())}else{Err(e)}).map_err(err)?;
+    }).or_else(|e|if budget_exhausted{Ok(())}else{Err(e)}).map_err(err)?;
     session.fresh(revision)?;Ok(result)
 }
 
@@ -84,4 +86,29 @@ mod search_tests {
         assert!(search(&mut session,&snapshot.revision,&"0".repeat(40),"target").is_err());
         assert_eq!(before,fs::read(temp.path().join(".git/index")).unwrap());
     }
+    #[test]
+    fn search_skips_excessive_depth_but_keeps_searching_sibling_paths(){
+        let temp=tempfile::tempdir().unwrap();let repo=Repository::init(temp.path()).unwrap();
+        let blob=repo.blob(b"fixture\n").unwrap();
+        let mut leaf=repo.treebuilder(None).unwrap();leaf.insert("hidden-target.txt",blob,0o100644).unwrap();
+        let mut deep=leaf.write().unwrap();
+        for _ in 0..70 {let mut parent=repo.treebuilder(None).unwrap();parent.insert("d",deep,0o040000).unwrap();deep=parent.write().unwrap();}
+        let mut root=repo.treebuilder(None).unwrap();root.insert("a-deep",deep,0o040000).unwrap();root.insert("z-target.txt",blob,0o100644).unwrap();
+        let signature=git2::Signature::now("Fixture","fixture@example.invalid").unwrap();
+        let old_tree=repo.find_tree(root.write().unwrap()).unwrap();
+        let old=repo.commit(Some("HEAD"),&signature,&signature,"Historical deep tree",&old_tree,&[]).unwrap();
+        // Native opening keeps its safe working-tree layout boundary.
+        root.remove("a-deep").unwrap();let safe_tree=repo.find_tree(root.write().unwrap()).unwrap();
+        repo.commit(Some("HEAD"),&signature,&signature,"Supported checkout",&safe_tree,&[&repo.find_commit(old).unwrap()]).unwrap();
+        repo.checkout_head(Some(git2::build::CheckoutBuilder::new().force())).unwrap();
+        let before=fs::read(temp.path().join(".git/index")).unwrap();
+        let mut session=Session::new(temp.path().into()).unwrap();let snapshot=session.snapshot().unwrap();
+        let result=search(&mut session,&snapshot.revision,&old.to_string(),"target").unwrap();
+        assert_eq!(result.hits.len(),1);assert_eq!(result.hits[0].path,"z-target.txt");
+        assert!(result.truncated);assert!(result.skipped>0);assert!(result.scanned<100);
+        let hit=&result.hits[0];let listing=read(&mut session,&snapshot.revision,&old.to_string(),&hit.folder,hit.offset).unwrap();
+        assert!(listing.entries.iter().any(|entry|entry.id==hit.id));
+        assert_eq!(before,fs::read(temp.path().join(".git/index")).unwrap());
+    }
+
 }
