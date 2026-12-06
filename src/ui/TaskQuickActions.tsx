@@ -6,7 +6,7 @@ export function TaskQuickActions({pinned,snoozed=false,disabled,onPin,onSnooze}:
  return <div className={`task-quick-actions${pinned?' is-pinned':''}`}>
   <button className="task-pin" aria-label={pinned?'Unpin task':'Pin task'} title={pinned?'Unpin task':'Pin task'} aria-pressed={pinned} disabled={disabled} onClick={onPin}><TaskPinIcon/></button>
   <PanelTools floating label="Snooze task" icon={<span className="task-snooze-icon" aria-hidden="true">zᶻ</span>}>
-   {snoozed?<button disabled={disabled} onClick={()=>onSnooze(null)}>Unsnooze task</button>:<><button disabled={disabled} onClick={()=>onSnooze(1)}>Snooze for 1 hour</button><button disabled={disabled} onClick={()=>onSnooze(4)}>Snooze for 4 hours</button><button disabled={disabled} title="Tomorrow at 9:00 AM in your current local timezone" onClick={()=>onSnooze('tomorrow')}>Snooze until tomorrow at 9:00 AM</button></>}
+   {snoozed&&<button disabled={disabled} onClick={()=>onSnooze(null)}>Unsnooze task</button>}<><button disabled={disabled} onClick={()=>onSnooze(1)}>Snooze for 1 hour</button><button disabled={disabled} onClick={()=>onSnooze(4)}>Snooze for 4 hours</button><button disabled={disabled} title="Tomorrow at 9:00 AM in your current local timezone" onClick={()=>onSnooze('tomorrow')}>Snooze until tomorrow at 9:00 AM</button></>
   </PanelTools>
  </div>;
 }
