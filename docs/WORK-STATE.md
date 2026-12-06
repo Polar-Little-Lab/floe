@@ -1,112 +1,36 @@
 # FLOE current checkpoint
 
-Updated 2026-12-06. Installed acceptance, source changes and CI below have different SHAs; do not conflate them. Goal continuations are active after the original five-hour session.
+Updated 2026-12-06. Full objective remains active; no product-parity/completion claim.
 
-## Scope / deadline
-- User authorized 5 hours from **2026-12-05 23:58:42 KST** to **2026-12-06 04:58:42 KST** (19:58:42 UTC). Existing non-AI functions → GitKraken-reference screens/shared components; fix discovered defects. No full-product-parity claim.
-- Direct main: https://github.com/Polar-Little-Lab/floe. CI-only builds; artifact-only developer packages (`publish=false`), no public release replacement.
-- Synthetic repositories only for mutations. Public GitHub list reads were anonymous; no provider writes or credential use in this session.
+## Scope
+- Existing non-AI functionality → GitKraken-reference screens and shared components. Direct main, no PR. CI-only native/package builds; current packages artifact-only (`publish=false`).
+- Original five-hour window ended; later automatic goal continuations requested ongoing work.
+- Use synthetic repositories for mutations. No provider writes or credential use in this session.
 
-## Current source / checks
-- Remote/code package source **4dd419f5b353ae27b8d3326498db6b714233367a**. Installed acceptance below remains scoped to this package. A subsequent source change adds shared UTF-8 byte/NUL validation to both resolution editors; native validation is unchanged.
-- Includes reference menus and off-page replay lookup, shared merge/replay/rebase panels, preference navigation, provider read feedback, Worktree tab groups, worktree-aware branch picker and fresh/retry lookup, explicit native layout capability, developer-test Inspector under Help instead of automatic startup.
-- Latest frontend batch **243 tests / 69 files passed**; TypeScript and distribution boundary passed. No local native/package build.
-- **47544649539 @4dd419f** Check desktop passed both platforms: macOS 622 native tests passed / 8 ignored; Windows 569 passed / 3 ignored. Frontend tests, strict Clippy, dependency audit and native build also passed. Full log `/tmp/floe-4dd419f-check.log`; watcher finished.
-- **47544649663 @4dd419f** artifact-only package passed macOS/Windows; publish skipped. Signature, notarization and archive round-trip checks passed in CI.
-- **47542572352 @e8e68f0** and **47540700720 @7b846d1** passed both platforms. 7b846d1 had macOS 621 passed/8 ignored; Windows 568 passed/3 ignored, including the earlier failing Worktree archive roundtrips.
+## Authoritative versions and live work
+- Remote main: 729cba2fd5cf8a927a559a9f02eb723333019f22. Live Check desktop run **47594197132**: macOS succeeded; Windows passed native tests/Clippy and is building. Poll this ID; do not restart a live run.
+- Watcher session 98482 writes /tmp/floe-729cba2-check-watch.log; verify handle if needed.
+- Local source through **04ea9e8** contains subsequent batched conflict-editor changes, not pushed yet. Push after the current run finishes to avoid cancellation.
+- Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
+- Prior check **47592532751 @36711e9** succeeded on both platforms.
+- Installed app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. New local protections are NOT installed acceptance.
 
-## Installed evidence
-- Latest launched and checked `/Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app`; package SHA256 **d25b89375d441fc25b6d3e6e8684dd890759454e6ea07b9605ff3e502c284b5a**. Local checksum/codesign/stapler/spctl passed (Notarized Developer ID). Archive contains only the app, no developer directories. Launch and saved-tab restoration passed after unlock; no browser-quarantine-launch acceptance is implied.
-- Earlier test app: `/Users/polar/Applications/FLOE Preview/CI-09bf3f4/FLOE Dev Test.app`, artifact run **47538894705**, publish skipped. SHA256/signature/stapler/Gatekeeper passed locally; source=Notarized Developer ID. This is not browser-quarantine acceptance.
-- Synthetic root: `/var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj`.
-- `repository`: stage/commit, linked-worktree isolated commit, lock/unlock, archive removal/restore, successful-create return, foreground removal preview/cancel. Restored linked commit **842f600** and its file; main unchanged by restoration.
-- `repository`: merge resolution start → read both versions → cancelled save retains manual draft → successful Current choice → Continue creates two-parent commit **4961f022d4e51d1acbb5e031efeef3c95fed7ef4**, clean worktree with expected current-side file.
-- `initialized-ui`: native Init → stage → first commit; restored with repository tabs on restart.
-- b43b34b native Launchpad: FLOE empty PR feed; desktop/desktop 62 PRs; #23284 filter 1/62 and badges; pin/unpin; create-form draft keep/discard without submission. Detail anonymous selection returned AUTH_REQUIRED; authenticated detail/review success unverified.
-- `rebase-fixture`: latest CI-4dd419f installed app completed conflict-resolved rebase; original topic d754f863, upstream 55e21302, result 95a8ba52.
+## Pending batch
+- Shared Sequence conflict grouping; global dirty-resolution presence and foreground quit/navigation refusal.
+- Merge/replay Continue confirms unsaved edits; inline close/abort/skip guards preserve editing on cancellation.
+- Successful merge/replay resolution save updates snapshot/preview without resetting other editors; merge identity is repository/target rather than revision.
+- Browser fixtures: merge/revert Continue keep/discard callback gating; two-file merge preserves B textarea/text/dirty guard when A is saved; nested modal Escape/focus and simulated exit refusal. These are component evidence, not native approval/IPC.
+- TODO native new package: dirty editor → Cmd+Q/tab change/tab close; save A while editing B; Continue keep/discard/native Cancel; preview refresh failure after save. Group migration still remounts the saved row; no full concurrent-save claim.
 
-## UI / evidence / remaining
-- `design/reports/fidelity-2026-12-06/index.json` distinguishes actual installed artifacts, actual Vite previews and synthetic component fixtures. Top-level nativeAcceptance:false is intentional: captures are not blanket acceptance.
-- Vite on http://127.0.0.1:1421/ (session 52454). Temporary fixture source/HTML removed. CUA binding `latestFloe` is installed4dd419f; `fixedFloe` refers to the quit older app. Read CUA docs after compaction; use fresh AX indices.
-- **Mac unlocked by user after the checkpoint**. Latest CI-4dd419f app launched normally; Inspector did not open automatically.
-- Latest installed acceptance passed: saved-tab restore, branch picker opens the registered worktree, grouped tab order, Preferences → repository tab, branch-menu rebase preview → conflict resolution → incoming version → Continue. Rebase result `95a8ba52f5863d39ce7564c27e6f8f3eb710c17e` has parent `55e213022f5e1ed11e599c48e2770f62ae2d0f51` and clean worktree. Remaining: broader replay, desktop crash recovery and Windows installed acceptance. Normal macOS rebase Abort and quit/relaunch Resume passed in the follow-up below. Help → Toggle Developer Tools opened the Inspector and toggled it closed in the installed app; startup remained closed. Real authenticated provider writes, Windows runtime, full advanced/LFS parity remain separate limitations.
-- Preserve old residue: modified `src-tauri/Cargo.lock` and untracked `src-tauri/permissions/autogenerated/*.toml`. Do not stage/delete these. Old Branchdesk process/app remains untouched.
-- Developer evidence/skills/analysis engines remain excluded from runtime. No secrets or caches committed.
+## Installed evidence / next acceptance
+- App: /Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app. CUA binding latestFloe, Mac unlocked at last observation. Always read fresh AX state.
+- Synthetic root: /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj.
+- Verified: init/stage/commit; Worktree isolation/create/open/lock/remove/restore; merge resolution; rebase completion/abort and normal quit/restart/resume; saved tabs; Preferences tab navigation; Worktree picker/group order; Help Inspector toggle.
+- Latest native read-only check: feature/topic branch action → cherry-pick preview, correct target95a8ba52/HEADd9e5c18, one conflict; close returned focus. No replay write performed.
+- Open: broader replay writes, off-page/remote/tag routes, desktop crash cases, real authenticated provider writes, Windows installed acceptance. Other providers, SSH settings, embedded terminal, full LFS and advanced signing limits remain in FEATURE-COMPLETION.md.
 
-- Native Mac is unlocked; latest app remains open on the completed synthetic rebase. No temporary fixture HTML/TSX files remain. Current browser preview is back on the main repository screen.
-
-## Resolution text validation follow-up
-- Both inline and full conflict editors now reject NUL and text exceeding 5 MiB in UTF-8 before saving, matching native FILE_LIMIT rather than JavaScript character count. Empty content remains valid.
-- TypeScript and all 243 frontend tests passed, including ASCII, Korean, emoji byte boundaries and embedded NUL. No local build.
-- TODO: installed UI oversized-text/error announcement and cancelled native approval with manual text; rebase abort/restart remains unverified. Latest package does not contain this follow-up yet.
-
-## Installed rebase abort follow-up
-- CI-4dd419f: on synthetic acceptance/rebase-abort at d754f863, canceling the Abort native approval retained the unresolved draft. Approving Abort closed it; HEAD stayed d754f863d7ac582010d9cdf0e0bc2354de8ca8fb and git status remained clean.
-- Found and corrected misleading completion notice after Abort: source now explicitly says the draft was canceled and current files retained. This wording is not in the installed package yet. Restart recovery remains unverified.
-- Check desktop run 47592532751 covers remote main 36711e9. Both macOS and Windows completed successfully; watcher session 83003 exited 0. Follow-up source batch to be checked: Abort notice, inline resolution synchronization, shared close guard.
-
-## Rebase recovery evidence scope
-- Existing native tests in `src-tauri/src/repository/rebase.rs` cover session reopen after GC (`conflict_draft_resumes_resolutions_and_final_commit_matches_git`), killed draft saves/finalization without duplicate commits (`rebase_draft_actual_save_and_completion_kills_resume_without_duplicate_commits`), and killed checkout rollback/resumption (`resolved_rebase_checkout_kills_roll_back_then_resume_saved_draft`). These are substantive process-interruption tests, not UI mocks.
-- The outstanding restart item is installed desktop quit/relaunch → restore tabs → Resume rebase → retained resolution and completion. Native automated coverage must not be described as absent, nor substituted for this UI gate. Run 47592532751 has now passed both platforms at 36711e9; later source changes need their own check.
-
-## Installed desktop restart acceptance — CI-4dd419f
-- Synthetic acceptance/rebase-abort: saved manual resolution `Resolved after desktop restart\n`, quit via Cmd+Q, relaunched exact installed app, restored four tabs through native confirmations, selected Resume rebase, then Continue with native approval.
-- Result HEAD `d9e5c1865dce0b4b00ac5dc2ccb62e18fc3fd26d`, parent `55e213022f5e1ed11e599c48e2770f62ae2d0f51`; file.txt exactly retained the saved text and git status was clean.
-- This supersedes the normal desktop quit/relaunch Resume TODO above. It does not prove desktop crash recovery, Windows installed acceptance or every conflict type.
-
-## Inline resolution editor follow-up
-- Source now synchronizes clean input from updated saved resolution and clears manual dirty state only after matching saved-value acknowledgement. Cancel/failure leaves input intact; edits made after a save request invalidate that request tracking.
-- TypeScript and existing 243 frontend tests passed. These tests do not establish effect/interaction behavior. TODO: browser/native interaction checks for external saved-text update, canceled approval, successful side selection, and editing during save acknowledgement.
-- Remaining known gap: sequence navigation, Abort/Skip and process-quit handling for inline manual edits. Merge/rebase/single-replay Close protection was added below; full ConflictEditor has its own close guard.
-
-- Inline editor browser fixture acceptance at d605335: external saved text updated clean input; canceled save retained manual text; acknowledged side save cleared stale manual text; late text-save acknowledgement retained newer edits. Temporary fixture files and tab removed. Native approval integration remains separate. Evidence: /tmp/floe-resolution-sync.png.
-
-## Inline close guard implementation
-- Shared useResolutionCloseGuard now protects inline manual text on Close/Escape-close buttons in merge, rebase and single cherry-pick/revert panels, reusing DiscardDraftDialog and useDraftPresence. Discard closes only the UI and does not delete saved native resolutions. Busy state prevents leaving.
-- TypeScript and existing 243 frontend tests passed. TODO interaction: type → Close → Keep editing preserves text; Close → discard closes UI; clean/successfully-saved editor closes directly; Escape targets the nested confirmation first. Sequence panel, Abort/Skip and process quit remain separate paths to audit. Not included in installed CI-4dd419f.
-
-- Close-guard browser fixture at f9be7b2: manual input → Close opened confirmation, Keep editing retained exact input, Discard and continue closed the panel. Temporary files/tab removed. This isolates the shared hook; installed panel Escape/focus and app quit remain separate gates. Evidence /tmp/floe-resolution-close-guard.png.
-
-## Sequence unsaved-text guard
-- Extended shared resolution guard with deferred action support. Sequence Apply/Skip/Abort/Stop now ask before proceeding with unsaved inline resolution text; resolution saves themselves are not gated. Native mutation approval remains unchanged.
-- TypeScript and existing 243 frontend tests pass. TODO: sequence fixture interactions for Keep editing, deferred exact action, native approval cancellation and dirty text persistence; full installed acceptance still targets old 4dd419f.
-
-- Sequence browser fixture at 72f2aca: dirty text → Skip → Keep editing left callback untouched and text intact; confirming then emitted exactly skipSequence(sequence_id=sequence, ordinal=1). Callback-only fixture did not mutate Git, and retained input while no new native result arrived. Temporary files/tab removed; /tmp/floe-sequence-guard.png. Remaining Apply/Abort/Stop and native approval flows are not claimed.
-
-- Single merge/replay/rebase Abort and replay/rebase Skip now use the same deferred unsaved-text guard; existing native confirmation remains authoritative. TypeScript passed; actual per-operation callbacks and native approval cancellation remain TODO. No new package/build triggered for this extension.
-
-## Sequence conflict grouping
-- Inspected GitKraken reference `design/reference/screenshots/live/026-merge-conflicts.jpg`. SequenceProgressPanel now reuses ConflictFileList for unresolved/resolved groups, paths and saved-choice labels, retaining version reads, ordinal-scoped saves and dirty guard. No native/API changes.
-- TypeScript and 243 frontend tests passed (existing sequence rendering test now checks saved-choice grouping). Rendered browser/native layout acceptance remains TODO; no full visual-parity claim.
-- Current remote/main code 729cba2 is checked by live run 47594197132. Sequence grouping is a later local change; do not restart this live run for it.
-
-## App quit with unsaved resolution text
-- Added transient presence tokens (no text/paths stored) for full and inline resolution editors. Native shutdown handshake now refuses exit while any editor is dirty, retaining existing commit/workspace flush behavior once clean. Cleanup removes tokens on save/unmount.
-- TypeScript and 244 frontend tests passed, including multiple independent registrations/idempotent cleanup. Native Cmd+Q/close with dirty resolution and visible warning still require new packaged-app acceptance.
-
-- Exit refusal now displays a dedicated foreground dialog with Return to editing instead of only an error banner behind the conflict panel. Uses existing modal styles/focus handling, no forced discard or security-setting changes. TypeScript passed; native visual/focus acceptance remains pending.
-
-- Integrated browser fixture used real RebaseResolutionDialog + installModalFocus + resolution presence registry + exit dialog: first Escape requested discard, second Escape canceled only the confirmation and restored text/textarea focus. Simulated exit was refused while dirty; Return to editing restored text/focus. This does not invoke native shutdown IPC or prove native Cmd+Q. Temp sources/tab removed; /tmp/floe-resolution-exit-guard.png.
-
-## Repository activation guard
-- activate() now refuses changing repositories while any conflict editor has unsaved text and displays the same foreground notice with navigation-specific copy. This also stops closeRepositoryTabs before any session closes when the active tab must change. Existing background-tab closing is unaffected.
-- Consolidated local validation at e49e5b6: TypeScript and all 245 frontend tests across 70 files passed, including activation refusal preserving all sessions. Actual tab-switch/close-native-menu behavior remains a packaged-app TODO.
-
-- Styled browser fixture rendered SequenceProgressPanel with the actual shared theme; unresolved/resolved counts, paths and saved-choice labels were visible. Evidence: design/reports/fidelity-2026-12-06/sequence-conflict-groups.png. Native layout/operation acceptance remains pending. Temporary preview sources removed.
-
-## Continue after editing a saved resolution
-- Merge and single cherry-pick/revert Continue now use the shared unsaved-text confirmation. Previously a user could save a side, type replacement text, then inadvertently apply the previous saved choice. Keep editing retains text; discard confirmation proceeds with saved resolutions and the existing native approval. Rebase Continue is already disabled while a pending conflict exists.
-- TypeScript and 245 existing frontend tests passed. TODO browser/native acceptance: save a side → type replacement → Continue → Keep editing retains text/no IPC; repeat → discard → native Cancel retains text; save replacement → Continue applies replacement. Existing tests do not establish these new interaction paths.
-
-## Preserve other conflict editors during save
-- resolveMerge/resolveReplay no longer call broad apply() on successful draft save. Fetch the updated preview while busy, then update snapshot and preview together; merge panel identity now uses repository/target rather than revision. Other file editors therefore remain mounted while one saved choice updates. Start/abort/final application retain broad invalidation. Preview failure still invalidates to avoid stale revision writes.
-- TypeScript passed. TODO: two-conflict native/browser flow: edit B without saving, save A, verify B text/dirty guard survives, then save B and Continue. Remaining limitation: moving the saved row between unresolved/resolved groups remounts that row; edits made concurrently with asynchronous save need separate acceptance.
-
-- Browser component fixture acceptance for merge Continue: saved Current choice → typed unsaved replacement → Continue showed confirmation with callback count 0; Keep editing preserved exact replacement and count 0; repeat Continue → Discard and continue invoked callback exactly once. Synthetic callback only, not native approval/Git mutation. Temporary fixture sources removed. Replay and two-file native paths remain TODO.
-
-- Two-file merge component fixture: typed B, saved Current for A, incremented plan revision with stable repository/target identity. B retained the same textarea DOM node and exact text; groups became 1 unresolved/1 resolved; Close displayed discard confirmation without invoking close. This validates component reconciliation, not App native IPC/failure handling. Temporary fixture removed.
-
-- Replay component fixture (revert): unsaved replacement → submit Apply replay showed confirmation with no callback; Keep editing retained exact text and no callback; repeat/discard invoked Continue once. Native approval and Git write not invoked. Temporary sources removed.
-
-## Installed branch-tip entry acceptance (4dd419f)
-- macOS synthetic rebase-fixture: LOCAL → feature/topic actions → Cherry-pick commit opened target 95a8ba52; Preview changes returned one file.txt conflict against HEAD d9e5c18 with parent55e21302. Close restored focus to the feature/topic actions trigger. No resolution draft started or Git write applied. This verifies installed branch-menu/preview routing only; off-page lookup, remote/tag routes and actual cherry-pick mutation remain open.
+## Evidence and environment
+- Detailed chronological evidence: [acceptance-2026-12-06.md](acceptance-2026-12-06.md). It contains historical states, superseded by this checkpoint.
+- Capture provenance: design/reports/fidelity-2026-12-06/index.json; no blanket native/visual acceptance.
+- Vite http://127.0.0.1:1421/ was running; temporary fixture sources removed. No need to restart if alive.
+- Preserve unrelated residue: modified src-tauri/Cargo.lock and untracked autogenerated permission files. Never stage/delete them as part of this batch.
