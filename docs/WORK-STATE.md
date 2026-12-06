@@ -53,3 +53,8 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Synthetic acceptance/rebase-abort: saved manual resolution `Resolved after desktop restart\n`, quit via Cmd+Q, relaunched exact installed app, restored four tabs through native confirmations, selected Resume rebase, then Continue with native approval.
 - Result HEAD `d9e5c1865dce0b4b00ac5dc2ccb62e18fc3fd26d`, parent `55e213022f5e1ed11e599c48e2770f62ae2d0f51`; file.txt exactly retained the saved text and git status was clean.
 - This supersedes the normal desktop quit/relaunch Resume TODO above. It does not prove desktop crash recovery, Windows installed acceptance or every conflict type.
+
+## Inline resolution editor follow-up
+- Source now synchronizes clean input from updated saved resolution and clears manual dirty state only after matching saved-value acknowledgement. Cancel/failure leaves input intact; edits made after a save request invalidate that request tracking.
+- TypeScript and existing 243 frontend tests passed. These tests do not establish effect/interaction behavior. TODO: browser/native interaction checks for external saved-text update, canceled approval, successful side selection, and editing during save acknowledgement.
+- Remaining known gap: inline manual edits still need parent navigation/close protection across merge, replay, sequence and rebase; full ConflictEditor has its own close guard.

@@ -5,7 +5,7 @@ import {ConflictEditor} from './ConflictEditor';
 import {SigningOption} from './SigningOption';
 import {useIdentityFields} from './useIdentityFields';
 import type {CommitIdentity} from './commitIdentity';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from './OriginalIcons';
 import { FileContentView } from './FileContentView';
 import { DiffView } from './DiffView';
@@ -15,8 +15,20 @@ const labels={upToDate:'Already up to date',fastForward:'Fast-forward available'
 function Version({label,value,onRead,busy}:{label:string;value:ConflictVersion|null;onRead?:()=>void;busy?:boolean}){return <p><strong>{label}: </strong>{value?`${value.path} · ${value.oid.slice(0,7)}`:'Absent'}{value&&onRead&&<button disabled={busy} onClick={onRead}>Read {label}</button>}</p>;}
 export function ResolutionEditor({value,onSave,busy}:{value?:MergeResolution;onSave:(resolution:MergeResolution)=>void;busy:boolean}) {
  const [text,setText]=useState(value?.kind==='text'?value.text:'');
+ const [dirty,setDirty]=useState(false);
+ const pending=useRef<{before:MergeResolution|undefined;resolution:MergeResolution}|null>(null);
+ useEffect(()=>{
+  const request=pending.current;
+  const acknowledged=!!request&&value!==request.before&&value?.kind===request.resolution.kind&&(value.kind!=='text'||request.resolution.kind==='text'&&value.text===request.resolution.text);
+  if(acknowledged){pending.current=null;setDirty(false);setText(value?.kind==='text'?value.text:'');}
+  else if(!dirty)setText(value?.kind==='text'?value.text:'');
+ },[value,dirty]);
  const textError=resolutionTextError(text);
- return <div><p>Saved resolution: {value?.kind??'Unresolved'}</p><button disabled={busy} onClick={()=>onSave({kind:'ours'})}>Use current</button><button disabled={busy} onClick={()=>onSave({kind:'theirs'})}>Use incoming</button><button disabled={busy} onClick={()=>onSave({kind:'delete'})}>Delete file in result</button><textarea aria-label="Resolved file content" value={text} disabled={busy} onChange={e=>setText(e.target.value)}/><button disabled={busy||!!textError} onClick={()=>{if(!busy&&!textError)onSave({kind:'text',text});}}>Save edited resolution</button>{textError&&<p role="alert">{textError}</p>}</div>;
+ const save=(resolution:MergeResolution)=>{
+  if(busy||(resolution.kind==='text'&&resolutionTextError(resolution.text)))return;
+  pending.current={before:value,resolution};onSave(resolution);
+ };
+ return <div><p>Saved resolution: {value?.kind??'Unresolved'}</p><button disabled={busy} onClick={()=>save({kind:'ours'})}>Use current</button><button disabled={busy} onClick={()=>save({kind:'theirs'})}>Use incoming</button><button disabled={busy} onClick={()=>save({kind:'delete'})}>Delete file in result</button><textarea aria-label="Resolved file content" value={text} disabled={busy} onChange={e=>{pending.current=null;setDirty(true);setText(e.target.value);}}/><button disabled={busy||!!textError} onClick={()=>save({kind:'text',text})}>Save edited resolution</button>{textError&&<p role="alert">{textError}</p>}</div>;
 }
 export function MergePreviewDialog({defaultIdentity,plan,onClose,onApply,onCommit,onRead,onReadVersion,content,draft,onStart,onResolve,onContinue,onAbort,signingAvailable=false,onCancelSigning,busy=false}:{defaultIdentity?:CommitIdentity|null;plan:MergePlan;onClose:()=>void;draft?:MergeDraft|null;onStart?:()=>void;onResolve?:(id:string,resolution:MergeResolution)=>void;onContinue?:(message:string,author:string,email:string,signed?:boolean)=>void;onAbort?:()=>void;onRead?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>void;onReadVersion?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>Promise<FileContent|null>;content?:FileContent|null;onApply?:()=>void;onCommit?:(message:string,author:string,email:string,signed?:boolean)=>void;signingAvailable?:boolean;onCancelSigning?:()=>void;busy?:boolean}) {
  const [editorIndex,setEditorIndex]=useState<number|null>(null);
