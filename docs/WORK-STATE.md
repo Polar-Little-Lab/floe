@@ -28,6 +28,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Synthetic root: /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj.
 - Verified: init/stage/commit; Worktree isolation/create/open/lock/remove/restore; merge resolution; rebase completion/abort and normal quit/restart/resume; saved tabs; Preferences tab navigation; Worktree picker/group order; Help Inspector toggle.
 - Latest native read-only check: feature/topic branch action → cherry-pick preview, correct target95a8ba52/HEADd9e5c18, one conflict; close returned focus. No replay write performed.
+- Prepared two-conflict fixture: /tmp/floe-multi-conflict-fixture.json records path/base/main/topic and two paths (space + Korean). git merge-tree confirmed exactly two content conflicts; working tree clean. Use new packaged app for B edit → save A → verify B retained → quit/tab/refresh refusal → save B → Continue. Preparation is not app acceptance.
 - Open: broader replay writes, off-page/remote/tag routes, desktop crash cases, real authenticated provider writes, Windows installed acceptance. Other providers, SSH settings, embedded terminal, full LFS and advanced signing limits remain in FEATURE-COMPLETION.md.
 
 ## Evidence and environment
