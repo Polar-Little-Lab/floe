@@ -85,3 +85,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - TypeScript and 244 frontend tests passed, including multiple independent registrations/idempotent cleanup. Native Cmd+Q/close with dirty resolution and visible warning still require new packaged-app acceptance.
 
 - Exit refusal now displays a dedicated foreground dialog with Return to editing instead of only an error banner behind the conflict panel. Uses existing modal styles/focus handling, no forced discard or security-setting changes. TypeScript passed; native visual/focus acceptance remains pending.
+
+- Integrated browser fixture used real RebaseResolutionDialog + installModalFocus + resolution presence registry + exit dialog: first Escape requested discard, second Escape canceled only the confirmation and restored text/textarea focus. Simulated exit was refused while dirty; Return to editing restored text/focus. This does not invoke native shutdown IPC or prove native Cmd+Q. Temp sources/tab removed; /tmp/floe-resolution-exit-guard.png.
