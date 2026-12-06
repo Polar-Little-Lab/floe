@@ -74,3 +74,8 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - Sequence browser fixture at 72f2aca: dirty text → Skip → Keep editing left callback untouched and text intact; confirming then emitted exactly skipSequence(sequence_id=sequence, ordinal=1). Callback-only fixture did not mutate Git, and retained input while no new native result arrived. Temporary files/tab removed; /tmp/floe-sequence-guard.png. Remaining Apply/Abort/Stop and native approval flows are not claimed.
 
 - Single merge/replay/rebase Abort and replay/rebase Skip now use the same deferred unsaved-text guard; existing native confirmation remains authoritative. TypeScript passed; actual per-operation callbacks and native approval cancellation remain TODO. No new package/build triggered for this extension.
+
+## Sequence conflict grouping
+- Inspected GitKraken reference `design/reference/screenshots/live/026-merge-conflicts.jpg`. SequenceProgressPanel now reuses ConflictFileList for unresolved/resolved groups, paths and saved-choice labels, retaining version reads, ordinal-scoped saves and dirty guard. No native/API changes.
+- TypeScript and 243 frontend tests passed (existing sequence rendering test now checks saved-choice grouping). Rendered browser/native layout acceptance remains TODO; no full visual-parity claim.
+- Current remote/main code 729cba2 is checked by live run 47594197132. Sequence grouping is a later local change; do not restart this live run for it.

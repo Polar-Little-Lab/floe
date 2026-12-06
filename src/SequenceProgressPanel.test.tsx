@@ -24,7 +24,7 @@ test('current sequence conflict exposes saved editor and version reads without r
  const current={oid:'source',kind:'cherryPick' as const,mainline:null};
  const plan={revision:'r',head:'h',target:'source',parent:'p',kind:'cherryPick' as const,resultTree:null,conflicts:[{ancestor:null,ours:{id:'f',path:'<conflict>',oid:'ours'},theirs:{id:'f',path:'<conflict>',oid:'theirs'}}],blockers:['CONFLICTS'],empty:false,diff:{text:'',truncated:false}};
  const html=renderToStaticMarkup(<SequenceProgressPanel progress={{...progress,current,resolutions:{f:{kind:'text',text:'<saved>'}}}} plan={plan} disabled={false} onAction={()=>{}} onInspect={()=>{}} onRead={()=>{}}/>);
- expect(html).toContain('Inspect current step');expect(html).toContain('Sequence conflicts');expect(html).toContain('Saved resolution: text');expect(html).toContain('&lt;saved&gt;');expect(html).toContain('&lt;conflict&gt;');expect(html).toContain('Read ours');expect(html).toContain('Read theirs');expect(html).toContain('Save edited resolution');
+ expect(html).toContain('Resolved Files');expect(html).toContain('Saved choice: Edited content');expect(html).toContain('Inspect current step');expect(html).toContain('Sequence conflicts');expect(html).toContain('Saved resolution: text');expect(html).toContain('&lt;saved&gt;');expect(html).toContain('&lt;conflict&gt;');expect(html).toContain('Read ours');expect(html).toContain('Read theirs');expect(html).toContain('Save edited resolution');
  const pending=renderToStaticMarkup(<SequenceProgressPanel progress={{...progress,current,pending:true}} plan={plan} disabled={false} onAction={()=>{}} onInspect={()=>{}}/>);
  expect(pending).not.toContain('Save edited resolution');expect(pending).not.toContain('Inspect current step');
 });
