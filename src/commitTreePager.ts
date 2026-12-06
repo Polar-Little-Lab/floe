@@ -21,7 +21,7 @@ export class CommitTreePager {
     const frame=frames[frames.length-1];
     if(!frame.page){
      const page=await this.read(frame.path,frame.offset);reads++;
-     if(page.oid!==this.oid||page.path!==frame.path||page.offset!==frame.offset||page.entries.length>2000||page.nextOffset!==null&&page.nextOffset<=frame.offset)throw new Error('INVALID_TREE_PAGE');
+     if(page.oid!==this.oid||page.path!==frame.path||page.offset!==frame.offset||page.entries.length>2000||page.nextOffset!==null&&(page.nextOffset!==frame.offset+page.entries.length||page.nextOffset<=frame.offset))throw new Error('INVALID_TREE_PAGE');
      frame.page=page;
     }
     const page=frame.page;

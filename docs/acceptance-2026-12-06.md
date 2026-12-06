@@ -238,3 +238,7 @@ Inspected tree_browser.rs read/search. Directory pages preserve fresh-revision a
 ## Whole commit Path/Tree integration
 
 CommitTreePager reuses existing revision-authorized directory API; no new native privilege or unbounded recursive request. Inline browser keeps cursor/batches, displays full paths or hierarchy with collapse, and reports incomplete/depth-limited enumeration. Selection rereads the entry folder/page and checks ID/path/kind before content; this maintains existing history/blame read routes. Browser synthetic fixture verified More→complete, Tree collapse and selected file, symlink disabled. Screenshot /tmp/floe-whole-commit-tree.png. TypeScript and7 targeted tests passed. Native full traversal/content/history and malformed/depth/concurrency cases still TODO; no overall visual-parity claim.
+
+### Whole-tree cursor failure boundaries
+
+Eight synthetic-loader tests now cover nested pages/no symlink traversal, failed nested read rollback,600-file batching, concurrent request refusal, depth64 reporting with no deeper read, wrong commit response retry, nonadvancing offset and skipped-offset rejection. Tightened next offset to exactly current offset plus returned count, so malformed gaps cannot silently omit files. TypeScript passed. These are frontend cursor tests; actual native stale-revision and whole-tree screen acceptance remain pending.
