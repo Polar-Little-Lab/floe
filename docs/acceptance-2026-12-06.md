@@ -289,3 +289,10 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Artifact-only run47604268313 completed success on both platforms; public publish skipped. Downloaded macOS ZIP checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4 matched SHA256SUMS.
 - Extracted /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app; strict/deep codesign, stapler and Gatekeeper passed (Notarized Developer ID).
 - Closed old0ede05c with CmdQ; launched exact new path. Process path verified; native Restore repository tabs prompt visible with the two synthetic repositories. No inspector opened automatically. Actual new-feature acceptance not yet performed.
+
+## Installedafb3bfe workspace draft navigation and shutdown
+- Restored both synthetic repository tabs through native access confirmations.
+- Edited existing FLOE acceptance workspace description to `Retain workspace draft after cancelled quit`, closed editor without saving, then clicked sequence tab. Discard workspace draft prompt appeared; Keep editing retained Launchpad.
+- CmdQ prompted the same guard. Keep editing retained the running app; a second CmdQ prompted again, proving the cancellation released the native pending-quit gate. Kept editing again and reopened editor; exact description remained.
+- Closed editor, CmdQ, Discard and continue. Process listing confirmed CI-afb3bfe app exited. Test-only draft discarded; no workspace save was submitted.
+- This verifies existing-workspace draft navigation, native quit cancellation/retry, retained text and accepted quit for afb3bfe. Provider-panel dirty state, nested preference guards, disk/write failures and crash recovery remain open.

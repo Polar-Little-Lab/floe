@@ -13,7 +13,7 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Remote main afb3bfe: Check47604250306 is live; do not push yet. Artifact-only package47604268313 completed success on both platforms.
 - Local follow-up through20bb88e invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and269 tests/76 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
 - Installed package0ede05c from developer run47599479226 passed both-platform packaging; public publish skipped. macOS codesign strict/deep, stapler and Gatekeeper accepted Notarized Developer ID.
-- Running app: /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app (process path verified). Download checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4; codesign, stapler, Gatekeeper accepted. CUA latestFloe at Restore repository tabs prompt; old0ede05c exited. Restore two synthetic tabs before acceptance; no dirty draft. Large-tree fixture manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-tkod9hxr/manifest.json.
+- Running app: /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app (process path verified). Download checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4; codesign, stapler, Gatekeeper accepted. CUA latestFloe verified restore, workspace tab navigation guard and repeated native quit Keep/discard. App now exited after accepted discard; no dirty draft. Reopen exact afb3bfe path for whole-tree acceptance. Large-tree fixture manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-tkod9hxr/manifest.json.
 - Installed afb3bfe includes whole-file and workspace guards, but predates local asynchronous read ownership/epoch fixes. Test evidence must identify the version.
 
 ## Current implementation batch
@@ -31,7 +31,7 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 
 ## Next package acceptance
 - New source requires CI/package then installed whole-tree reads, history/blame/search, commit/repo changes, close/focus and failed/stale reads.
-- Verify existing workspace edit navigation, native quit Keep/retry/discard and nested preference/provider guard cancellation.
+- Existing workspace edit navigation and native quit Keep/retry/discard passed installedafb3bfe. Nested preference/provider guards and failure paths remain open.
 - Still open: failed-preview recovery, external revision changes, crash/disk-full cases, authenticated provider writes and Windows installed acceptance. Other providers, SSH, embedded terminal, LFS/signing limits remain in FEATURE-COMPLETION.md.
 
 ## Evidence
