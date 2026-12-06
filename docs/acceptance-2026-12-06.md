@@ -307,3 +307,9 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Rechecked reference live/007-create-branch.jpg. Whole-file rows now own their scroll container; shared Path/Tree/View all files and filter stay above it, count/More stay below it. Existing buttons/style retained; no backend boundary change.
 -420px production-component browser fixture: scrolled long512-file rows while toolbar/filter/footer stayed visible; More grew count to768 without needing to find the bottom. Screenshot /tmp/floe-whole-scroll-fixed.png. Temporary tab/files removed.
 - TypeScript passed. This is browser component evidence; installed native/full-screen layout and expanded tools/short windows remain TODO.
+
+## Installed historical tree completion and history limitation
+- afb3bfe: kept loaded-only filter `history target` while advancing all batches. Final4103 leaves, Partial listing and1 depth-limit folder matched the Git oracle minus the intentionally excluded deep leaf; More disappeared. This is count/completion evidence, not per-path extraction proof.
+- Selected Korean-path target: exact `updated 한글 content` shown. Blame showed fac78f960e2923bc408e00d2649da8fce6c31e90 and FLOE Fixture with matching text.
+- History failed explicitly with LIMIT: history commit files because the root commit contains4104 leaves. Source fix restricts only parentless commit diffs to the literal tracked path: root commits cannot have rename sources. Ordinary commit budget/rename behavior unchanged.
+- Added native regression with >MAX_FILES unrelated initial entries, literal bracket-path disambiguation, expected two-entry history/root patch and unchanged index. Native compilation/test execution deferred to CI, no local build. Installed fix acceptance remains TODO.

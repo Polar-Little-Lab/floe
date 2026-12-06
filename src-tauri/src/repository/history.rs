@@ -92,6 +92,11 @@ fn read_impl(
         let tree = commit.tree().map_err(err)?;
         let mut options = DiffOptions::new();
         options.max_size(FILE_LIMIT as i64);
+        // A root commit has no rename source. Restrict its diff to the literal
+        // tracked path so unrelated initial files do not exhaust the budget.
+        if old.is_none() {
+            options.pathspec(&path).disable_pathspec_match(true);
+        }
         let mut diff = repo
             .diff_tree_to_tree(old.as_ref(), Some(&tree), Some(&mut options))
             .map_err(err)?;
@@ -375,4 +380,32 @@ mod tests {
         assert!(patch.contains("+new identity"));
         assert!(!patch.contains("uncommitted"));
     }
+    #[test]
+    fn large_root_commit_history_filters_literal_path_without_mutating_index() {
+        let d = tempfile::tempdir().unwrap();
+        Repository::init(d.path()).unwrap();
+        for index in 0..=MAX_FILES {
+            fs::write(d.path().join(format!("unrelated-{index}.txt")), "unrelated\n").unwrap();
+        }
+        let path = "target[1].txt";
+        fs::write(d.path().join(path), "original\n").unwrap();
+        fs::write(d.path().join("target1.txt"), "not the literal target\n").unwrap();
+        let base = commit(d.path(), "Large root");
+        fs::write(d.path().join(path), "updated\n").unwrap();
+        let head = commit(d.path(), "Update target");
+        let mut session = Session::new(d.path().into()).unwrap();
+        let snapshot = session.snapshot().unwrap();
+        let before = fs::read(d.path().join(".git/index")).unwrap();
+        let page = session.tree_file_history(&snapshot.revision, &head, path, 0, Some(&base)).unwrap();
+        assert_eq!(page.entries.iter().map(|entry| entry.oid.as_str()).collect::<Vec<_>>(), vec![head.as_str(), base.as_str()]);
+        assert_eq!(page.entries[1].status, "added");
+        assert_eq!(page.next_offset, None);
+        assert!(!page.limit_reached);
+        let patch = page.diff.unwrap().text;
+        assert!(patch.contains("+original"));
+        assert!(!patch.contains("not the literal target"));
+        assert!(!patch.contains("unrelated"));
+        assert_eq!(fs::read(d.path().join(".git/index")).unwrap(), before);
+    }
+
 }
