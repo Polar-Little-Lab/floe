@@ -284,3 +284,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Init opened Initialize a Repository with Create new selected and initial branch main; blank submission disabled. Escape restored management and Init focus.
 - Browse opened Open repository with Open existing selected and path/recent entries; blank Open path disabled. Escape restored management and Browse focus.
 - No clone/create/open submission or remote connection occurred. This closes the dialog routing gate only, not write/folder-picker/visual parity gates.
+
+## afb3bfe package installed
+- Artifact-only run47604268313 completed success on both platforms; public publish skipped. Downloaded macOS ZIP checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4 matched SHA256SUMS.
+- Extracted /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app; strict/deep codesign, stapler and Gatekeeper passed (Notarized Developer ID).
+- Closed old0ede05c with CmdQ; launched exact new path. Process path verified; native Restore repository tabs prompt visible with the two synthetic repositories. No inspector opened automatically. Actual new-feature acceptance not yet performed.
