@@ -160,3 +160,7 @@ Reference live007 shows View all files beside Path/Tree. Added direct action to 
 ### Sequence step input regression
 
 Production SequenceProgressPanel mounted in a temporary Vite fixture: message and Keep empty commit retained after same-step refresh and pending true→false recovery transition. Advancing ordinal cleared message and unchecked Keep empty commit; committer identity retained; Apply disabled until a fresh message. Screenshot /tmp/floe-sequence-step-reset.png. Fixture removed. This is component state evidence, not installed application/recovery acceptance.
+
+### Repeated sequence source isolation
+
+Conflict row React keys now include sequence ID and ordinal, not only source/file IDs; full editor identity also includes sequence ID. Production component fixture advanced ordinal with identical source/file IDs: prior inline text was absent in the new step. This bypassed the normal guarded action deliberately to exercise identity isolation; it does not prove native skip/apply guards. Screenshot /tmp/floe-repeated-step-isolation.png; temporary fixture removed. TypeScript and five SequenceProgressPanel tests passed. Native same-source repetition remains TODO.
