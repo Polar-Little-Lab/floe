@@ -348,3 +348,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - App became accessible on the next observation after a transient noWindowsAvailable tool error; process remained running, no restart required.
 - From whole-tree search→root history→After file, selected fac78f9 in graph: commit header/changed files updated, View all files unchecked, prior inline browser/history/content absent.
 - Switched to rebase repository tab: rebase selected,0 changes on acceptance/rebase, no prior whole-tree/history content. This verifies settled navigation cleanup; delayed in-flight response races remain a distinct gate.
+
+## Installed7acca81 linked-worktree navigation
+- After screen unlock, opened the isolated floe-ui-acceptance-20261206-v_aswrmj/repository through New Tab recent repositories. Branch picker marked acceptance-worktree and flow-after-create as Open worktree, while feature/conflict remained Checkout.
+- Selected acceptance-worktree and accepted the local repository read prompt. A separate linked-worktree tab opened and selected, repository/branch both acceptance-worktree, WIP0. Parent repository tab remained present. No checkout or Git write was requested.
+- Linked-worktree limitations remain explicit: Pull/Push and worktree management are disabled; this verifies navigation only, not unsupported writes. Current Check47605966908 macOS succeeded; Windows remains running, so pending source commits were not pushed.
