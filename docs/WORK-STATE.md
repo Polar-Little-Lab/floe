@@ -21,6 +21,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Merge/replay Continue confirms unsaved edits; inline close/abort/skip guards preserve editing on cancellation.
 - Successful merge/replay resolution save updates snapshot/preview without resetting other editors; merge identity is repository/target rather than revision.
 - Browser fixtures: merge/revert Continue keep/discard callback gating; two-file merge preserves B textarea/text/dirty guard when A is saved; nested modal Escape/focus and simulated exit refusal. These are component evidence, not native approval/IPC.
+- Post-850a96a local change: sequence resolution saves now refresh snapshot/step preview without broad apply() clearing other editors. Continue/Skip/Abort unchanged; preview failure still invalidates. Not included in the running package; multi-file sequence acceptance remains TODO.
 - TODO native new package: dirty editor → Cmd+Q/tab change/tab close; save A while editing B; Continue keep/discard/native Cancel; preview refresh failure after save. Group migration still remounts the saved row; no full concurrent-save claim.
 
 ## Installed evidence / next acceptance
