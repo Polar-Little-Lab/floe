@@ -339,3 +339,7 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - On supported checkout3bae7d8 selected HEAD and opened all-files. Entire-commit search `history target` found1 hit after4103 scanned entries. Selecting hit showed `updated 한글 content`.
 - View file history now succeeded: modified fac78f9 and added fa0f200, End of History. Selected root fa0f200: diff included `+original content`; After file showed exact `original content`. This confirms the prior LIMIT root-history regression fixed in this package for the test case. Git HEAD remained3bae7d83894540cc9c626914c38ce55bcae2e610, worktree clean.
 - Deferred focus candidate still failed: filter focus→Escape returned unchecked control, but Space did not reopen. Keep focus gate failing; next-frame scheduling alone was insufficient. No claim of keyboard restoration success.
+
+## Preserve changed-file view during whole-file browsing
+- Source review confirmed toggling all-files unmounted CommitFileList, discarding its local query/status/sort/tree/collapse state. Changed-file view now remains mounted in a hidden wrapper while the inline browser is shown; repository/commit key still resets it on context changes.
+- Existing deferred focus callback additionally rejects hidden ancestors. This preserves the original checkbox node for restoration and avoids focusing the hidden view during unrelated renders. TypeScript passed; native filter/sort preservation and Escape→Space still need verification. Do not claim this resolves the focus defect yet.
