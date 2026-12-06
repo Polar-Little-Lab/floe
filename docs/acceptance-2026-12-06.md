@@ -278,3 +278,9 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Entered graph page size500.5: integer-range validation appeared and both save actions disabled. Discard restored500.
 - With unchanged saved start view Pull requests, Save and Open Launchpad left Preferences and selected Pull requests (prior Launchpad view was WIPs), retaining the synthetic selected workspace.
 - No invalid setting persisted; original values restored. Other start views, range endpoints, storage failure and graph consumer behavior remain unverified; do not close their broader gates.
+
+## Installed0ede05c Repository Management entry points
+- Clone opened Clone a Repository with Clone remote selected and URL/destination fields; blank submission disabled. Escape restored management and Clone focus.
+- Init opened Initialize a Repository with Create new selected and initial branch main; blank submission disabled. Escape restored management and Init focus.
+- Browse opened Open repository with Open existing selected and path/recent entries; blank Open path disabled. Escape restored management and Browse focus.
+- No clone/create/open submission or remote connection occurred. This closes the dialog routing gate only, not write/folder-picker/visual parity gates.

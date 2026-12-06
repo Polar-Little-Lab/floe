@@ -5,7 +5,7 @@ Implemented: repository toolbar Browse / Clone / Init / New Workspace; New Works
 Reference inspected: `screenshots/official/e8631c247363-add-new-workspace-2025_2x.png` in the parent research workspace (GitKraken Repository Management), plus `259605735409-select-workspace-launchpad-2025_2x.png` and `7537e5a7be42-gkd-10-2-edit-workspace.png`. Reference captures are not packaged in the app.
 
 ## Deferred verification
-- [ ] Browse / Clone / Init still open their existing dialogs.
+- [x] Browse / Clone / Init open the matching existing dialogs; installed0ede05c verified2026-12-06. Escape returns to Repository Management and restores each trigger focus. Submission/native folder picker remain separate gates.
 - [x] New Workspace opens the shared editor; saving persists and selects the workspace. Installed0ede05c: empty synthetic workspace created and retained after Reload workspaces (2026-12-06); normal restart also verified in the same installed package; failure remains a separate gate.
 - [ ] Canceling a provider draft navigation prompt leaves the repository screen unchanged.
 - [ ] An existing workspace editor draft is retained when reopening it from repository management.
