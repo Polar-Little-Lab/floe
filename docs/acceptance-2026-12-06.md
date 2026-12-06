@@ -188,3 +188,7 @@ Selection changes now clear inline tree state when its commit differs from selec
 ### Inline Escape interaction evidence
 
 Production component fixture: first Escape closed the expanded PanelTools and kept browser region with focus on tool summary; second Escape invoked close and restored fixture changed-files view. With busy=true, Escape from folder filter retained browser and loading state. Screenshot /tmp/floe-inline-busy-escape.png. Fixture removed. Actual App selection-effect and native focus restoration remain unverified; IME branch was not exercised.
+
+### Inline focus restoration implementation
+
+CommitFileList exposes the all-files checkbox ref. Closing inline browsing records the repository/commit target and consumes it when that checkbox remounts, focusing without scrolling. Selection/repository changes clear the pending focus target; independent modal browsing does not set it. TypeScript and four targeted component render tests passed; actual App focus restoration remains TODO (render tests do not prove focus).

@@ -50,3 +50,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Inline file search/path controls now use shared PanelTools; search results remain outside the disclosure. New component tests cover inline region versus modal semantics and retained navigation. TypeScript and four targeted tests passed; 420px browser fixture verified folder/file callbacks, Enter search and results staying visible after tools close. Native reads/history/blame and accessibility remain TODO.
 
 - Inline lifecycle follow-up clears tree state on commit/WIP selection changes and supports Escape inside region (nested tools first; busy/IME guarded). TypeScript and targeted render tests passed; Browser fixture verified nested-tools-first Escape, second Escape close, and busy refusal. Actual App selection-effect/native focus and IME remain TODO.
+
+- Inline close now restores focus to the all-files checkbox via ref, scoped to the same repository/commit and cleared on selection changes. TypeScript/four render tests passed; actual App/native focus acceptance remains TODO.
