@@ -1,14 +1,14 @@
 import {createContext,useCallback,useContext,useMemo,useRef,useLayoutEffect,type ReactNode,type RefObject} from 'react';
-type Guard=(proceed:()=>void)=>void;
-type Navigation={register:(id:symbol,guard:Guard)=>()=>void;request:(proceed:()=>void)=>void};
+type Guard=(proceed:()=>void,cancel?:()=>void)=>void;
+type Navigation={register:(id:symbol,guard:Guard)=>()=>void;request:Guard};
 const Context=createContext<Navigation|null>(null);
-export type ProviderLeaveGuard=RefObject<((proceed:()=>void)=>void)|null>;
+export type ProviderLeaveGuard=RefObject<Guard|null>;
 export function ProviderNavigation({children,leaveGuard}:{children:ReactNode;leaveGuard?:ProviderLeaveGuard}){
  const guards=useRef(new Map<symbol,Guard>());
  const register=useCallback((id:symbol,guard:Guard)=>{guards.current.set(id,guard);return()=>{if(guards.current.get(id)===guard)guards.current.delete(id);};},[]);
- const request=useCallback((proceed:()=>void)=>{
+ const request=useCallback((proceed:()=>void,cancel?:()=>void)=>{
   const entries=[...guards.current.keys()];
-  const next=(index:number)=>{if(index===entries.length){proceed();return;}const guard=guards.current.get(entries[index]);if(!guard){next(index+1);return;}guard(()=>next(index+1));};
+  const next=(index:number)=>{if(index===entries.length){proceed();return;}const guard=guards.current.get(entries[index]);if(!guard){next(index+1);return;}guard(()=>next(index+1),cancel);};
   next(0);
  },[]);
  useLayoutEffect(()=>{if(!leaveGuard)return;leaveGuard.current=request;return()=>{leaveGuard.current=null;};},[leaveGuard,request]);

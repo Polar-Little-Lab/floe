@@ -1,6 +1,6 @@
 import {useProviderNavigation} from './ProviderNavigation';
 import {useCallback,useEffect,useRef,useState} from 'react';
-export type ProviderNavigationGuard=(proceed:(refresh:boolean)=>void)=>void;
+export type ProviderNavigationGuard=(proceed:(refresh:boolean)=>void,cancel?:()=>void)=>void;
 export type RegisterProviderNavigationGuard=(guard:ProviderNavigationGuard|null)=>void;
 export function useProviderPanel<T extends {repository:string;number?:number}>(onRefresh:(panel:T)=>void){
  const [panel,setPanel]=useState<T|null>(null);
@@ -10,9 +10,9 @@ export function useProviderPanel<T extends {repository:string;number?:number}>(o
  const registerNavigationGuard=useCallback<RegisterProviderNavigationGuard>(value=>{guard.current=value;},[]);
  useEffect(()=>{
   if(!navigation||!panel)return;
-  return navigation.register(identity.current,proceed=>{
+  return navigation.register(identity.current,(proceed,cancel)=>{
    const leave=(refresh:boolean)=>{if(refresh)onRefresh(panel);setPanel(null);proceed();};
-   if(guard.current)guard.current(leave);else leave(false);
+   if(guard.current)guard.current(leave,cancel);else leave(false);
   });
  });
  const requestPanel=(next:T)=>{

@@ -51,6 +51,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const [finished,setFinished]=useState(false),[unknown,setUnknown]=useState(false),[url,setUrl]=useState('');
  const [stale,setStale]=useState(false),[discard,setDiscard]=useState<'close'|'refresh'|'navigate'|null>(null);
  const pendingNavigation=useRef<((refresh:boolean)=>void)|null>(null);
+ const cancelNavigation=useRef<(()=>void)|null>(null);
  const dirtyChildren=useRef<Record<string,boolean>>({});
  const onDirty=useCallback((id:string,dirty:boolean)=>{dirtyChildren.current[id]=dirty;},[]);
  const hasDraft=()=>Object.values(dirtyChildren.current).some(Boolean)||!!comment||!!mergeTitle||!!mergeMessage||(number?editing&&!!detail&&(title!==detail.title||body!==detail.body||state!==detail.state):!finished&&(!!title||!!body||!!head||baseEdited.current||draft||(['reviewers','assignees','labels'] as const).some(key=>creationMetadata[key].length>0)||creationMetadata.milestone!=null));
@@ -60,9 +61,9 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  const refresh=()=>{if(inFlight.current||unknown)return;if(hasDraft()){setDiscard('refresh');return;}void load();};
  useEffect(()=>{
   if(!registerNavigationGuard||openCreated)return;
-  registerNavigationGuard(proceed=>{
-   if(inFlight.current)return;
-   if(hasDraft()){pendingNavigation.current=proceed;setDiscard('navigate');return;}
+  registerNavigationGuard((proceed,cancel)=>{
+   if(inFlight.current){cancel?.();return;}
+   if(hasDraft()){pendingNavigation.current=proceed;cancelNavigation.current=cancel??null;setDiscard('navigate');return;}
    proceed(needsListRefresh.current);
   });
   return()=>registerNavigationGuard(null);
@@ -117,7 +118,7 @@ function ProviderItemContent({repository,pull,number,onClose,registerNavigationG
  useEffect(()=>{if(!number)return;let active=true;queueMicrotask(()=>{if(active)void load();});return()=>{active=false;};},[]);
  const validTitle=!!title.trim();
  const content=<>
-  {discard&&<DiscardDraftDialog onCancel={()=>{pendingNavigation.current=null;setDiscard(null);}} onDiscard={()=>{const action=discard;setDiscard(null);if(action==='navigate'){const proceed=pendingNavigation.current;pendingNavigation.current=null;proceed?.(needsListRefresh.current);}else if(action==='close')onClose(needsListRefresh.current);else{void load();}}}/>}
+  {discard&&<DiscardDraftDialog onCancel={()=>{pendingNavigation.current=null;const cancel=cancelNavigation.current;cancelNavigation.current=null;setDiscard(null);cancel?.();}} onDiscard={()=>{const action=discard;setDiscard(null);if(action==='navigate'){cancelNavigation.current=null;const proceed=pendingNavigation.current;pendingNavigation.current=null;proceed?.(needsListRefresh.current);}else if(action==='close')onClose(needsListRefresh.current);else{void load();}}}/>}
   {!number&&pull&&<ProviderServiceStrip/>}
   {!number&&<p>GitHub · {repository}</p>}
   {busy&&<p role="status">Waiting for native confirmation or GitHub…</p>}

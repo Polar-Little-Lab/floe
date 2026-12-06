@@ -214,3 +214,7 @@ Source fix: LaunchpadWorkspaces now registers a ProviderNavigation guard for act
 ### Workspace navigation guard browser evidence
 
 Production LaunchpadWorkspaces inside ProviderNavigation with mocked empty local load: typed Keep workspace draft, closed editor, requested leave. Discard dialog appeared; Keep editing retained exact name and Continue workspace draft reopened it. Found own guard could intercept reopening; changed create/continue editor button to direct busy-checked open, not navigation. Repeated leave plus explicit discard completed navigation. Screenshot /tmp/floe-workspace-guard-retained.png. No storage/native write occurred; edited existing workspace, disabled/save failure and installed acceptance remain TODO. Fixture removed.
+
+## Launchpad shutdown guard integration
+
+Source inspection found native shutdown only invoked preferences leave guard, bypassing Launchpad drafts. Shutdown now chains preferences → provider/workspace navigation guards → existing flush/finishShutdown. ProviderNavigation and provider panel guard signatures propagate optional cancellation; workspace/provider Keep editing and in-flight refusal invoke cancellation, allowing finishShutdown(id,false) rather than leaving native quit pending. No automatic retry or provider writes added. TypeScript and all258 tests/75 files passed, but these tests do not prove the new native handshake. TODO: workspace and provider dirty quit Keep/discard; busy provider refusal; repeated quit after cancellation; nested settings plus Launchpad draft; save-flush failure.

@@ -377,7 +377,8 @@ export default function App(){
    };
    const perform=()=>{void proceed().then(resolve,reject);};
    const cancel=()=>{void api.finishShutdown(id,false).then(()=>resolve(),reject);};
-   if(settingsLeaveGuard.current)settingsLeaveGuard.current(perform,cancel);else perform();
+   const leaveProviders=()=>{if(launchpadLeaveGuard.current)launchpadLeaveGuard.current(perform,cancel);else perform();};
+   if(settingsLeaveGuard.current)settingsLeaveGuard.current(leaveProviders,cancel);else leaveProviders();
   });
  };
  useEffect(()=>{
