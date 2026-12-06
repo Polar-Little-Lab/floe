@@ -11,3 +11,7 @@ test('separate browser entry points retain modal semantics',()=>{
  const html=renderToStaticMarkup(<CommitTreeDialog {...props}/>);
  expect(html).toContain('role="dialog" aria-modal="true"');expect(html).toContain('modal-backdrop');expect(html).toContain('Close commit files');expect(html).not.toContain('View all files');
 });
+test('whole-file mode retains the unified toolbar without duplicate folder navigation',()=>{
+ const html=renderToStaticMarkup(<CommitTreeDialog {...props} inline wholeFiles={{entries:[],done:false,depthLimited:0}} onMoreFiles={noop} onWholeFile={noop}/>);
+ expect(html).toContain('Whole commit file layout');expect(html.match(/View all files/g)).toHaveLength(1);expect(html).toContain('Find files and navigate folders');expect(html).toContain('Load more files');expect(html).not.toContain('Back to previous commit folder page');
+});

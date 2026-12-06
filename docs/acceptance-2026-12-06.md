@@ -242,3 +242,7 @@ CommitTreePager reuses existing revision-authorized directory API; no new native
 ### Whole-tree cursor failure boundaries
 
 Eight synthetic-loader tests now cover nested pages/no symlink traversal, failed nested read rollback,600-file batching, concurrent request refusal, depth64 reporting with no deeper read, wrong commit response retry, nonadvancing offset and skipped-offset rejection. Tightened next offset to exactly current offset plus returned count, so malformed gaps cannot silently omit files. TypeScript passed. These are frontend cursor tests; actual native stale-revision and whole-tree screen acceptance remain pending.
+
+### Whole-file toolbar composition
+
+Following previously inspected live007 reference, grouped shared PanelTools, Path/Tree and View all files toggle into the list toolbar. Removed redundant breadcrumb in whole-list mode; directory mode unchanged. TypeScript passed;10 targeted tests passed, then new whole-mode render test passed (CommitTreeDialog suite3). Prior full-suite266/76 passed before toolbar change. Render assertion checks exactly one toggle, tools and paging retained, no duplicate breadcrumb; visual/native verification remains pending.

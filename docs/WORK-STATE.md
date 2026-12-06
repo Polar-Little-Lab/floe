@@ -68,3 +68,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Whole-file cursor now connected to inline browser: Path/Tree rows, loaded-only filter, folder collapse, More and explicit partial/depth status. Whole-file selection revalidates original folder/page before existing content/history/blame. TypeScript and7 targeted tests passed; synthetic browser fixture verified More→complete, Tree/collapse/selection and disabled symlink. Actual repository/native integration remains TODO.
 
 - Whole-tree cursor now rejects skipped as well as nonadvancing offsets. Eight synthetic-loader tests + TypeScript passed, including depth64, concurrent request refusal and retry after wrong-commit response. Actual native traversal/stale-revision remains TODO. CI47602147380 still in progress.
+
+- Whole-file toolbar now groups shared tools, Path/Tree and checked View all files on one row; directory breadcrumb hidden in whole mode, retained in directory/modal mode. TypeScript and targeted tests passed; render test checks single toggle and no duplicate breadcrumb. Full suite266/76 passed before this toolbar follow-up; visual/native follow-up TODO.
