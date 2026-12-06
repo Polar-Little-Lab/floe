@@ -61,7 +61,7 @@
     {
       "file": "rebase-preview-side-panel.png",
       "kind": "synthetic-component-fixture",
-      "scope": "Remote menu \u2192 rebase preview. Callback and Escape focus restoration checked; no Git writes."
+      "scope": "Remote menu → rebase preview. Callback and Escape focus restoration checked; no Git writes."
     },
     {
       "file": "worktree-tab-groups.png",
@@ -77,7 +77,7 @@
       "file": "native-rebase-complete.png",
       "kind": "installed-ci-app",
       "sha": "4dd419f5b353ae27b8d3326498db6b714233367a",
-      "scope": "Branch menu rebase preview \u2192 conflict draft \u2192 incoming resolution \u2192 Continue; result 95a8ba52 has upstream parent 55e21302 and clean worktree. Does not establish abort/restart coverage."
+      "scope": "Branch menu rebase preview → conflict draft → incoming resolution → Continue; result 95a8ba52 has upstream parent 55e21302 and clean worktree. Does not establish abort/restart coverage."
     },
     {
       "file": "sequence-conflict-groups.png",
@@ -93,6 +93,34 @@
       "file": "conflict-recovery-retained-text.png",
       "kind": "synthetic-component-fixture",
       "scope": "Production conflict editor, recovery dialog and focus management with two injected preview read failures; Korean/English input retained after retry success. Not native/App orchestration acceptance."
+    },
+    {
+      "file": "native-whole-tree-512.png",
+      "kind": "installed-ci-app",
+      "sha": "afb3bfeb45f47ca75d65f02aa756bbc6353c3ee0",
+      "scope": "512-leaf intermediate native view with depth warning; screenshot exposes scrolling controls issue, not full traversal proof.",
+      "sha256": "dc5a8d2209b7eafc63625a6e464dde8f62f6fa991249ca0906bb3121b9b37c2a"
+    },
+    {
+      "file": "whole-file-fixed-controls.png",
+      "kind": "synthetic-component-fixture",
+      "sha": "7591aa1",
+      "scope": "420px production component: toolbar/footer remain visible while rows scroll; count768 after More; not native acceptance.",
+      "sha256": "3ee757f3a7af0951cbc1df40508b9261d812eede047fb37e193d2f6996380318"
+    },
+    {
+      "file": "whole-tree-filter-context.png",
+      "kind": "synthetic-component-fixture",
+      "sha": "540c16f",
+      "scope": "Search results preserve parent hierarchy for duplicate button.tsx basenames; not native acceptance.",
+      "sha256": "8a1f0ebbb9f34931ba7e89fc2e54891ef87e129e13f8af3587d2ba3fb5eaec75"
+    },
+    {
+      "file": "native-root-history-entries.png",
+      "kind": "installed-ci-app",
+      "sha": "7acca8120cf4a440abc99b79a7513b77dac9a88f",
+      "scope": "Two history entries and End of History after root-budget fix. Original file text was verified via native AX separately; it is below this capture viewport.",
+      "sha256": "563e3bfaf1ceb3c4653b2e6842676719a416d4ef3bd3b60a1d980a2fd71c0489"
     }
   ]
 }
