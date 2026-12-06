@@ -136,3 +136,7 @@ Production RebaseResolutionDialog and modal focus helper with two synthetic conf
 External merge synthetic repository: branch actions → Rename branch → acceptance/renamed. Native Cancel retained entered name and form; retry/native OK updated toolbar and sidebar. CLI confirmed current branch acceptance/renamed, absent old ref, unchanged HEAD185f5f5f and clean worktree. No personal repository modified.
 
 Installed850a96a rename collision: acceptance/renamed → existing main, native OK returned REF_EXISTS and retained entered main. Both branch refs remained (renamed185f5f5f, mainc3326999). Follow-up source preflights exact/path-prefix local name collisions with explanatory text and disabled submission; TypeScript and 2 focused tests passed. Native remains authoritative for races/platform restrictions; source change not installed.
+
+## Commit full-tree toolbar component
+
+Reference live007 shows View all files beside Path/Tree. Added direct action to existing native commitTree browser, preserving native read boundaries. 420px production-themed CommitFileList fixture displayed filters, Path/Tree, View all files without overlap; Tree rendered folders and View all files set the separate request flag. No real tree API called. Empty-file tests retain full-tree action without pointless filters/layout. TypeScript and focused tests passed; installed/tree navigation acceptance remains TODO. Screenshot /tmp/floe-commit-file-toolbar.png; temporary fixture removed.
