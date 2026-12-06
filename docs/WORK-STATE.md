@@ -70,3 +70,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 ## Sequence unsaved-text guard
 - Extended shared resolution guard with deferred action support. Sequence Apply/Skip/Abort/Stop now ask before proceeding with unsaved inline resolution text; resolution saves themselves are not gated. Native mutation approval remains unchanged.
 - TypeScript and existing 243 frontend tests pass. TODO: sequence fixture interactions for Keep editing, deferred exact action, native approval cancellation and dirty text persistence; full installed acceptance still targets old 4dd419f.
+
+- Sequence browser fixture at 72f2aca: dirty text → Skip → Keep editing left callback untouched and text intact; confirming then emitted exactly skipSequence(sequence_id=sequence, ordinal=1). Callback-only fixture did not mutate Git, and retained input while no new native result arrived. Temporary files/tab removed; /tmp/floe-sequence-guard.png. Remaining Apply/Abort/Stop and native approval flows are not claimed.
