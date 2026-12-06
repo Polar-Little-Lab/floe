@@ -4,8 +4,8 @@ import {Check,ChevronRight} from '../OriginalIcons';
 import './conflict-file-list.css';
 export interface ConflictFileItem {id:string;path:string;resolution?:MergeResolution;onOpen?:()=>void;details:ReactNode}
 /** Shared merge/replay conflict rows. A saved choice is not yet a Git write. */
-export function ConflictFileList({items,busy}:{items:ConflictFileItem[];busy:boolean}){
- return <div className="conflict-file-list">{[false,true].map(resolved=>{
+export function ConflictFileList({items,busy,showResolved=true}:{items:ConflictFileItem[];busy:boolean;showResolved?:boolean}){
+ return <div className="conflict-file-list">{(showResolved?[false,true]:[false]).map(resolved=>{
   const group=items.filter(item=>(item.resolution!==undefined)===resolved);
   return <details key={String(resolved)} className="conflict-file-group" open><summary>{resolved?'Resolved Files':'Conflicted Files'} ({group.length})</summary>
    {!group.length&&<p className="conflict-files-empty">{resolved?'No saved resolutions yet.':'No unresolved files.'}</p>}
