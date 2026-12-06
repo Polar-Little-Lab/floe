@@ -11,3 +11,5 @@ test('rename cannot submit unchanged name or during operation and escapes untrus
  const html=renderToStaticMarkup(<RenameBranchDialog {...props} value="new" error="<bad>"/>);
  expect(html).toContain('role="alert"');expect(html).toContain('&lt;bad&gt;');expect(html).not.toContain('disabled=""');expect(html).toContain('autoCorrect="off"');expect(html).toContain('autoCapitalize="none"');expect(html).toContain('spellCheck="false"');
 });
+
+test('invalid reference names cannot submit',()=>{for(const value of ['bad name','topic..bad','a.lock','-option','feature//branch']){const html=renderToStaticMarkup(<RenameBranchDialog {...props} value={value}/>);expect(html).toContain('Enter a valid Git branch name');expect(html).toContain('class="primary" disabled=""');}});
