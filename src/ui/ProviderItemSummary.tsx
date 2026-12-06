@@ -6,7 +6,7 @@ export function ProviderItemSummary({number,title,labels,milestone,disabled,onOp
 }
 export function ProviderRepositorySummary({repository,head,base}:{repository:string;head?:string;base?:string}){
  const resolve=useLaunchpadRepositoryNavigation();const destination=resolve(repository);
- return <div className="provider-repository-summary">{destination?<button className="provider-repository-link" disabled={destination.disabled} title={`Open local repository: ${destination.path}`} onClick={event=>{event.stopPropagation();destination.open();}}>{repository}</button>:<span>{repository}</span>}{head&&<span className="provider-branch-badge" title={base?`${head} → ${base}`:head}><GitBranch size={12}/>{head}</span>}{base&&<small>→ {base}</small>}</div>;
+ return <div className="provider-repository-summary">{destination?.kind==='open'?<button className="provider-repository-link" disabled={destination.disabled} title={`Open local repository: ${destination.path}`} onClick={event=>{event.stopPropagation();destination.open();}}>{repository}</button>:<span>{repository}</span>}{head&&<span className="provider-branch-badge" title={base?`${head} → ${base}`:head}><GitBranch size={12}/>{head}</span>}{base&&<small>→ {base}</small>}</div>;
 }
 export function ProviderPeople({names,empty='None listed'}:{names:string[]|null;empty?:string}){
  if(names===null)return <span className="provider-people-empty">Unknown</span>;

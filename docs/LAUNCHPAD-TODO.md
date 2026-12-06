@@ -555,3 +555,5 @@ Installed0ede05c additionally verified closing the workspace editor and Continue
 - TODO: linked PR/Issue navigation, dirty draft Keep/discard, missing/ambiguous links, storage warning and busy state. No tests/build/package executed for this change per user instruction.
 
 - The same local repository action is now available in personal/workspace PR and Issue row menus and item detail action menus. Uses OpenLaunchpadRepository and the shared destination resolver; existing navigation guards still handle edited descriptions/comments/reviews. TODO: menu-to-repository navigation with dirty nested drafts and in-flight operations. No checks executed.
+
+- Unlinked or ambiguous repository menu actions now route to workspace local-link management (or Repository Management when no unique workspace exists). A selected workspace with no link no longer silently opens a clone from another workspace. TODO: missing-link and multiple-clone routing, dirty-draft cancellation and unavailable workspace storage. No checks executed.
