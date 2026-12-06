@@ -1,3 +1,4 @@
+import type {SnoozeDuration} from './taskSnoozes';
 import {TaskQuickActions} from './ui/TaskQuickActions';
 import {useReportTaskCount} from './ui/LaunchpadCounts';
 import {ProviderItemStatus} from './ui/ProviderItemStatus';
@@ -31,7 +32,7 @@ export function WorkspaceTaskResults({group,view,disabled=false,onViewChange,onS
  const snoozeBusy=useRef(false);
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
  const active=new Set(snoozes.filter(e=>snoozeActive(e,now)).map(e=>taskIdentityKey(e.task)));
- const changeSnooze=async(repository:string,kind:'pulls'|'issues',id:string,hours:1|4|null)=>{if(disabled||snoozeBusy.current)return;snoozeBusy.current=true;setSnoozeError('');try{const task=taskIdentity(repository,kind,id);await onSaveSnoozes(hours===null?unsnoozeTask(snoozes,task):snoozeTask(snoozes,task,hours,Date.now()));setNow(Date.now());}catch(e){setSnoozeError(String(e));}finally{snoozeBusy.current=false;}};
+ const changeSnooze=async(repository:string,kind:'pulls'|'issues',id:string,hours:SnoozeDuration|null)=>{if(disabled||snoozeBusy.current)return;snoozeBusy.current=true;setSnoozeError('');try{const task=taskIdentity(repository,kind,id);await onSaveSnoozes(hours===null?unsnoozeTask(snoozes,task):snoozeTask(snoozes,task,hours,Date.now()));setNow(Date.now());}catch(e){setSnoozeError(String(e));}finally{snoozeBusy.current=false;}};
  const pinned=new Set(pins.map(taskIdentityKey));
  const changePin=async(repository:string,kind:'pulls'|'issues',id:string)=>{if(disabled||snoozeBusy.current)return;snoozeBusy.current=true;setSnoozeError('');try{const task=taskIdentity(repository,kind,id);await onSavePins(setTaskPinned(pins,task,!pinned.has(taskIdentityKey(task))));}catch(e){setSnoozeError(String(e));}finally{snoozeBusy.current=false;}};
  const options=workspaceFilterOptions(state.sources);
