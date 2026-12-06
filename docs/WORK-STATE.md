@@ -66,3 +66,7 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - TypeScript and existing 243 frontend tests passed. TODO interaction: type → Close → Keep editing preserves text; Close → discard closes UI; clean/successfully-saved editor closes directly; Escape targets the nested confirmation first. Sequence panel, Abort/Skip and process quit remain separate paths to audit. Not included in installed CI-4dd419f.
 
 - Close-guard browser fixture at f9be7b2: manual input → Close opened confirmation, Keep editing retained exact input, Discard and continue closed the panel. Temporary files/tab removed. This isolates the shared hook; installed panel Escape/focus and app quit remain separate gates. Evidence /tmp/floe-resolution-close-guard.png.
+
+## Sequence unsaved-text guard
+- Extended shared resolution guard with deferred action support. Sequence Apply/Skip/Abort/Stop now ask before proceeding with unsaved inline resolution text; resolution saves themselves are not gated. Native mutation approval remains unchanged.
+- TypeScript and existing 243 frontend tests pass. TODO: sequence fixture interactions for Keep editing, deferred exact action, native approval cancellation and dirty text persistence; full installed acceptance still targets old 4dd419f.
