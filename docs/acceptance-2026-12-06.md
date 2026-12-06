@@ -110,3 +110,6 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 
 ## Installed branch-tip entry acceptance (4dd419f)
 - macOS synthetic rebase-fixture: LOCAL → feature/topic actions → Cherry-pick commit opened target 95a8ba52; Preview changes returned one file.txt conflict against HEAD d9e5c18 with parent55e21302. Close restored focus to the feature/topic actions trigger. No resolution draft started or Git write applied. This verifies installed branch-menu/preview routing only; off-page lookup, remote/tag routes and actual cherry-pick mutation remain open.
+
+## Installed cherry-pick abort (4dd419f)
+- rebase-fixture feature/topic menu → cherry-pick preview → Start conflict resolution/native OK. Abort/native Cancel returned to the same unresolved draft. Abort/native OK archived the draft and returned to workspace with no replay banner. CLI verified HEAD d9e5c1865dce0b4b00ac5dc2ccb62e18fc3fd26d unchanged, clean status, file.txt still `Resolved after desktop restart\n`. No new commit. This does not verify current source unsaved-text guards or replay Continue/recovery.
