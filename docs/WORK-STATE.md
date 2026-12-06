@@ -1,5 +1,10 @@
 # FLOE current checkpoint
 
+## Current user limits — highest priority
+- Implementation only; no added test execution, local builds or verification packages. Leave checks as TODO. Existing CI may finish.
+- Two-hour maximum requested: stop autonomous work by 2026-12-06 06:16 UTC (15:16 KST), or earlier to conserve tokens. At deadline pause the goal under the user’s stop instruction; do not mark complete.
+- Implement GitKraken-reference Settings/Launchpad/navigation using common components.
+
 Updated 2026-12-06. Full non-AI objective remains active; no overall completion/parity claim.
 
 ## Boundaries

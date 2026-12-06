@@ -548,3 +548,8 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 - No local native build; both normal and developer-feature compilation are delegated to CI. Installed startup/toggle/shortcut acceptance remains TODO while the Mac is locked.
 
 Installed0ede05c additionally verified closing the workspace editor and Continue workspace draft preserves name/description. Reopening via Repository Management with an existing draft remains a distinct unverified route.
+
+## Repository column navigation — implementation pending acceptance
+- Shared repository-column links now open explicitly linked local repositories through the existing guarded Launchpad navigation. Selected workspace links take precedence; ambiguous clones remain text rather than choosing an arbitrary path. Applies to PR/Issue tables using ProviderRepositorySummary.
+- Reference: official/b5e42e0b76cf-launchpad-prs.png repository/branch column; existing table composition retained.
+- TODO: linked PR/Issue navigation, dirty draft Keep/discard, missing/ambiguous links, storage warning and busy state. No tests/build/package executed for this change per user instruction.

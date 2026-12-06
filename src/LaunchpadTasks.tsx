@@ -1,3 +1,4 @@
+import {LaunchpadRepositoryNavigation} from './ui/LaunchpadRepositoryNavigation';
 import {LaunchpadCounts,useLaunchpadCounts} from './ui/LaunchpadCounts';
 import {combinedTaskCount,taskCountLabel,taskCountDescription,type TaskCount} from './launchpadCounts';
 import {snoozeActive,taskIdentityKey} from './taskSnoozes';
@@ -64,7 +65,7 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
  const tablePreferences=useLaunchpadViewPreferences();
  const [filterHost,setFilterHost]=useState<HTMLSpanElement|null>(null),[refreshHost,setRefreshHost]=useState<HTMLSpanElement|null>(null);
  const [saveViewActionHost,setSaveViewActionHost]=useState<HTMLSpanElement|null>(null);
- return <LaunchpadSlots.Provider value={{scope:view==='repositories'?null:group?'workspace':view==='pulls'?'pulls':view==='issues'?'issues':null,filters:filterHost,refresh:refreshHost}}><TaskGroupProvider><ProviderTablePreferences.Provider value={tablePreferences.value}><section aria-label="Launchpad tasks">
+ return <LaunchpadRepositoryNavigation groups={settings?.warning?[]:settings?.workspace?.groups??[]} selected={settings?.warning?null:group} disabled={disabled||saving||managementBusy} onOpen={onOpenPath}><LaunchpadSlots.Provider value={{scope:view==='repositories'?null:group?'workspace':view==='pulls'?'pulls':view==='issues'?'issues':null,filters:filterHost,refresh:refreshHost}}><TaskGroupProvider><ProviderTablePreferences.Provider value={tablePreferences.value}><section aria-label="Launchpad tasks">
  <div className="launchpad-navigation-bar" hidden={view==='repositories'}>
   <ScreenNavigation label="Task view" value={view} disabled={disabled||saving||managementBusy} onChange={next=>changeView(next,()=>setViewSelectionVersion(value=>value+1))} items={destinations}/>
   <span className="launchpad-save-view-slot" ref={setSaveViewActionHost} hidden={view==='repositories'}>{!group&&<button className="save-view-entry" disabled title="Select a workspace to save its task view"><Plus size={13}/>Save a View</button>}</span>
@@ -83,5 +84,5 @@ function LaunchpadTasksContent({onViewChange,viewRequest,initialView,disabled=fa
   <div hidden={!!group||view==='issues'||view==='wips'||view==='snoozed'}><LaunchpadPullRequests disabled={disabled||saving||managementBusy} preferences={preferencesReady?preferences:undefined}/></div>
   <div hidden={!!group||view==='pulls'||view==='wips'||view==='snoozed'}><LaunchpadIssues disabled={disabled||saving||managementBusy} preferences={preferencesReady?preferences:undefined}/></div>
   </div>
- </section></ProviderTablePreferences.Provider></TaskGroupProvider></LaunchpadSlots.Provider>;
+ </section></ProviderTablePreferences.Provider></TaskGroupProvider></LaunchpadSlots.Provider></LaunchpadRepositoryNavigation>;
 }
