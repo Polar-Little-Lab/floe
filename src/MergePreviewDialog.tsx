@@ -1,3 +1,4 @@
+import {resolutionTextError} from './resolutionText';
 import {RepositoryOperationPanel} from './ui/RepositoryOperationPanel';
 import {ConflictFileList} from './ui/ConflictFileList';
 import {ConflictEditor} from './ConflictEditor';
@@ -14,7 +15,8 @@ const labels={upToDate:'Already up to date',fastForward:'Fast-forward available'
 function Version({label,value,onRead,busy}:{label:string;value:ConflictVersion|null;onRead?:()=>void;busy?:boolean}){return <p><strong>{label}: </strong>{value?`${value.path} · ${value.oid.slice(0,7)}`:'Absent'}{value&&onRead&&<button disabled={busy} onClick={onRead}>Read {label}</button>}</p>;}
 export function ResolutionEditor({value,onSave,busy}:{value?:MergeResolution;onSave:(resolution:MergeResolution)=>void;busy:boolean}) {
  const [text,setText]=useState(value?.kind==='text'?value.text:'');
- return <div><p>Saved resolution: {value?.kind??'Unresolved'}</p><button disabled={busy} onClick={()=>onSave({kind:'ours'})}>Use current</button><button disabled={busy} onClick={()=>onSave({kind:'theirs'})}>Use incoming</button><button disabled={busy} onClick={()=>onSave({kind:'delete'})}>Delete file in result</button><textarea aria-label="Resolved file content" value={text} disabled={busy} onChange={e=>setText(e.target.value)}/><button disabled={busy||text.length>5*1024*1024} onClick={()=>onSave({kind:'text',text})}>Save edited resolution</button></div>;
+ const textError=resolutionTextError(text);
+ return <div><p>Saved resolution: {value?.kind??'Unresolved'}</p><button disabled={busy} onClick={()=>onSave({kind:'ours'})}>Use current</button><button disabled={busy} onClick={()=>onSave({kind:'theirs'})}>Use incoming</button><button disabled={busy} onClick={()=>onSave({kind:'delete'})}>Delete file in result</button><textarea aria-label="Resolved file content" value={text} disabled={busy} onChange={e=>setText(e.target.value)}/><button disabled={busy||!!textError} onClick={()=>{if(!busy&&!textError)onSave({kind:'text',text});}}>Save edited resolution</button>{textError&&<p role="alert">{textError}</p>}</div>;
 }
 export function MergePreviewDialog({defaultIdentity,plan,onClose,onApply,onCommit,onRead,onReadVersion,content,draft,onStart,onResolve,onContinue,onAbort,signingAvailable=false,onCancelSigning,busy=false}:{defaultIdentity?:CommitIdentity|null;plan:MergePlan;onClose:()=>void;draft?:MergeDraft|null;onStart?:()=>void;onResolve?:(id:string,resolution:MergeResolution)=>void;onContinue?:(message:string,author:string,email:string,signed?:boolean)=>void;onAbort?:()=>void;onRead?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>void;onReadVersion?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>Promise<FileContent|null>;content?:FileContent|null;onApply?:()=>void;onCommit?:(message:string,author:string,email:string,signed?:boolean)=>void;signingAvailable?:boolean;onCancelSigning?:()=>void;busy?:boolean}) {
  const [editorIndex,setEditorIndex]=useState<number|null>(null);

@@ -8,9 +8,9 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Synthetic repositories only for mutations. Public GitHub list reads were anonymous; no provider writes or credential use in this session.
 
 ## Current source / checks
-- Remote/code package source **4dd419f5b353ae27b8d3326498db6b714233367a**. All implementation batches are pushed directly to main. Subsequent edits are documentation only.
+- Remote/code package source **4dd419f5b353ae27b8d3326498db6b714233367a**. Installed acceptance below remains scoped to this package. A subsequent source change adds shared UTF-8 byte/NUL validation to both resolution editors; native validation is unchanged.
 - Includes reference menus and off-page replay lookup, shared merge/replay/rebase panels, preference navigation, provider read feedback, Worktree tab groups, worktree-aware branch picker and fresh/retry lookup, explicit native layout capability, developer-test Inspector under Help instead of automatic startup.
-- Latest frontend batch **240 tests / 68 files passed**; TypeScript and distribution boundary passed. No local native/package build.
+- Latest frontend batch **243 tests / 69 files passed**; TypeScript and distribution boundary passed. No local native/package build.
 - **47544649539 @4dd419f** Check desktop passed both platforms: macOS 622 native tests passed / 8 ignored; Windows 569 passed / 3 ignored. Frontend tests, strict Clippy, dependency audit and native build also passed. Full log `/tmp/floe-4dd419f-check.log`; watcher finished.
 - **47544649663 @4dd419f** artifact-only package passed macOS/Windows; publish skipped. Signature, notarization and archive round-trip checks passed in CI.
 - **47542572352 @e8e68f0** and **47540700720 @7b846d1** passed both platforms. 7b846d1 had macOS 621 passed/8 ignored; Windows 568 passed/3 ignored, including the earlier failing Worktree archive roundtrips.
@@ -34,3 +34,8 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Developer evidence/skills/analysis engines remain excluded from runtime. No secrets or caches committed.
 
 - Native Mac is unlocked; latest app remains open on the completed synthetic rebase. No temporary fixture HTML/TSX files remain. Current browser preview is back on the main repository screen.
+
+## Resolution text validation follow-up
+- Both inline and full conflict editors now reject NUL and text exceeding 5 MiB in UTF-8 before saving, matching native FILE_LIMIT rather than JavaScript character count. Empty content remains valid.
+- TypeScript and all 243 frontend tests passed, including ASCII, Korean, emoji byte boundaries and embedded NUL. No local build.
+- TODO: installed UI oversized-text/error announcement and cancelled native approval with manual text; rebase abort/restart remains unverified. Latest package does not contain this follow-up yet.
