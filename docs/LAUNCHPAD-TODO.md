@@ -574,3 +574,5 @@ Installed0ede05c additionally verified closing the workspace editor and Continue
 - Shared preferences rail/profile rows and General label/control geometry aligned to live/012-preferences-general.jpg. Submodule checkbox explanation is inline; Remember tabs no longer repeats its label.
 - Launchpad title spacing, table vertical alignment/headers, repository/branch badges and row selection use shared reference styling. References: official/b5e42e0b76cf-launchpad-prs.png and 2267b0d77fe1-launchpad-open-pr-panel-2025_2x.png.
 - Not yet visually accepted in installed app; no test/build/CI/package executed. Continue matching remaining pages; do not claim full parity.
+
+- Repository Management composition: compact title, Browse/Clone/Init action band, single search band, denser group/row spacing and inline open/close/recent-removal actions. Shared ReferenceRow gained optional trailing actions; other uses retain their current structure. Original reference: official/305e05a94322-repo-mgmt-2025_2x.png. No synthetic branch/status badges were added when data is unavailable. Visual acceptance deferred; no CI/package/tests.
