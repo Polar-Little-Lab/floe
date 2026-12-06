@@ -113,3 +113,6 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 
 ## Installed cherry-pick abort (4dd419f)
 - rebase-fixture feature/topic menu → cherry-pick preview → Start conflict resolution/native OK. Abort/native Cancel returned to the same unresolved draft. Abort/native OK archived the draft and returned to workspace with no replay banner. CLI verified HEAD d9e5c1865dce0b4b00ac5dc2ccb62e18fc3fd26d unchanged, clean status, file.txt still `Resolved after desktop restart\n`. No new commit. This does not verify current source unsaved-text guards or replay Continue/recovery.
+
+## Installed two-file save and quit protection (850a96a)
+- Opened isolated floe-multi-conflict-1fnowvri → topic merge → Start/native OK. Typed `두번째 파일 미저장 유지` in second-file inline editor; saved Current for first file/native OK. Second textarea retained exact Korean text; unresolved/resolved counts 1/1. Cmd+Q was refused with foreground Unsaved conflict resolution; Return to editing retained text and same merge operation. No Continue yet.
