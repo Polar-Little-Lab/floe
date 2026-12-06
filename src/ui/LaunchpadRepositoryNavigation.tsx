@@ -16,3 +16,9 @@ export function LaunchpadRepositoryNavigation({groups,selected,disabled,onOpen,c
  return <RepositoryNavigation.Provider value={resolve}>{children}</RepositoryNavigation.Provider>;
 }
 export const useLaunchpadRepositoryNavigation=()=>useContext(RepositoryNavigation);
+
+export function OpenLaunchpadRepository({repository,disabled=false}:{repository:string;disabled?:boolean}){
+ const resolve=useLaunchpadRepositoryNavigation();const destination=resolve(repository);
+ if(!destination)return null;
+ return <button disabled={disabled||destination.disabled} title={destination.path} onClick={event=>{event.stopPropagation();destination.open();}}>Open local repository</button>;
+}
