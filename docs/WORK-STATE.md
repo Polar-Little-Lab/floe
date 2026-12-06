@@ -9,7 +9,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 
 ## Authoritative versions and live work
 - Remote main: **850a96a483580c04003a2786ef38b01f36451c04**. All pending conflict-editor changes below have been pushed.
-- Check desktop **47595753173 @850a96a**: macOS passed, Windows still running at last observation. Artifact-only developer package **47595778285 @850a96a** passed BOTH platforms; publish skipped. Package watcher87638 finished successfully. Poll check ID; do not restart while live.
+- Check desktop **47595753173 @850a96a**: macOS passed (622 native passed/8 ignored; 245 frontend tests; log /tmp/floe-850a96a-macos-check.log). Windows also passed all checks/build; run completed success on both platforms. Check watcher20238 finished successfully; log /tmp/floe-850a96a-check-watch.log. Artifact-only developer package **47595778285 @850a96a** passed BOTH platforms; publish skipped. Package watcher87638 finished successfully. Poll check ID; do not restart while live.
 - Previous Check desktop **47594197132 @729cba2** succeeded on both platforms; its watcher 98482 completed successfully.
 - Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
 - Prior check **47592532751 @36711e9** succeeded on both platforms.
