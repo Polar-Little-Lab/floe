@@ -13,7 +13,8 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Previous Check desktop **47594197132 @729cba2** succeeded on both platforms; its watcher 98482 completed successfully.
 - Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
 - Prior check **47592532751 @36711e9** succeeded on both platforms.
-- Installed app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. Latest source protections are NOT installed acceptance.
+- New 850a96a macOS artifact downloaded to /tmp/floe-ci-850a96a and extracted to /Users/polar/Applications/FLOE Preview/CI-850a96a/FLOE Dev Test.app. SHA256 55271489726c3311cc85786e3fe598eb10f00090b3d529c1aa37eae1b161887d verified; codesign/stapler passed. Not launched yet.
+- Running app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. Latest source protections are NOT installed acceptance.
 
 ## Latest source batch
 - Shared Sequence conflict grouping; global dirty-resolution presence and foreground quit/navigation refusal.
