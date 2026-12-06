@@ -184,3 +184,7 @@ Mounted production CommitTreeDialog at420px with synthetic folder/search callbac
 ### Inline browsing lifecycle
 
 Selection changes now clear inline tree state when its commit differs from selected commit (including WIP/null), leaving independent modal browsers unchanged. Inline region handles Escape, respects busy/IME/defaultPrevented, and lets nested PanelTools stop propagation first. Initial typecheck caught hook placement before selected declaration; moved after state declarations and typecheck passed. Four targeted render tests passed; dynamic selection and Escape/native focus acceptance remain TODO.
+
+### Inline Escape interaction evidence
+
+Production component fixture: first Escape closed the expanded PanelTools and kept browser region with focus on tool summary; second Escape invoked close and restored fixture changed-files view. With busy=true, Escape from folder filter retained browser and loading state. Screenshot /tmp/floe-inline-busy-escape.png. Fixture removed. Actual App selection-effect and native focus restoration remain unverified; IME branch was not exercised.
