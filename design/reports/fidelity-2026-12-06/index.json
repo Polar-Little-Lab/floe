@@ -88,6 +88,11 @@
       "file": "external-conflict-inspection.png",
       "kind": "synthetic-component-fixture",
       "scope": "External merge conflict row opens shared read-only viewer; actual theme, both version panes and guidance rendered. No native stage/commit or full app layout acceptance."
+    },
+    {
+      "file": "conflict-recovery-retained-text.png",
+      "kind": "synthetic-component-fixture",
+      "scope": "Production conflict editor, recovery dialog and focus management with two injected preview read failures; Korean/English input retained after retry success. Not native/App orchestration acceptance."
     }
   ]
 }
