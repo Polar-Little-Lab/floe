@@ -140,3 +140,11 @@ Installed850a96a rename collision: acceptance/renamed → existing main, native 
 ## Commit full-tree toolbar component
 
 Reference live007 shows View all files beside Path/Tree. Added direct action to existing native commitTree browser, preserving native read boundaries. 420px production-themed CommitFileList fixture displayed filters, Path/Tree, View all files without overlap; Tree rendered folders and View all files set the separate request flag. No real tree API called. Empty-file tests retain full-tree action without pointless filters/layout. TypeScript and focused tests passed; installed/tree navigation acceptance remains TODO. Screenshot /tmp/floe-commit-file-toolbar.png; temporary fixture removed.
+
+## Installed 0ede05c rebase acceptance after unlock
+
+- Launched exact signed/notarized CI-0ede05c application; opened isolated floe-step-acceptance-xnxxxi0g/rebase.
+- Started acceptance/rebase onto main. Saved edited second file, edited it again without saving, then selected Use current for the final unresolved first file. Final-step warning appeared; Keep editing retained the exact Korean text.
+- Saved second file, saved first file, then Continue/native OK completed. UI reported completion with zero changes.
+- Independent Git inspection: HEAD d60917d45de1e90298fba2a1bc02b2773563c905, parent016915ad4c721001f33f437dac765bb67ea1035a; first file.txt=current newline; 두번째.txt=미저장 내용 유지 확인 newline. Working tree clean.
+- Scope: normal inline save/final-step dirty guard and final result only. Sequence/full-editor/restart/native cancellation and injected preview failure remain pending. Check47600734917 still in progress; no push or new build.
