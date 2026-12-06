@@ -58,3 +58,5 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Source now synchronizes clean input from updated saved resolution and clears manual dirty state only after matching saved-value acknowledgement. Cancel/failure leaves input intact; edits made after a save request invalidate that request tracking.
 - TypeScript and existing 243 frontend tests passed. These tests do not establish effect/interaction behavior. TODO: browser/native interaction checks for external saved-text update, canceled approval, successful side selection, and editing during save acknowledgement.
 - Remaining known gap: inline manual edits still need parent navigation/close protection across merge, replay, sequence and rebase; full ConflictEditor has its own close guard.
+
+- Inline editor browser fixture acceptance at d605335: external saved text updated clean input; canceled save retained manual text; acknowledged side save cleared stale manual text; late text-save acknowledgement retained newer edits. Temporary fixture files and tab removed. Native approval integration remains separate. Evidence: /tmp/floe-resolution-sync.png.
