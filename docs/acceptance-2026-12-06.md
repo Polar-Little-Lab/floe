@@ -250,3 +250,9 @@ Following previously inspected live007 reference, grouped shared PanelTools, Pat
 ### Whole toolbar 420px visual correction
 
 Rendered production inline CommitTreeDialog with whole-file mode at420px. Found inherited .commit-file-tools input flex-basis100% stretched checkbox and wrapped View all files vertically. Scoped checkbox to auto width/non-growing flex and label to nowrap; screenshot /tmp/floe-whole-toolbar-fixed.png confirms tools, Path/Tree and toggle on one line. Fixture removed. This is component layout evidence, not full native screen parity.
+
+## Whole-file asynchronous result ownership
+- After afb3bfe package dispatch, source review found More and whole-file selection applied captured browser state unconditionally after awaited reads.
+- Both now use an identity-checked functional state update: results apply only while the same browser state is current. A dismissed/replaced view cannot be resurrected by those reads.
+- TypeScript passed. Delayed native reads during repository/commit changes remain acceptance TODO; this change is not included in the running afb3bfe package.
+- Check47604250306 and artifact-only package47604268313 target afb3bfe; avoid another push while Check is live.
