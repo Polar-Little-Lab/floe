@@ -60,3 +60,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Consolidated frontend regression at ecf4e8e:258 tests/75 files passed after workspace/navigation/shutdown batch. CI47602147380 remains live on Windows; macOS successful. No push/package until terminal CI result.
 
 - Workspace cancellation composition verified in browser: Keep→cancel1/proceed0 with retained draft; retry/discard→proceed1/cancel1 and draft reset. Native shutdown and provider-panel cancellation remain TODO.
+
+- Full Path/Tree blocker identified from tree_browser.rs: read is directory-local MAX_FILES2000 pagination; search requires nonempty query and caps200 hits/50000 scanned/depth64. Do not use search as a complete all-files list. Next full-list implementation needs bounded recursive pagination with explicit partial/count semantics and unchanged commit/revision authorization; current inline browser remains directory navigation, not full reference parity.

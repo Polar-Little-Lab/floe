@@ -230,3 +230,7 @@ At ecf4e8e, all258 tests in75 files passed. This is regression evidence only; ne
 ### Workspace quit callback behavior
 
 Production ProviderNavigation/LaunchpadWorkspaces fixture with mocked load: dirty draft → request with proceed/cancel callbacks → Keep editing produced Proceed0/Cancel1 and retained draft. Second request → discard produced Proceed1/Cancel1 and reset draft. Screenshot /tmp/floe-workspace-quit-callbacks.png. This proves callback routing in component composition; native finishShutdown handshake and provider-panel cancellation remain unverified. Fixture removed.
+
+### Full-file API scope audit
+
+Inspected tree_browser.rs read/search. Directory pages preserve fresh-revision authorization and commit allowlist, path bounds, no symlink/submodule following. Search cannot back a complete all-files Path mode: nonempty terms required,200 hit cap,50000 scanned cap and64 depth limit. Existing native test verifies2001-file folder second-page hit and index immutability. A complete recursive Path/Tree implementation needs a separate bounded cursor contract, explicit partial results and tests for wide/deep trees, stale revisions, unsupported names and symlink/gitlink entries. Current inline directory browser is not claimed to satisfy that requirement.
