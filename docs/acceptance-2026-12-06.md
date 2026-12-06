@@ -168,3 +168,7 @@ Conflict row React keys now include sequence ID and ordinal, not only source/fil
 ### Consolidated frontend regression at fc17b97
 
 All 256 tests in 74 files passed after sequence message/reset and conflict identity fixes. TypeScript passed in the preceding code batch. Existing check47600734917 at e12f3ee has macOS complete success; Windows synthetic repository tests, clippy and audit passed, final native build still live. These CI results do not include unpushed local changes. No new native build/package dispatched.
+
+## Inline whole-commit file browser
+
+Reviewed original live007. CommitFileList checkbox now loads existing commitTree into the commit detail panel, retaining metadata and graph. CommitTreeDialog supports region presentation without modal/backdrop; existing modal entry points retain dialog semantics. All original callback paths for folder/search/history/blame retained. Browser fixture at420px verified checkbox opens region and unchecking restores changed files. Empty fixture only: real tree paging/content/history/blame and installed layout remain TODO. Screenshot /tmp/floe-inline-commit-tree.png. TypeScript and256 tests/74 files passed; temporary fixture removed. Full reference fidelity remains incomplete (control density and Path/Tree parity).

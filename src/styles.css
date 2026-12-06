@@ -101,3 +101,6 @@
 
 .app[data-toolbar-labels="false"] .toolbar .tool>span{display:none}
 .date-format-preview{display:inline-block;margin-left:12px;color:var(--muted);font-size:12px}
+
+/* Commit file browsing stays beside the graph; modal consumers keep their full layout. */
+.commit-tree-inline{min-width:0;width:100%}.commit-tree-panel{min-width:0}.commit-all-files-toggle{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:8px 0}.commit-tree-inline .commit-tree-layout{display:flex;flex-direction:column}.commit-tree-inline .commit-tree-layout>aside{max-height:40vh;overflow:auto}.commit-tree-inline .commit-tree-path{flex-wrap:wrap}.commit-tree-inline .commit-tree-path input{min-width:0;flex:1 1 160px}.commit-tree-inline .commit-tree-preview{min-width:0;max-height:50vh;overflow:auto}.commit-tree-inline .tree-file-history{display:flex;flex-direction:column}
