@@ -180,3 +180,7 @@ Grouped whole-commit search and folder-path forms in shared PanelTools for inlin
 ### Inline browser interaction fixture
 
 Mounted production CommitTreeDialog at420px with synthetic folder/search callbacks. Opened docs, selected README.md (callback status updated), expanded tools, submitted README search with Enter, collapsed tools, and selected the still-visible result. Search results remained outside the closed disclosure. Screenshot /tmp/floe-inline-tree-search.png. This proves component interactions only, not native reads or actual history/blame. Fixture removed. Tool AX output omitted labels inside the open disclosure despite visible labels; investigate against native/browser accessibility before claiming accessibility acceptance.
+
+### Inline browsing lifecycle
+
+Selection changes now clear inline tree state when its commit differs from selected commit (including WIP/null), leaving independent modal browsers unchanged. Inline region handles Escape, respects busy/IME/defaultPrevented, and lets nested PanelTools stop propagation first. Initial typecheck caught hook placement before selected declaration; moved after state declarations and typecheck passed. Four targeted render tests passed; dynamic selection and Escape/native focus acceptance remain TODO.
