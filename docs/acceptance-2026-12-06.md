@@ -116,3 +116,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 
 ## Installed two-file save and quit protection (850a96a)
 - Opened isolated floe-multi-conflict-1fnowvri → topic merge → Start/native OK. Typed `두번째 파일 미저장 유지` in second-file inline editor; saved Current for first file/native OK. Second textarea retained exact Korean text; unresolved/resolved counts 1/1. Cmd+Q was refused with foreground Unsaved conflict resolution; Return to editing retained text and same merge operation. No Continue yet.
+
+- Same installed850a96a two-file scenario completed: saved B, edited it to `최종 해결 결과\n`, Continue prompted for unsaved text, Keep editing retained replacement. Saved replacement/native OK → Continue/native OK created c33269990ef46ccbf4905cdaa837a3d29efa9093 with parents016915ad/5ce505f2. CLI verified clean status and exact A=current\n, B=최종 해결 결과\n. Native Cancel after discard-and-continue remains unverified.
