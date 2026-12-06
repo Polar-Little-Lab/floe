@@ -320,3 +320,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 ## Installed inline close keyboard regression
 - afb3bfe: reopened all-files, focused loaded-file filter, pressed Escape. Changed-file list returned, but AX focused HTML content. Space did not reopen the unchecked View all files control. Keyboard restoration gate is confirmed failing in this installed package, not merely missing AX evidence.
 - Source now schedules checkbox ref focus on the next animation frame, after replacement/unmount and the originating keyboard/pointer event. Callback rechecks pending target identity, connected node and enabled state; selection/repository changes still invalidate the pending target. TypeScript passed. This is a timing correction candidate; native Escape→Space and checkbox-click closure acceptance still required before claiming fixed.
+
+## Whole-tree filter context
+- Tree filtering now retains ancestor folders for matching loaded paths, including duplicate basenames in separate folders. Searching temporarily reveals matching descendants without changing the user's saved collapsed set. Clearing restores the prior collapse state; Path mode remains a flat matching-file list.
+- Folder collapse is disabled while a filter is active, with clear-filter guidance, so clicking a forced-open search ancestor cannot silently change the later unfiltered view.
+- TypeScript and2 targeted behavior tests passed for ancestor context, unrelated siblings, case-insensitive matching, flat mode, no results and collapse-state retention. Native/browser rendering acceptance pending; follows existing reference toolbar/Tree composition without new buttons.
