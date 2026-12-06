@@ -172,3 +172,7 @@ All 256 tests in 74 files passed after sequence message/reset and conflict ident
 ## Inline whole-commit file browser
 
 Reviewed original live007. CommitFileList checkbox now loads existing commitTree into the commit detail panel, retaining metadata and graph. CommitTreeDialog supports region presentation without modal/backdrop; existing modal entry points retain dialog semantics. All original callback paths for folder/search/history/blame retained. Browser fixture at420px verified checkbox opens region and unchecking restores changed files. Empty fixture only: real tree paging/content/history/blame and installed layout remain TODO. Screenshot /tmp/floe-inline-commit-tree.png. TypeScript and256 tests/74 files passed; temporary fixture removed. Full reference fidelity remains incomplete (control density and Path/Tree parity).
+
+### Inline navigation controls
+
+Grouped whole-commit search and folder-path forms in shared PanelTools for inline mode; modal mode retains visible forms. Search results stay visible outside the tool disclosure. Added regression coverage for region/checked-toggle versus modal/backdrop semantics and preserved navigation controls. TypeScript and four targeted tests passed. Visual and native callback acceptance of this follow-up remain TODO. Current check47602147380 targets pushed69225c5; these changes are local pending completion.
