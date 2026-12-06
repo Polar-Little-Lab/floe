@@ -200,3 +200,7 @@ At d8943fc, all258 tests/75 files passed. Check47602147380 at pushed69225c5 rema
 ## Installed 0ede05c workspace navigation
 
 Repository Management → New Workspace opened shared editor in Launchpad. Entered FLOE acceptance workspace and Synthetic local workspace navigation check; closed editor, opened management and Continue workspace draft: exact name/description retained. Created empty local workspace; selected workspace and description appeared, then Reload workspaces preserved both. No provider repository added and no remote write. Test workspace remains saved locally for follow-up acceptance. Failure/revision conflict and restart not exercised.
+
+### Installed workspace restart acceptance
+
+Quit0ede05c through CmdQ, then next app observation reached startup Restore repository tabs. Restored both synthetic rebase/sequence repositories through separate native read confirmations. Opened Launchpad: FLOE acceptance workspace remained selected; expanding management showed exact saved description Synthetic local workspace navigation check. Normal restart only; crash/storage-failure behavior remains unverified.
