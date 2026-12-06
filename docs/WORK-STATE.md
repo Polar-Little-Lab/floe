@@ -11,7 +11,7 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 ## Versions and evidence
 - Check desktop47602147380 @69225c5 completed SUCCESS on macOS and Windows.
 - Remote main7acca8120cf4a440abc99b79a7513b77dac9a88f. Check47605966908 and artifact-only package47605972313 dispatched for this batch; poll these IDs and do not push while Check is live. Prior afb3bfe Check47604250306 and package47604268313 completed success on both platforms.
-- Follow-up through6359b59 invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and269 tests/76 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
+- Follow-up through6359b59 invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and271 tests/77 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
 - Installed package0ede05c from developer run47599479226 passed both-platform packaging; public publish skipped. macOS codesign strict/deep, stapler and Gatekeeper accepted Notarized Developer ID.
 - Running app: /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app (process path verified). Download checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4; codesign, stapler, Gatekeeper accepted. CUA latestFloe verified restore, workspace tab navigation guard and repeated native quit Keep/discard. App reopened; restored two tabs and opened supported large-tree fixture. Historical fac78f9 whole-file traversal reached4103 leaves with explicit partial/depth warning. Korean target content and Blame passed; history hit root commit file budget. Whole-file view now closed back to changed files. CUA latestFloe. No dirty draft. Large-tree fixture manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-rnkcs2kz/manifest.json.
 - Installed afb3bfe includes whole-file and workspace guards, but predates local asynchronous read ownership/epoch fixes. Test evidence must identify the version.
@@ -39,3 +39,9 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - docs/acceptance-2026-12-06.md; docs/LAUNCHPAD-TODO.md; design/reports/fidelity-2026-12-06/index.json.
 - Synthetic manifest /tmp/floe-step-acceptance.json.
 - Latest toolbar fixture screenshot /tmp/floe-whole-toolbar-fixed.png; native/full-screen parity pending.
+
+## Pending local batch after7acca81
+- Tree filter keeps matching ancestor folders and restores prior collapse state; browser fixture passed; folder rows left-aligned.
+- Native historical search depth failure reproduced in afb3bfe:0 hits after66 scans despite later target. Local a996263 skips only overly deep subtrees, counts skipped callbacks toward50000 and preserves global200-hit cap. Regression added; native CI execution pending.
+- Current installed app remains afb3bfe on large-tree fac78f9 with whole-file search result open (0 partial hits); no writes/drafts. New7acca81 package will validate root-history and deferred focus/scroll changes but does NOT include local search/ancestor fixes.
+- Package watcher session85147 watches47605972313. Do not start duplicate jobs.
