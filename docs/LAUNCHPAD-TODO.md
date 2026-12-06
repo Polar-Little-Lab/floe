@@ -576,3 +576,5 @@ Installed0ede05c additionally verified closing the workspace editor and Continue
 - Not yet visually accepted in installed app; no test/build/CI/package executed. Continue matching remaining pages; do not claim full parity.
 
 - Repository Management composition: compact title, Browse/Clone/Init action band, single search band, denser group/row spacing and inline open/close/recent-removal actions. Shared ReferenceRow gained optional trailing actions; other uses retain their current structure. Original reference: official/305e05a94322-repo-mgmt-2025_2x.png. No synthetic branch/status badges were added when data is unavailable. Visual acceptance deferred; no CI/package/tests.
+
+- Launchpad tab underline/count badges, joined Personal/Team controls, View Settings entry, collapse/search band, workspace-filter spacing and task-group headings aligned to official/2267b0d77fe1. Repository search flex selectors corrected to actual shared provider-search class (previous launchpad-search selector matched no element). Existing behavior and unsupported-feature boundaries unchanged. No tests/build/CI/package execution.

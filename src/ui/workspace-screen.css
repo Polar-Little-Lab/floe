@@ -255,3 +255,23 @@
 .launchpad-screen .provider-table tbody>tr:hover>td{background:color-mix(in srgb,var(--panel) 88%,var(--selected))}
 .launchpad-screen .provider-table tbody>tr.provider-row-selected>td{background:var(--selected)}
 @media(max-width:760px){.preferences-screen .screen-sidebar{width:195px}.preferences-screen .screen-content{padding:20px}.preferences-screen .settings-field{grid-template-columns:125px minmax(0,1fr);gap:14px;font-size:14px}.preferences-screen .screen-navigation.vertical>button{padding:10px 15px;gap:12px;font-size:14px}.preferences-screen .settings-field-inline{flex-wrap:wrap}}
+
+/* Launchpad navigation/filter band: official/2267b0d77fe1 reference. */
+.launchpad-screen:not(.repository-management-screen) .launchpad-navigation-bar{align-items:flex-end;flex-direction:row;gap:12px;margin:6px 0 20px;border-bottom:0}
+.launchpad-screen .launchpad-navigation-bar>.screen-navigation>button{font-size:10px;line-height:18px;padding:10px 12px;border-radius:0;border-bottom-width:2px}
+.launchpad-screen .launchpad-navigation-bar>.screen-navigation>button[aria-pressed=true]{background:transparent}
+.launchpad-screen .screen-navigation-count{min-width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:0 4px;background:var(--panel);font-size:10px;line-height:17px}
+.launchpad-screen .launchpad-scope{gap:0;padding-bottom:4px}
+.launchpad-screen .launchpad-scope>button{border-radius:0;min-height:30px;padding:4px 9px;font-size:12px}
+.launchpad-screen .launchpad-scope>button+button{border-left:0}
+.launchpad-screen .launchpad-scope>.settings-popover{margin-left:8px}
+.launchpad-screen .launchpad-scope>.settings-popover>button{border:1px solid var(--accent);border-radius:2px;background:var(--selected);min-height:30px;padding:4px 10px;font-size:12px}
+.launchpad-screen .launchpad-task-toolbar{gap:12px;margin:12px 0 8px}
+.launchpad-screen .launchpad-task-toolbar .task-group-controls>button{font-size:12px;gap:4px;padding:4px 0;border:0;background:transparent}
+.launchpad-screen .launchpad-task-toolbar>.provider-search{min-height:32px;border-radius:3px;background:var(--input);border:1px solid var(--line)}
+.launchpad-screen .launchpad-task-toolbar>.provider-search>input{font-size:12px;min-height:30px;padding:5px 8px}
+.launchpad-screen:not(.repository-management-screen) .workspace-management{margin-bottom:22px}
+.launchpad-screen:not(.repository-management-screen) .task-group>h3{margin:18px 0 8px;font-size:13px}
+.launchpad-screen:not(.repository-management-screen) .task-group>h3>button{font-size:13px;gap:9px;padding:5px 0}
+.launchpad-screen:not(.repository-management-screen) .task-group .provider-table-scroll{margin:0 0 18px;border-radius:3px}
+@media(max-width:850px){.launchpad-screen:not(.repository-management-screen) .launchpad-navigation-bar{flex-wrap:wrap}.launchpad-screen .launchpad-scope{margin-left:auto}.launchpad-screen .launchpad-task-toolbar{flex-wrap:wrap}.launchpad-screen .launchpad-task-toolbar>.provider-search{flex-basis:55%}}

@@ -1,6 +1,6 @@
 /* Repository Management: official/305e05a94322-repo-mgmt-2025_2x.png. */
 .repository-management-search{display:flex;align-items:center;gap:16px;margin-bottom:20px}
-.repository-management-search>.launchpad-search{flex:1}
+.repository-management-search>.provider-search{flex:1}
 .launchpad-screen .repository-list-section{margin:0 0 12px}
 .launchpad-screen .repository-list-section .reference-item{height:36px;border-bottom:0;padding:0 10px}
 .launchpad-screen .repository-list-section .reference-item:hover{background:var(--hover)}
@@ -40,4 +40,4 @@
 .repository-management-screen .repository-list-section .reference-item-more{width:25px;margin-left:4px}
 .repository-management-screen .task-group>h3{margin:8px 0 0;min-height:38px}
 .repository-management-screen .task-group>h3 small{border-radius:10px;font-size:11px;padding:1px 6px}
-@media(max-width:760px){.repository-management-screen .repository-management-search{flex-wrap:wrap}.repository-management-screen .repository-management-search>.launchpad-search{flex-basis:60%}.repository-management-screen .repository-list-section .reference-item-name{grid-template-columns:minmax(100px,1fr);gap:0}.repository-management-screen .reference-item-description{font-size:10px}.repository-management-screen .reference-item-trailing{gap:2px;margin-left:4px}}
+@media(max-width:760px){.repository-management-screen .repository-management-search{flex-wrap:wrap}.repository-management-screen .repository-management-search>.provider-search{flex-basis:60%}.repository-management-screen .repository-list-section .reference-item-name{grid-template-columns:minmax(100px,1fr);gap:0}.repository-management-screen .reference-item-description{font-size:10px}.repository-management-screen .reference-item-trailing{gap:2px;margin-left:4px}}
