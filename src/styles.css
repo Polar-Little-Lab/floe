@@ -107,3 +107,12 @@
 .commit-file-tools.reference-file-tools{align-items:center}
 .commit-file-tools .commit-all-files-toggle{flex:0 0 auto;margin-left:auto;white-space:nowrap;padding:0}
 .commit-file-tools .commit-all-files-toggle input{flex:0 0 auto;width:auto;min-width:0;margin:0}
+
+/* Keep navigation and pagination available while only file rows scroll. */
+.commit-tree-layout>aside.commit-whole-sidebar{overflow:visible;max-height:none}
+.commit-whole-files{display:flex;flex-direction:column;min-height:0;max-height:40vh;gap:4px}
+.commit-whole-files>.commit-file-tools,.commit-whole-files>.wide-input,.commit-whole-footer{flex:0 0 auto}
+.commit-whole-rows{overflow:auto;min-height:60px;flex:1 1 auto;overscroll-behavior:contain}
+.commit-whole-footer{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
+.commit-whole-footer p{font-size:11px;line-height:1.4;margin:0;min-width:0}
+.commit-whole-footer button{flex:0 0 auto}

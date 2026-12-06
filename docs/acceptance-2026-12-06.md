@@ -302,3 +302,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Generator now creates a third commit removing symlink/deep folder from checkout while retaining both in historical commits. New manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-rnkcs2kz/manifest.json; checkout3bae7d83894540cc9c626914c38ce55bcae2e610. Native open succeeded.
 - Selected historical fac78f9 then View all files. First batch traversed bounded deep folders, reported0 files and1 depth-limit folder with More available. Two More batches displayed512 files and the depth warning; no false Complete claim. Screenshot /tmp/floe-native-whole-tree-512.png.
 - Large list scrolls the toolbar and More out of view; macOS AX omits children when the section origin is offscreen although screenshot shows rows/footer. Scrolling within the list to bottom reveals512-files footer and Load more files. This is not a completed4103-leaf traversal or full native search/history acceptance.
+
+## Whole-file fixed controls after native usability finding
+- Rechecked reference live/007-create-branch.jpg. Whole-file rows now own their scroll container; shared Path/Tree/View all files and filter stay above it, count/More stay below it. Existing buttons/style retained; no backend boundary change.
+-420px production-component browser fixture: scrolled long512-file rows while toolbar/filter/footer stayed visible; More grew count to768 without needing to find the bottom. Screenshot /tmp/floe-whole-scroll-fixed.png. Temporary tab/files removed.
+- TypeScript passed. This is browser component evidence; installed native/full-screen layout and expanded tools/short windows remain TODO.
