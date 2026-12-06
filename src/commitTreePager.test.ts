@@ -28,3 +28,42 @@ test('a different commit response is rejected and retry starts at the same curso
 });
 
 test('rejects page gaps instead of silently skipping files',async()=>{const pager=new CommitTreePager('commit',async()=>page('',[entry('one')],0,9));await expect(pager.next()).rejects.toThrow('INVALID_TREE_PAGE');});
+
+test('recovers a later directory-page failure after committed batches without duplicates or omissions',async()=>{
+ const root=Array.from({length:2105},(_,i)=>entry(`file-${String(i).padStart(4,'0')}`));
+ root.splice(1999,0,entry('nested','folder'));
+ const nested=Array.from({length:2003},(_,i)=>entry(`nested/한글 ${i}.txt`));
+ let fail=true;let failures=0;const reads:string[]=[];
+ const pager=new CommitTreePager('commit',async(path,offset)=>{
+  reads.push(`${path}:${offset}`);
+  if(path==='nested'&&offset===2000&&fail){fail=false;failures++;throw Error('transient read failure');}
+  const source=path==='nested'?nested:root;
+  return {...page(path,source.slice(offset,offset+2000),offset,offset+2000<source.length?offset+2000:null),total:source.length};
+ });
+ const received:WholeResult[]=[];let done=false;let batchesBeforeFailure=0;
+ for(let attempt=0;!done&&attempt<30;attempt++){
+  try{const batch=await pager.next();received.push(...batch.entries);done=batch.done;}
+  catch(error){expect(String(error)).toContain('transient read failure');batchesBeforeFailure=received.length;}
+ }
+ const expected=root.flatMap(item=>item.kind==='folder'?[item,...nested]:[item]);
+ expect(done).toBe(true);expect(failures).toBe(1);expect(batchesBeforeFailure).toBeGreaterThan(256);
+ expect(received.map(item=>item.path)).toEqual(expected.map(item=>item.path));
+ expect(new Set(received.map(item=>item.path)).size).toBe(expected.length);
+ expect(reads.filter(key=>key==='nested:2000')).toHaveLength(2);
+ for(const item of received){
+  const source=item.folder==='nested'?nested:root;
+  expect(source.slice(item.offset,item.offset+2000).some(original=>original.id===item.id)).toBe(true);
+ }
+});
+type WholeResult=Awaited<ReturnType<CommitTreePager['next']>>['entries'][number];
+
+test('yields after bounded empty-directory reads and eventually completes the remaining siblings',async()=>{
+ const folders=Array.from({length:150},(_,i)=>entry(`dir-${i}`,'folder'));
+ let reads=0;const pager=new CommitTreePager('commit',async path=>{reads++;return page(path,path?[]:folders);});
+ const received:string[]=[];let done=false;
+ for(let attempt=0;!done&&attempt<10;attempt++){
+  const before=reads;const batch=await pager.next();expect(reads-before).toBeLessThanOrEqual(64);
+  received.push(...batch.entries.map(item=>item.path));done=batch.done;
+ }
+ expect(done).toBe(true);expect(received).toEqual(folders.map(item=>item.path));expect(reads).toBe(151);
+});

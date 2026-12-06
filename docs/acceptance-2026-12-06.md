@@ -259,3 +259,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Extended the same result ownership check across directory navigation, search/search-hit content, history versions, blame, and ordinary tree-file content. Synchronous close/clear callbacks also refuse an obsolete captured view.
 - Consolidated TypeScript and267 frontend tests/76 files passed after this extension. Existing tests are regression evidence, not proof of delayed native completion handling. Native delayed-response acceptance remains open.
 - Unified all three initial tree-open entry points through openCommitTree. A layout-effect epoch invalidates requests on committed selection/repository changes and unmount; responses are checked after root read and recursive first batch. This closes the initial-open gap left by state-identity guards. TypeScript passed; installed delayed-open acceptance remains TODO.
+
+## Large-tree pagination recovery regression
+- Synthetic loader covers2105 root files plus2003 nested files, crossing2000-entry pages. A one-time failure on the nested second page occurs after prior256-entry batches were committed. Retry produced the exact expected ordered list, no duplicate/missing paths, and retained each entry's correct source page for subsequent native selection.
+-150 empty sibling directories verified the64-directory-read per-batch bound and eventual complete traversal.
+- TypeScript and269 tests/76 files passed including latest initial-open invalidation changes. These are client pagination tests; real native large-tree acceptance remains open.

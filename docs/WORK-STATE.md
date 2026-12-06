@@ -10,7 +10,8 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 
 ## Versions and evidence
 - Check desktop47602147380 @69225c5 completed SUCCESS on macOS and Windows.
-- Source batch through d7fad85: TypeScript and267 tests/76 files passed after all changes.
+- Remote main afb3bfe: Check47604250306 and artifact-only package47604268313 are live; do not push yet.
+- Local follow-up through20bb88e invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and269 tests/76 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
 - Installed package0ede05c from developer run47599479226 passed both-platform packaging; public publish skipped. macOS codesign strict/deep, stapler and Gatekeeper accepted Notarized Developer ID.
 - Installed app: /Users/polar/Applications/FLOE Preview/CI-0ede05c/FLOE Dev Test.app. Mac unlocked and Launchpad accessible; saved FLOE acceptance workspace selected with original description and no dirty draft.
 - Installed version predates current source batch; do not claim new native acceptance from that app.
