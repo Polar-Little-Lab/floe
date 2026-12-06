@@ -29,12 +29,13 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - TODO native new package: dirty editor → Cmd+Q/tab change/tab close; save A while editing B; Continue keep/discard/native Cancel; preview refresh failure after save. Group migration still remounts the saved row; no full concurrent-save claim.
 
 ## Installed evidence / next acceptance
-- App: /Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app. Current CUA binding guardedFloe is CI-850a96a; older latestFloe quit. Mac unlocked at last observation. Always read fresh AX state.
+- App: /Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app. Current CUA binding guardedFloe is CI-850a96a; older latestFloe quit. Mac locked again on latest launch attempt; async unlock request sent. Do not claim app open or external-merge acceptance. Always read fresh AX state.
 - Synthetic root: /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj.
 - Verified: init/stage/commit; Worktree isolation/create/open/lock/remove/restore; merge resolution; rebase completion/abort and normal quit/restart/resume; saved tabs; Preferences tab navigation; Worktree picker/group order; Help Inspector toggle.
 - Latest native read-only check: feature/topic branch action → cherry-pick preview, correct target95a8ba52/HEADd9e5c18, one conflict; close returned focus. No replay write performed.
 - Prepared two-conflict fixture: /tmp/floe-multi-conflict-fixture.json records path/base/main/topic and two paths (space + Korean). git merge-tree confirmed exactly two content conflicts; working tree clean. Opened this fixture in CI-850a96a (sole current tab). Removed fixture-only explicit core.autocrlf=false and commit.gpgsign=false because current conservative policy treats their presence as read-only; refreshed and writes enabled. App policy unchanged. Use new packaged app for B edit → save A → verify B retained → quit/tab/refresh refusal → save B → Continue. Preparation is not app acceptance.
 - Installed 4dd419f cherry-pick start/Abort: native Cancel retained unresolved draft; native OK archived it. HEAD d9e5c18, clean status and file content unchanged. See detailed evidence.
+- External Git merge fixture prepared at /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-external-merge-cj64sw0w; manifest /tmp/floe-external-merge-fixture.json. Local clone, isolated global Git config, head016915ad/incoming5ce505f2, two UU paths. Use installed850a96a for existing read/stage/Continue acceptance; new viewer requires later package. No app acceptance yet.
 - Open: broader replay writes, off-page/remote/tag routes, desktop crash cases, real authenticated provider writes, Windows installed acceptance. Other providers, SSH settings, embedded terminal, full LFS and advanced signing limits remain in FEATURE-COMPLETION.md.
 
 ## Evidence and environment
