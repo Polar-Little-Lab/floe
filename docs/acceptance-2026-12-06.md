@@ -256,3 +256,5 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Both now use an identity-checked functional state update: results apply only while the same browser state is current. A dismissed/replaced view cannot be resurrected by those reads.
 - TypeScript passed. Delayed native reads during repository/commit changes remain acceptance TODO; this change is not included in the running afb3bfe package.
 - Check47604250306 and artifact-only package47604268313 target afb3bfe; avoid another push while Check is live.
+- Extended the same result ownership check across directory navigation, search/search-hit content, history versions, blame, and ordinary tree-file content. Synchronous close/clear callbacks also refuse an obsolete captured view.
+- Consolidated TypeScript and267 frontend tests/76 files passed after this extension. Existing tests are regression evidence, not proof of delayed native completion handling. Native delayed-response acceptance remains open.
