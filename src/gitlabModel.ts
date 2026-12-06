@@ -1,0 +1,8 @@
+export type GitLabKind='mergeRequests'|'issues';
+export type GitLabAction={kind:'list';page:number}|{kind:'detail';iid:number}|{kind:'discussions'|'diffs';iid:number;page:number}|{kind:'create';title:string;description:string;source:string;target:string}|{kind:'update';iid:number;title:string;description:string;updated:string}|{kind:'comment';iid:number;body:string}|{kind:'state';iid:number;close:boolean;updated:string}|{kind:'approve';iid:number;sha:string}|{kind:'merge';iid:number;sha:string;squash:boolean};
+export type GitLabItem={iid:number;title:string;description:string|null;state:string;updated_at:string;sha?:string;source_branch?:string;target_branch?:string;draft?:boolean;detailed_merge_status?:string;author?:{username:string};labels?:string[]};
+export type GitLabDiscussion={id:string;notes:{id:number;body:string;author?:{username:string};resolvable?:boolean;resolved?:boolean;resolved_by?:{username:string};position?:{new_path:string;new_line:number|null};system?:boolean}[]};
+export type GitLabDiff={old_path:string;new_path:string;diff:string;too_large?:boolean;collapsed?:boolean};
+export type GitLabResponse={data:unknown;nextPage:number|null};
+export function gitlabItem(value:unknown):GitLabItem{const item=value as GitLabItem;if(!item||!Number.isSafeInteger(item.iid)||item.iid<1||typeof item.title!=='string'||typeof item.updated_at!=='string'||typeof item.state!=='string')throw Error('Invalid GitLab item response');return item;}
+export function gitlabProject(value:string){return value.length<=1024&&value.split('/').length>=2&&value.split('/').every(p=>!!p&&p!=='.'&&p!=='..'&&/^[A-Za-z0-9_.-]+$/.test(p));}

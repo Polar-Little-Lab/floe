@@ -29,3 +29,5 @@ export function appendDiscussion(previous:DiscussionEntry[],incoming:DiscussionE
  for(const entry of incoming){if(ids.has(entry.id))throw Error('Discussion changed between pages. Reload this list.');ids.add(entry.id);}
  return [...previous,...incoming];
 }
+
+export interface ReviewThreadStatus {id:string;rootCommentId:number|null;resolved:boolean;outdated:boolean;resolvedBy:string|null}

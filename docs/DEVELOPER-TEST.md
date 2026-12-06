@@ -4,7 +4,7 @@ Download the matching package from the `v0.1.0-devtest.*` GitHub release. CI pub
 
 - Apple Silicon Mac: unzip `FLOE-Dev-Test-macos-arm64.zip` and copy `FLOE Dev Test.app` to Applications. Intel Mac is not included.
 - Windows x64: run `FLOE-Dev-Test-windows-x64-setup.exe` (current-user installation).
-- No development server, Node, Rust, REA or Ghidra installation is required. External Git/SSH integrations can still use system tools/configuration.
+- No development server, Node, Rust, REA or Ghidra installation is required. The embedded terminal uses the operating system shell; commands such as git require the corresponding local tool.
 
 ## Developer settings
 

@@ -6,6 +6,7 @@
   ],
   "permissions": [
     "allow-open-repository-terminal",
+    "allow-terminal-open", "allow-terminal-read", "allow-terminal-write", "allow-terminal-resize", "allow-terminal-close",
     "allow-reveal-repository-path",
     "allow-choose-repository",
     "allow-choose-worktree-parent",
@@ -90,6 +91,8 @@
     "allow-github-item-detail",
     "allow-github-pull-files",
     "allow-github-pull-discussion",
+    "allow-github-review-threads",
+    "allow-gitlab-request",
     "allow-github-pull-checks",
     "allow-github-item-comments",
     "allow-github-metadata-options",

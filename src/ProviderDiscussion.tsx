@@ -46,7 +46,18 @@ function DiscussionFeed({kind,...props}:Props&{kind:'reviews'|'comments'}){
  const {repository,number,head,base,disabled,onBusy,onStale,onReply,onDirty}=props;
  const [entries,setEntries]=useState<DiscussionEntry[]>([]),[next,setNext]=useState<number|null>(null),[limited,setLimited]=useState(false);
  const [loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[needsReload,setNeedsReload]=useState(false);
+ const [statuses,setStatuses]=useState<import('./providerDiscussionModel').ReviewThreadStatus[]>([]),[statusCursor,setStatusCursor]=useState<string|null>(null),[statusLoaded,setStatusLoaded]=useState(false),[statusError,setStatusError]=useState('');
  const working=useRef(false);
+ async function loadStatuses(more=false){
+  if(disabled||working.current)return;
+  working.current=true;setBusy(true);onBusy(true);setStatusError('');
+  if(!more){setStatuses([]);setStatusLoaded(false);setStatusCursor(null);}
+  try{const result=await api.githubReviewThreads(...repositoryScope(repository),number,head,base,more?statusCursor:null);
+   if(result){setStatuses(previous=>more?[...previous,...result.threads]:result.threads);setStatusCursor(result.nextCursor);setStatusLoaded(true);}
+   else setStatusError('Thread status loading cancelled.');
+  }catch(e){setStatusError(String(e));if(String(e).includes('PROVIDER_SNAPSHOT_CHANGED'))onStale();}
+  finally{working.current=false;setBusy(false);onBusy(false);}
+ }
  const drafts=useRef<Record<string,boolean>>({});
  const [pendingPage,setPendingPage]=useState<number|null>(null),[draftVersion,setDraftVersion]=useState(0);
  const trackDraft=useCallback((id:string,dirty:boolean)=>{drafts.current[id]=dirty;onDirty?.(id,dirty);},[onDirty]);
@@ -70,12 +81,14 @@ function DiscussionFeed({kind,...props}:Props&{kind:'reviews'|'comments'}){
   {pendingPage!==null&&<DiscardDraftDialog onCancel={()=>setPendingPage(null)} onDiscard={()=>{const page=pendingPage;setPendingPage(null);void load(page,true);}}/>}
   <div className="provider-discussion-heading"><h4>{kind==='reviews'?'Reviews':'Code comments'}</h4><button disabled={disabled||busy} onClick={()=>requestLoad(1)}>{loaded?`Refresh ${name}`:`Load ${name}`}</button></div>
   {busy&&<p role="status">Loading {name}…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{providerWriteFailure(error).message}</p>}
+  {kind==='comments'&&<div className="provider-discussion-heading"><button disabled={disabled||busy} onClick={()=>void loadStatuses()}>{statusLoaded?'Refresh thread status':'Load thread status'}</button>{statusCursor&&<button disabled={disabled||busy} onClick={()=>void loadStatuses(true)}>Load more thread statuses</button>}{statusError&&<p role="alert">{statusError}</p>}</div>}
   {loaded&&<><p className="history-base">{entries.length} {name} loaded{next!==null?' · more available':''}. Refresh to see edits and new comments.</p>
    {!entries.length&&<p>No {name} returned.</p>}
    {limited&&<p role="status">This app displays up to 3,000 {name}. Additional entries may exist on GitHub.</p>}
    {kind==='reviews'?entries.map(entry=><ProviderCommentCard key={entry.id} entry={entry} head={head}/>):threads.map(thread=>{
     const first=thread.entries[0];
-    return <details className="provider-comment-thread" key={thread.id} open><summary>{first.path} · {first.line!==null?`${first.side??''} line ${first.line}`:first.originalLine!==null?`original line ${first.originalLine}`:'file comment'} · {thread.entries.length} comments</summary>
+    const status=statuses.find(item=>item.rootCommentId===thread.id);
+    return <details className="provider-comment-thread" key={thread.id} open><summary>{first.path} · {first.line!==null?`${first.side??''} line ${first.line}`:first.originalLine!==null?`original line ${first.originalLine}`:'file comment'} · {thread.entries.length} comments · <span>{status?status.resolved?`Resolved${status.resolvedBy?` by ${status.resolvedBy}`:""}`:"Unresolved":"Resolution not loaded"}{status?.outdated?" · Outdated":""}</span></summary>
      {thread.missingParent&&<p role="status">Earlier comment #{thread.id} is not loaded or is no longer available.</p>}
      {thread.invalidRelation&&<p role="status">Reply relationships could not be reconstructed for this comment.</p>}
      {first.diffHunk&&<details><summary>Show diff context</summary><DiffView diff={{text:first.diffHunk,truncated:true}} busy={disabled||busy} truncationNotice="Comment context is an excerpt, not the full file diff."/></details>}
@@ -88,5 +101,5 @@ function DiscussionFeed({kind,...props}:Props&{kind:'reviews'|'comments'}){
  </section>;
 }
 export function ProviderDiscussion(props:Props){
- return <section aria-label="Pull request discussion"><h3>Comments</h3><DiscussionFeed kind="reviews" {...props}/><DiscussionFeed kind="comments" {...props}/><p className="history-base">Replies are submitted after native confirmation. Thread resolution state is not yet shown.</p></section>;
+ return <section aria-label="Pull request discussion"><h3>Comments</h3><DiscussionFeed kind="reviews" {...props}/><DiscussionFeed kind="comments" {...props}/><p className="history-base">Replies are submitted after native confirmation. Load thread status to read GitHub’s resolved/unresolved state. Missing or unloaded status is never treated as unresolved.</p></section>;
 }

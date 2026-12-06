@@ -1,5 +1,6 @@
 //! Explicit GitHub.com writes. Never follows redirects or retries a mutation.
 pub mod discussion;
+pub mod threads;
 pub mod metadata;
 pub mod checks;
 use serde::{Deserialize, Serialize};

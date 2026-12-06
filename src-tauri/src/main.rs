@@ -8,6 +8,7 @@ mod lfs_transfer;
 mod workspace_wips;
 mod file_manager;
 mod provider_github;
+mod provider_gitlab;
 mod provider_write;
 mod patch_export;
 mod patch_preview;
@@ -24,6 +25,7 @@ mod recent;
 mod repository;
 mod shutdown;
 mod terminal;
+mod embedded_terminal;
 mod external_editor;
 mod ssh_endpoint;
 #[cfg(all(test, target_os = "macos"))]
@@ -388,6 +390,20 @@ async fn github_pull_discussion(window:WebviewWindow,app:tauri::AppHandle,owner:
         let credential=bound.credential(&endpoint)?;
         provider_write::discussion::read(&owner,&repo,number,page,&head,&base,kind,&credential).map(Some)
     }).await.map_err(|_|"PROVIDER_WORKER_FAILED")?
+}
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn github_review_threads(window:WebviewWindow,app:tauri::AppHandle,owner:String,repo:String,number:u64,head:String,base:String,cursor:Option<String>)->Result<Option<provider_write::threads::Page>,String>{
+ window_check(&window)?;
+ provider_write::validate_files(&owner,&repo,number,1,&head,&base)?;
+ let operation=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{
+  let _operation=operation;
+  let endpoint="https://api.github.com/graphql";
+  let Some(choice)=network_access::confirm(&window,&app,endpoint,"Read review thread status",format!("Read resolved and outdated states for {owner}/{repo} #{number}. No remote changes."))? else{return Ok(None)};
+  let bound=choice.resolve(endpoint)?.ok_or("PROVIDER_AUTH_REQUIRED")?;
+  provider_write::threads::read(&owner,&repo,number,&head,&base,cursor,&bound.credential(endpoint)?).map(Some)
+ }).await.map_err(|_|"PROVIDER_WORKER_FAILED")?
 }
 #[tauri::command]
 // Keep explicit target/snapshot fields aligned with the existing IPC contract.
@@ -1126,6 +1142,30 @@ async fn open_file_in_editor(window: WebviewWindow, app: tauri::AppHandle, repo_
         external_editor::open_file(&path, editor)
     }).await.map_err(|_| "WORKER_ERROR".to_string())?
 }
+#[tauri::command]
+async fn gitlab_request(window:WebviewWindow,app:tauri::AppHandle,project:String,kind:provider_gitlab::Kind,action:provider_gitlab::Action)->Result<Option<provider_gitlab::Response>,String>{
+ window_check(&window)?;provider_gitlab::endpoint(&project)?;let endpoint=format!("https://gitlab.com/{project}");let operation=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{let _operation=operation;
+ let write=action.write();
+ let Some(choice)=network_access::confirm(&window,&app,&endpoint,if write{"Submit GitLab change"}else{"Read GitLab project"},format!("Project: {project}\n{}\n{}",action.description(),if write{"Submit the action selected in FLOE. GitLab changes are not retried automatically."}else{"Read project merge requests or issues. No remote changes."}))? else{return Ok(None)};
+ let bound=choice.resolve(&endpoint)?;let credential=bound.as_ref().map(|b|b.credential(&endpoint)).transpose()?;
+ provider_gitlab::execute(&project,kind,action,credential.as_ref()).map(Some)
+ }).await.map_err(|_|"GITLAB_WORKER_FAILED")?
+}
+#[tauri::command]
+async fn terminal_open(window:WebviewWindow,app:tauri::AppHandle,repo_id:String,cols:u16,rows:u16)->Result<String,String>{
+ window_check(&window)?;
+ let operation=OperationGuard::acquire(&app)?;
+ tauri::async_runtime::spawn_blocking(move||{let _operation=operation;let root=current(&mut app.state::<Store>().lock().map_err(|_|"LOCK_ERROR")?,&repo_id)?.root_path().to_path_buf();app.state::<embedded_terminal::Terminals>().open(&root,cols,rows)}).await.map_err(|_|"TERMINAL_WORKER_FAILED")?
+}
+#[tauri::command]
+fn terminal_read(window:WebviewWindow,app:tauri::AppHandle,id:String)->Result<embedded_terminal::ReadResult,String>{window_check(&window)?;app.state::<embedded_terminal::Terminals>().read(&id)}
+#[tauri::command]
+async fn terminal_write(window:WebviewWindow,app:tauri::AppHandle,id:String,data:String)->Result<(),String>{window_check(&window)?;tauri::async_runtime::spawn_blocking(move||app.state::<embedded_terminal::Terminals>().write(&id,&data)).await.map_err(|_|"TERMINAL_WORKER_FAILED")?}
+#[tauri::command]
+fn terminal_resize(window:WebviewWindow,app:tauri::AppHandle,id:String,cols:u16,rows:u16)->Result<(),String>{window_check(&window)?;app.state::<embedded_terminal::Terminals>().resize(&id,cols,rows)}
+#[tauri::command]
+fn terminal_close(window:WebviewWindow,app:tauri::AppHandle,id:String)->Result<(),String>{window_check(&window)?;app.state::<embedded_terminal::Terminals>().close(&id)}
 #[tauri::command]
 async fn open_repository_terminal(window: WebviewWindow, app: tauri::AppHandle, repo_id: String) -> Result<(), String> {
     window_check(&window)?;
@@ -1994,6 +2034,7 @@ fn main() {
         .manage(Arc::new(Mutex::new(Vec::<Session>::new())))
         .manage(Arc::new(AtomicBool::new(false)))
         .manage(lfs_transfer::Transfers::default())
+        .manage(embedded_terminal::Terminals::default())
         .manage(Mutex::new(None::<String>))
         .plugin(tauri_plugin_dialog::init())
         .setup(|_app| {
@@ -2060,6 +2101,7 @@ fn main() {
             search_commits,
             read_graph_at,
             open_repository_terminal,
+            terminal_open, terminal_read, terminal_write, terminal_resize, terminal_close,
             available_external_editors,
             open_repository_editor,
             open_file_in_editor,
@@ -2073,6 +2115,8 @@ fn main() {
             github_item_detail,
             github_pull_files,
             github_pull_discussion,
+            github_review_threads,
+            gitlab_request,
             github_item_comments,
             github_metadata_options,
             forget_github_credential,
@@ -2133,6 +2177,7 @@ fn main() {
         .expect("FLOE failed to start")
         .run(|app, event| {
             match &event {
+                tauri::RunEvent::Exit => app.state::<embedded_terminal::Terminals>().close_all(),
                 tauri::RunEvent::ExitRequested { api, .. } => {
                     if request_shutdown(app) {
                         api.prevent_exit();
