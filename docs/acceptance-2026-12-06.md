@@ -316,3 +316,7 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 
 - Installedafb3bfe unchecking View all files returned to changed-file list with toggle off. AX did not confirm restored checkbox focus; subsequent Tab reported HTML content focus. Keep keyboard restoration gate open rather than claiming success.
 - Consolidated current frontend TypeScript and269 tests/76 files passed after scrolling/root-history source changes; Rust test remains unexecuted locally by policy. Check47604250306 macOS passed; Windows final no-bundle build remains running.
+
+## Installed inline close keyboard regression
+- afb3bfe: reopened all-files, focused loaded-file filter, pressed Escape. Changed-file list returned, but AX focused HTML content. Space did not reopen the unchecked View all files control. Keyboard restoration gate is confirmed failing in this installed package, not merely missing AX evidence.
+- Source now schedules checkbox ref focus on the next animation frame, after replacement/unmount and the originating keyboard/pointer event. Callback rechecks pending target identity, connected node and enabled state; selection/repository changes still invalidate the pending target. TypeScript passed. This is a timing correction candidate; native Escape→Space and checkbox-click closure acceptance still required before claiming fixed.
