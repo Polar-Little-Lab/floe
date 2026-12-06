@@ -156,3 +156,7 @@ Reference live007 shows View all files beside Path/Tree. Added direct action to 
 - Git: final f4dbff8e1f6e19e9d9bbc7e5a31d5bc716dc7d36 parent953de891336292ef28d4fc3fa8cba019375c624e parent016915ad4c721001f33f437dac765bb67ea1035a. Exact files: first file.txt=sequence resolved first newline; 두번째.txt=incoming newline; next-step.txt=clean second sequence step newline. Clean working tree.
 - Found previous step message retained on advancing. Source fix resets message, allow-empty and selected editor only on sequence ID/ordinal change, preserving same-step refresh/recovery edits. Native acceptance of this fix and dynamic rerender regression remain TODO.
 - Remaining: sibling unsaved sequence edit protection, cancellation/restart and injected read failure; no claim of complete sequence failure-path acceptance.
+
+### Sequence step input regression
+
+Production SequenceProgressPanel mounted in a temporary Vite fixture: message and Keep empty commit retained after same-step refresh and pending true→false recovery transition. Advancing ordinal cleared message and unchecked Keep empty commit; committer identity retained; Apply disabled until a fresh message. Screenshot /tmp/floe-sequence-step-reset.png. Fixture removed. This is component state evidence, not installed application/recovery acceptance.
