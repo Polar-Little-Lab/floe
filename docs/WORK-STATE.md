@@ -105,3 +105,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - Browser component fixture acceptance for merge Continue: saved Current choice → typed unsaved replacement → Continue showed confirmation with callback count 0; Keep editing preserved exact replacement and count 0; repeat Continue → Discard and continue invoked callback exactly once. Synthetic callback only, not native approval/Git mutation. Temporary fixture sources removed. Replay and two-file native paths remain TODO.
 
 - Two-file merge component fixture: typed B, saved Current for A, incremented plan revision with stable repository/target identity. B retained the same textarea DOM node and exact text; groups became 1 unresolved/1 resolved; Close displayed discard confirmation without invoking close. This validates component reconciliation, not App native IPC/failure handling. Temporary fixture removed.
+
+- Replay component fixture (revert): unsaved replacement → submit Apply replay showed confirmation with no callback; Keep editing retained exact text and no callback; repeat/discard invoked Continue once. Native approval and Git write not invoked. Temporary sources removed.
