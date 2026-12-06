@@ -54,3 +54,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Installed0ede05c discovered workspace draft loss on leaving Launchpad for repository tab; internal Repository Management → New Workspace preserved it. Source LaunchpadWorkspaces now registers dirty-field navigation guard with discard/keep dialog and busy refusal. TypeScript plus5 workspace data/persistence tests passed; Browser create-draft guard/Keep/reopen/discard navigation verified with mocked load; existing edit/native guard acceptance TODO. Continue editor opens directly to avoid its own discard guard. Test workspace saved description remains original.
 
 - Local shutdown follow-up: preferences → Launchpad guards → existing exit flush; optional cancellation propagated through ProviderNavigation/useProviderPanel/ProviderItemPanel/LaunchpadWorkspaces so Keep editing cancels native quit. TypeScript and258 tests passed; native handshake and repeat-quit acceptance TODO.
+
+- New Workspace re-entry explicitly preserves the mounted workspace draft while other provider guards run; ordinary exit/shutdown remains guarded. TypeScript passed; composed post-fix route acceptance TODO.

@@ -218,3 +218,7 @@ Production LaunchpadWorkspaces inside ProviderNavigation with mocked empty local
 ## Launchpad shutdown guard integration
 
 Source inspection found native shutdown only invoked preferences leave guard, bypassing Launchpad drafts. Shutdown now chains preferences → provider/workspace navigation guards → existing flush/finishShutdown. ProviderNavigation and provider panel guard signatures propagate optional cancellation; workspace/provider Keep editing and in-flight refusal invoke cancellation, allowing finishShutdown(id,false) rather than leaving native quit pending. No automatic retry or provider writes added. TypeScript and all258 tests/75 files passed, but these tests do not prove the new native handshake. TODO: workspace and provider dirty quit Keep/discard; busy provider refusal; repeated quit after cancellation; nested settings plus Launchpad draft; save-flush failure.
+
+### Preserve workspace editor re-entry
+
+Navigation requests can explicitly preserve a workspace draft when opening its existing editor. Only Repository Management New Workspace passes this option; other provider guards still run and busy checks remain. Workspace guard proceeds without discard for this non-destructive re-entry. Ordinary exit/shutdown uses default protection. This preserves the native route previously verified at0ede05c after adding the new guard. TypeScript passed; post-fix composed route acceptance remains TODO.
