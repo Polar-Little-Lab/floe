@@ -343,3 +343,8 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 ## Preserve changed-file view during whole-file browsing
 - Source review confirmed toggling all-files unmounted CommitFileList, discarding its local query/status/sort/tree/collapse state. Changed-file view now remains mounted in a hidden wrapper while the inline browser is shown; repository/commit key still resets it on context changes.
 - Existing deferred focus callback additionally rejects hidden ancestors. This preserves the original checkbox node for restoration and avoids focusing the hidden view during unrelated renders. TypeScript passed; native filter/sort preservation and Escape→Space still need verification. Do not claim this resolves the focus defect yet.
+
+## Installed7acca81 commit/repository navigation
+- App became accessible on the next observation after a transient noWindowsAvailable tool error; process remained running, no restart required.
+- From whole-tree search→root history→After file, selected fac78f9 in graph: commit header/changed files updated, View all files unchecked, prior inline browser/history/content absent.
+- Switched to rebase repository tab: rebase selected,0 changes on acceptance/rebase, no prior whole-tree/history content. This verifies settled navigation cleanup; delayed in-flight response races remain a distinct gate.
