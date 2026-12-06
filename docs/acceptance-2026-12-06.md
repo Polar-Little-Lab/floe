@@ -333,3 +333,9 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Added native historical deep-tree→safe-checkout regression: sibling target found, deep target excluded, bounded scan/partial state and unchanged index, hit revalidated through listing. git2 Skip semantics checked in installed crate source. Native test/build execution deferred to CI; installed correction unverified.
 
 - Consolidated frontend TypeScript and271 tests/77 files passed after ancestor-filter/row-alignment batch. Native depth-search test remains pending CI; existing7acca81 CI/package still live.
+
+## Installed7acca81 root-history regression
+- Package47605972313 completed both platforms, publish skipped. macOS archive SHA256f92382dbc79fc860056cb6de3239b8495eb9ed0b80c850f0cf9fc94988595988 matched; codesign deep/strict, stapler, Gatekeeper accepted Notarized Developer ID. Exact running process CI-7acca81 verified; oldafb3bfe closed. Restored three synthetic tabs.
+- On supported checkout3bae7d8 selected HEAD and opened all-files. Entire-commit search `history target` found1 hit after4103 scanned entries. Selecting hit showed `updated 한글 content`.
+- View file history now succeeded: modified fac78f9 and added fa0f200, End of History. Selected root fa0f200: diff included `+original content`; After file showed exact `original content`. This confirms the prior LIMIT root-history regression fixed in this package for the test case. Git HEAD remained3bae7d83894540cc9c626914c38ce55bcae2e610, worktree clean.
+- Deferred focus candidate still failed: filter focus→Escape returned unchecked control, but Space did not reopen. Keep focus gate failing; next-frame scheduling alone was insufficient. No claim of keyboard restoration success.
