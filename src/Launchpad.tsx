@@ -4,7 +4,7 @@ import './ui/repository-management.css';
 import {WorkspaceRepositoryGroups} from './ui/WorkspaceRepositoryGroups';
 import {ProviderIcon} from './ui/ProviderIcon';
 import type {RepositoryManagementActions} from './LaunchpadTasks';
-import {RepositoryStartActions} from './ui/RepositoryStartActions';
+import {RepositoryStartActions,RepositoryStartNavigation} from './ui/RepositoryStartActions';
 import {ProviderIntegrationNavigation} from './ui/ProviderServiceStrip';
 import {LaunchpadSearchField} from './ui/LaunchpadSearchField';
 import {TaskGroupProvider,TaskGroupControls} from './ui/TaskGroup';
@@ -63,7 +63,7 @@ function LaunchpadContent({onViewChange,viewRequest,initialView,suggestions=[],i
   {warning&&<p role="status">{warning}</p>}
   {error&&<p role="alert">{error}</p>}
  </section></TaskGroupProvider>;
- return <ProviderIntegrationNavigation.Provider value={onIntegrations?()=>leave(onIntegrations):undefined}><WorkspaceScreen modal={false} label={currentView==='repositories'?'Repository Management':'Launchpad'} title={currentView==='repositories'?'Repository Management':'Launchpad'} icon={currentView==='repositories'?<Folder size={24}/>:<Rocket size={26}/>} busy={busy} onClose={()=>leave(onClose)} className={`launchpad-screen${currentView==='repositories'?' repository-management-screen':''}`}>
+ return <RepositoryStartNavigation.Provider value={mode=>leave(()=>onStart(mode))}><ProviderIntegrationNavigation.Provider value={onIntegrations?()=>leave(onIntegrations):undefined}><WorkspaceScreen modal={false} label={currentView==='repositories'?'Repository Management':'Launchpad'} title={currentView==='repositories'?'Repository Management':'Launchpad'} icon={currentView==='repositories'?<Folder size={24}/>:<Rocket size={26}/>} busy={busy} onClose={()=>leave(onClose)} className={`launchpad-screen${currentView==='repositories'?' repository-management-screen':''}`}>
   <LaunchpadRepositoryScope suggestions={suggestions} initialRepository={initialRepository}><LaunchpadTasks onViewChange={setCurrentView} viewRequest={viewRequest} initialView={initialView} disabled={busy} onSelect={selectRepository} onOpenPath={path=>leave(()=>onRecent(path))} repositories={repositories} openWips={<OpenRepositoryWips tabs={tabs} disabled={busy} onSelect={selectRepository}/>}/></LaunchpadRepositoryScope>
- </WorkspaceScreen></ProviderIntegrationNavigation.Provider>;
+ </WorkspaceScreen></ProviderIntegrationNavigation.Provider></RepositoryStartNavigation.Provider>;
 }
