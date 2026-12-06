@@ -296,3 +296,9 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - CmdQ prompted the same guard. Keep editing retained the running app; a second CmdQ prompted again, proving the cancellation released the native pending-quit gate. Kept editing again and reopened editor; exact description remained.
 - Closed editor, CmdQ, Discard and continue. Process listing confirmed CI-afb3bfe app exited. Test-only draft discarded; no workspace save was submitted.
 - This verifies existing-workspace draft navigation, native quit cancellation/retry, retained text and accepted quit for afb3bfe. Provider-panel dirty state, nested preference guards, disk/write failures and crash recovery remain open.
+
+## Installedafb3bfe historical large-tree first pass
+- Original fixture was correctly refused at open: UNSUPPORTED_LAYOUT for on-disk symlink. Source check_tree also rejects directory depth>64. No boundary was weakened.
+- Generator now creates a third commit removing symlink/deep folder from checkout while retaining both in historical commits. New manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-rnkcs2kz/manifest.json; checkout3bae7d83894540cc9c626914c38ce55bcae2e610. Native open succeeded.
+- Selected historical fac78f9 then View all files. First batch traversed bounded deep folders, reported0 files and1 depth-limit folder with More available. Two More batches displayed512 files and the depth warning; no false Complete claim. Screenshot /tmp/floe-native-whole-tree-512.png.
+- Large list scrolls the toolbar and More out of view; macOS AX omits children when the section origin is offscreen although screenshot shows rows/footer. Scrolling within the list to bottom reveals512-files footer and Load more files. This is not a completed4103-leaf traversal or full native search/history acceptance.

@@ -51,7 +51,12 @@ git("add", "--all")
 git("commit", "-qm", "Update history target and replace one file")
 head = git("rev-parse", "HEAD").decode().strip()
 paths = sorted(git("ls-tree", "-r", "-z", "--name-only", "HEAD").decode().rstrip("\0").split("\0"))
-manifest = {"repository": str(repo), "base": base, "head": head,
+# Keep unsupported working-tree layouts in history only: native open rejects
+# on-disk symlinks and excessive depth. Historical tree reads must not follow them.
+git("rm", "-qr", "--", "leaf-link", "d")
+git("commit", "-qm", "Use supported checkout for historical tree acceptance")
+checkout_head = git("rev-parse", "HEAD").decode().strip()
+manifest = {"repository": str(repo), "base": base, "head": head, "checkoutHead": checkout_head,
             "leafCountIncludingSymlink": len(paths), "pathListSha256": hashlib.sha256("\0".join(paths).encode()).hexdigest(),
             "historyPath": "한글 folder/history target.txt", "baseContent": "original content\n",
             "headContent": "updated 한글 content\n", "symlink": "leaf-link",
