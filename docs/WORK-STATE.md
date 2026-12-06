@@ -39,3 +39,8 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Both inline and full conflict editors now reject NUL and text exceeding 5 MiB in UTF-8 before saving, matching native FILE_LIMIT rather than JavaScript character count. Empty content remains valid.
 - TypeScript and all 243 frontend tests passed, including ASCII, Korean, emoji byte boundaries and embedded NUL. No local build.
 - TODO: installed UI oversized-text/error announcement and cancelled native approval with manual text; rebase abort/restart remains unverified. Latest package does not contain this follow-up yet.
+
+## Installed rebase abort follow-up
+- CI-4dd419f: on synthetic acceptance/rebase-abort at d754f863, canceling the Abort native approval retained the unresolved draft. Approving Abort closed it; HEAD stayed d754f863d7ac582010d9cdf0e0bc2354de8ca8fb and git status remained clean.
+- Found and corrected misleading completion notice after Abort: source now explicitly says the draft was canceled and current files retained. This wording is not in the installed package yet. Restart recovery remains unverified.
+- Check desktop run 47592532751 covers 36711e9; observe that run before pushing another code batch.
