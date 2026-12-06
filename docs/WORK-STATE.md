@@ -9,7 +9,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 
 ## Authoritative versions and live work
 - Remote main: **850a96a483580c04003a2786ef38b01f36451c04**. All pending conflict-editor changes below have been pushed.
-- Live Check desktop **47595753173 @850a96a** and artifact-only developer package **47595778285 @850a96a** (`publish=false`) are running. Poll these IDs; do not restart them while live. No watcher started for these runs yet.
+- Live Check desktop **47595753173 @850a96a** and artifact-only developer package **47595778285 @850a96a** (`publish=false`) are running. Poll these IDs; do not restart them while live. Package watcher session 87638 writes /tmp/floe-850a96a-package-watch.log; check run has no watcher.
 - Previous Check desktop **47594197132 @729cba2** succeeded on both platforms; its watcher 98482 completed successfully.
 - Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
 - Prior check **47592532751 @36711e9** succeeded on both platforms.
@@ -21,7 +21,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Merge/replay Continue confirms unsaved edits; inline close/abort/skip guards preserve editing on cancellation.
 - Successful merge/replay resolution save updates snapshot/preview without resetting other editors; merge identity is repository/target rather than revision.
 - Browser fixtures: merge/revert Continue keep/discard callback gating; two-file merge preserves B textarea/text/dirty guard when A is saved; nested modal Escape/focus and simulated exit refusal. These are component evidence, not native approval/IPC.
-- Post-850a96a local change: sequence resolution saves now refresh snapshot/step preview without broad apply() clearing other editors. Continue/Skip/Abort unchanged; preview failure still invalidates. Not included in the running package; multi-file sequence acceptance remains TODO.
+- Post-850a96a local change: sequence resolution saves now refresh snapshot/step preview without broad apply() clearing other editors. Continue/Skip/Abort unchanged; preview failure still invalidates. TypeScript and 23 focused tests (3 existing suites) passed. Not included in the running package; multi-file sequence runtime acceptance remains TODO.
 - TODO native new package: dirty editor → Cmd+Q/tab change/tab close; save A while editing B; Continue keep/discard/native Cancel; preview refresh failure after save. Group migration still remounts the saved row; no full concurrent-save claim.
 
 ## Installed evidence / next acceptance
