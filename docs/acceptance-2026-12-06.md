@@ -271,3 +271,10 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - HEAD fac78f960e2923bc408e00d2649da8fce6c31e90; baseline fa0f20075f7eaaa2fa16656f725764aa753de4ea. Git reports clean and4104 leaves including one symlink. Root and Korean-named directory each exceed2000 entries; two versions of a Korean-path history file, added/removed files, and65-level depth sentinel included.
 - Acceptance TODO: finish More pagination; expect4103 listed leaves and explicit partial-depth warning (one leaf below depth limit excluded); link disabled/not followed; exact history contents and two commits; select baseline/HEAD and verify added/removed files; search/read/blame; close/reopen and repository switch without stale results.
 - Fixture generation and Git oracle counts succeeded. No installed application result claimed yet. Package47604268313 still building on both platforms.
+
+## Installed0ede05c General → Launchpad acceptance
+- Entered invalid default branch `bad name`: explicit validation appeared and both Save preferences / Save and Open Launchpad were disabled.
+- Close preferences prompted Discard unsaved preferences; Keep editing retained exact invalid draft. Discard unsaved changes restored `main` and enabled save actions.
+- Entered graph page size500.5: integer-range validation appeared and both save actions disabled. Discard restored500.
+- With unchanged saved start view Pull requests, Save and Open Launchpad left Preferences and selected Pull requests (prior Launchpad view was WIPs), retaining the synthetic selected workspace.
+- No invalid setting persisted; original values restored. Other start views, range endpoints, storage failure and graph consumer behavior remain unverified; do not close their broader gates.
