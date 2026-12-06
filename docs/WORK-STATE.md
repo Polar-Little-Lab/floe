@@ -107,3 +107,6 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - Two-file merge component fixture: typed B, saved Current for A, incremented plan revision with stable repository/target identity. B retained the same textarea DOM node and exact text; groups became 1 unresolved/1 resolved; Close displayed discard confirmation without invoking close. This validates component reconciliation, not App native IPC/failure handling. Temporary fixture removed.
 
 - Replay component fixture (revert): unsaved replacement → submit Apply replay showed confirmation with no callback; Keep editing retained exact text and no callback; repeat/discard invoked Continue once. Native approval and Git write not invoked. Temporary sources removed.
+
+## Installed branch-tip entry acceptance (4dd419f)
+- macOS synthetic rebase-fixture: LOCAL → feature/topic actions → Cherry-pick commit opened target 95a8ba52; Preview changes returned one file.txt conflict against HEAD d9e5c18 with parent55e21302. Close restored focus to the feature/topic actions trigger. No resolution draft started or Git write applied. This verifies installed branch-menu/preview routing only; off-page lookup, remote/tag routes and actual cherry-pick mutation remain open.
