@@ -122,3 +122,7 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 ## External Git merge — installed850a96a
 
 After user unlocked Mac, opened isolated floe-external-merge-cj64sw0w. Two conflicts detected; Read Current displayed `current`. Edited only synthetic working files. First stage attempt correctly refused STALE_STATE; Refresh then native-approved stage operations reduced unresolved count 2→1→0. Continue/native OK completed merge. CLI asserted result185f5f5f2c9dbfec142ddc85b97d6c8fd35d88f2, parents016915ad4c721001f33f437dac765bb67ea1035a and5ce505f2ce7a4561e325dad681ce2ecc268b2ebe, exact `external resolution one\n` and `외부 병합 해결\n`, clean status and absent MERGE_HEAD. Scope: existing installed external merge workflow; new shared full viewer is not installed acceptance.
+
+## Saved preview recovery component fixture
+
+Used production ConflictEditor, ResolutionRecoveryDialog, reloadSavedResolution and installModalFocus with a synthetic preview loader. Entered Korean/English multiline text, save triggered injected read failure1; Escape retained recovery dialog; Retry produced failure2; Other recovery options → Keep text → Retry succeeded. Editor retained exact text and unsaved marker, controls re-enabled. Screenshot /tmp/floe-recovery-retained-text.png. This is component/focus evidence, not native mutation, sibling editor, actual App wiring or IPC acceptance. Temporary fixture removed.
