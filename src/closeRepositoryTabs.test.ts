@@ -16,3 +16,8 @@ it('closing background tabs leaves the active repository unchanged',async()=>{
  await closeRepositoryTabs({tabs,requested:['b','c'],active:'a',save:async()=>{},activate:async()=>{switched=true;},close:async()=>{},onClosed:id=>closed.push(id)});
  expect(switched).toBe(false);expect(closed).toEqual(['b','c']);
 });
+it('preserves all sessions when activation is refused by an unsaved editor guard',async()=>{
+ const calls:string[]=[];
+ await expect(closeRepositoryTabs({tabs,requested:['a','b'],active:'a',save:async id=>{calls.push(`save:${id}`);},activate:async()=>{throw Error('unsaved resolution');},close:async id=>{calls.push(`close:${id}`);},onClosed:id=>calls.push(`closed:${id}`)})).rejects.toThrow('unsaved resolution');
+ expect(calls).toEqual(['save:a','save:b']);
+});
