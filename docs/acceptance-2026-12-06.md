@@ -130,3 +130,7 @@ Used production ConflictEditor, ResolutionRecoveryDialog, reloadSavedResolution 
 ## Rebase final-resolution guard component check
 
 Production RebaseResolutionDialog and modal focus helper with two synthetic conflicts: A unresolved, B saved text. Edited B inline to `추가 미저장 Bsaved B`; A Use current opened final-conflict advance warning. Keep editing restored focus to A Use current and retained exact B text. Screenshot /tmp/floe-rebase-final-save-guard.png. Native save/Cancel, callback invocation counts and actual step advance not verified. Temporary fixture removed.
+
+## Installed850a96a branch rename
+
+External merge synthetic repository: branch actions → Rename branch → acceptance/renamed. Native Cancel retained entered name and form; retry/native OK updated toolbar and sidebar. CLI confirmed current branch acceptance/renamed, absent old ref, unchanged HEAD185f5f5f and clean worktree. No personal repository modified.
