@@ -230,3 +230,28 @@
 
 .provider-repository-summary>.provider-repository-link{padding:0;border:0;background:transparent;color:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .provider-repository-summary>.provider-repository-link:hover{text-decoration:underline;color:var(--accent)}
+
+/* Shared reference composition: live/012 general, official Launchpad PR table.
+   Keep interaction behavior unchanged; these rules cover the page geometry. */
+.preferences-screen .preferences-profile{width:calc(100% - 20px);margin:12px 10px 26px;border:0;border-radius:0;background:var(--panel);text-align:left}
+.preferences-screen .screen-sidebar{padding-top:12px;overflow-x:hidden}
+.preferences-screen .screen-navigation.vertical>button{width:100%;border:0;border-radius:0;flex-shrink:0;line-height:22px;text-align:left}
+.preferences-screen .screen-navigation.vertical>button>svg{flex:0 0 20px;width:20px;height:20px}
+.preferences-screen .screen-navigation.vertical>button:disabled{opacity:.55}
+.preferences-screen .preferences-exit{gap:8px;min-height:40px;padding:0 20px 12px;border:0;border-radius:0}
+.preferences-screen .preferences-pages>[data-preference-page]>h2{line-height:1.25;margin-bottom:14px}
+.preferences-screen [aria-label="General preferences"]>.settings-field{margin:24px 0;align-items:start}
+.preferences-screen .settings-field-inline{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.preferences-screen .settings-field-inline>.history-base{margin:5px 0 0;flex:1}
+.preferences-screen .settings-field-inline>input[type=checkbox]{flex-shrink:0}
+.launchpad-screen:not(.repository-management-screen) .screen-heading{padding:22px 28px 24px}
+.launchpad-screen:not(.repository-management-screen) .screen-heading h1{font-size:26px;line-height:34px;font-weight:600;gap:10px}
+.launchpad-screen .provider-table td{vertical-align:middle}
+.launchpad-screen .provider-table td[data-column="item"]{line-height:1.45}
+.launchpad-screen .provider-table th{height:28px;line-height:18px}
+.launchpad-screen .provider-table td[data-column="repository"]{min-width:150px;max-width:260px}
+.launchpad-screen .provider-repository-summary{gap:4px;font-size:12px}
+.launchpad-screen .provider-branch-badge{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:2px 5px;border-radius:3px;background:var(--selected);font-size:11px;overflow-wrap:anywhere}
+.launchpad-screen .provider-table tbody>tr:hover>td{background:color-mix(in srgb,var(--panel) 88%,var(--selected))}
+.launchpad-screen .provider-table tbody>tr.provider-row-selected>td{background:var(--selected)}
+@media(max-width:760px){.preferences-screen .screen-sidebar{width:195px}.preferences-screen .screen-content{padding:20px}.preferences-screen .settings-field{grid-template-columns:125px minmax(0,1fr);gap:14px;font-size:14px}.preferences-screen .screen-navigation.vertical>button{padding:10px 15px;gap:12px;font-size:14px}.preferences-screen .settings-field-inline{flex-wrap:wrap}}

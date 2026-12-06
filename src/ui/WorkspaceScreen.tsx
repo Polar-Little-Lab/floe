@@ -17,8 +17,8 @@ export function ScreenNavigation<T extends string>({label,items,value,onChange,v
 export function SettingsSection({title,children,divider='inline'}:{title:string;children:ReactNode;divider?:'inline'|'below'|'none'}){
  return <section className={`settings-section settings-divider-${divider}`} aria-label={title}><h3><span>{title}</span></h3>{children}</section>;
 }
-export function SettingField({label,children,hint}:{label:string;children:ReactNode;hint?:string}){
- return <div className="settings-field"><div className="settings-field-label">{label}</div><div className="settings-field-control">{children}{hint&&<p className="history-base">{hint}</p>}</div></div>;
+export function SettingField({label,children,hint,inlineHint=false}:{label:string;children:ReactNode;hint?:string;inlineHint?:boolean}){
+ return <div className="settings-field"><div className="settings-field-label">{label}</div><div className={`settings-field-control${inlineHint?' settings-field-inline':''}`}>{children}{hint&&<p className="history-base">{hint}</p>}</div></div>;
 }
 
 export function SettingsActions({children}:{children:ReactNode}){return <div className="settings-actions">{children}</div>;}

@@ -569,3 +569,8 @@ Installed0ede05c additionally verified closing the workspace editor and Continue
 - Implemented Snooze until tomorrow at 9:00 AM in shared quick actions and task preference menus, including workspace results. Computes next calendar day at 09:00 in the current local timezone, then saves an absolute timestamp through existing persistence. Existing 1h/4h behavior retained. TODO: DST transition, year/month rollover, timezone change after saving, invalid timestamps and persistence failure. No tests/build executed.
 
 - Snoozed quick menus now allow rescheduling directly to 1h, 4h or tomorrow 09:00 while keeping Unsnooze available. Saved task rows share pin/snooze controls, including re-pin and expiry changes through existing persistence. TODO: failed reschedule leaves previous expiry, concurrent clicks, expired-entry disappearance. No checks executed.
+
+## UI matching resumed — no CI/package checks
+- Shared preferences rail/profile rows and General label/control geometry aligned to live/012-preferences-general.jpg. Submodule checkbox explanation is inline; Remember tabs no longer repeats its label.
+- Launchpad title spacing, table vertical alignment/headers, repository/branch badges and row selection use shared reference styling. References: official/b5e42e0b76cf-launchpad-prs.png and 2267b0d77fe1-launchpad-open-pr-panel-2025_2x.png.
+- Not yet visually accepted in installed app; no test/build/CI/package executed. Continue matching remaining pages; do not claim full parity.
