@@ -72,3 +72,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - TypeScript and existing 243 frontend tests pass. TODO: sequence fixture interactions for Keep editing, deferred exact action, native approval cancellation and dirty text persistence; full installed acceptance still targets old 4dd419f.
 
 - Sequence browser fixture at 72f2aca: dirty text → Skip → Keep editing left callback untouched and text intact; confirming then emitted exactly skipSequence(sequence_id=sequence, ordinal=1). Callback-only fixture did not mutate Git, and retained input while no new native result arrived. Temporary files/tab removed; /tmp/floe-sequence-guard.png. Remaining Apply/Abort/Stop and native approval flows are not claimed.
+
+- Single merge/replay/rebase Abort and replay/rebase Skip now use the same deferred unsaved-text guard; existing native confirmation remains authoritative. TypeScript passed; actual per-operation callbacks and native approval cancellation remain TODO. No new package/build triggered for this extension.
