@@ -11,9 +11,9 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 ## Versions and evidence
 - Check desktop47602147380 @69225c5 completed SUCCESS on macOS and Windows.
 - Remote main afb3bfe: Check47604250306 is live; do not push yet. Artifact-only package47604268313 completed success on both platforms.
-- Local follow-up through20bb88e invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and269 tests/76 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
+- Local follow-up through5db43d5 invalidates obsolete tree reads and initial opens; all read entry points covered. Consolidated TypeScript and269 tests/76 files passed including later-page retry after committed batches and bounded empty-directory traversal. Native delayed-response acceptance remains open.
 - Installed package0ede05c from developer run47599479226 passed both-platform packaging; public publish skipped. macOS codesign strict/deep, stapler and Gatekeeper accepted Notarized Developer ID.
-- Running app: /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app (process path verified). Download checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4; codesign, stapler, Gatekeeper accepted. CUA latestFloe verified restore, workspace tab navigation guard and repeated native quit Keep/discard. App reopened; restored two tabs and opened supported large-tree fixture. Historical fac78f9 whole-file list currently512 files with depth warning; scrolled to bottom. CUA latestFloe. No dirty draft. Large-tree fixture manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-rnkcs2kz/manifest.json.
+- Running app: /Users/polar/Applications/FLOE Preview/CI-afb3bfe/FLOE Dev Test.app (process path verified). Download checksum132775bdeaf241e17cfad3da3fb2e1748dad0047716701485774f86173c6fef4; codesign, stapler, Gatekeeper accepted. CUA latestFloe verified restore, workspace tab navigation guard and repeated native quit Keep/discard. App reopened; restored two tabs and opened supported large-tree fixture. Historical fac78f9 whole-file traversal reached4103 leaves with explicit partial/depth warning. Korean target content and Blame passed; history hit root commit file budget. Whole-file view now closed back to changed files. CUA latestFloe. No dirty draft. Large-tree fixture manifest /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-rnkcs2kz/manifest.json.
 - Installed afb3bfe includes whole-file and workspace guards, but predates local asynchronous read ownership/epoch fixes. Test evidence must identify the version.
 
 ## Current implementation batch
@@ -30,7 +30,8 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Earlier850a96a merge/external merge/stale refusal/branch rename and collision acceptance recorded in detailed log.
 
 ## Next package acceptance
-- New source requires CI/package then installed whole-tree reads, history/blame/search, commit/repo changes, close/focus and failed/stale reads.
+- New source requires CI/package for root-history fix and fixed toolbar/footer scrolling. Installedafb3bfe whole-tree count/content/Blame passed. Close returns changed-file list; focus restoration unconfirmed (AX did not report checkbox focus). Search, commit/repo changes and failed/stale reads remain open.
+- Root commit history now restricts diff to literal tracked path, since no rename source exists. Native >MAX_FILES regression added, CI-only execution pending. Ordinary commit limits retained. Frontend TypeScript and269/76 passed after latest source batch.
 - Existing workspace edit navigation and native quit Keep/retry/discard passed installedafb3bfe. Nested preference/provider guards and failure paths remain open.
 - Still open: failed-preview recovery, external revision changes, crash/disk-full cases, authenticated provider writes and Windows installed acceptance. Other providers, SSH, embedded terminal, LFS/signing limits remain in FEATURE-COMPLETION.md.
 

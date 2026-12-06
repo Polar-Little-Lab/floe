@@ -313,3 +313,6 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Selected Korean-path target: exact `updated 한글 content` shown. Blame showed fac78f960e2923bc408e00d2649da8fce6c31e90 and FLOE Fixture with matching text.
 - History failed explicitly with LIMIT: history commit files because the root commit contains4104 leaves. Source fix restricts only parentless commit diffs to the literal tracked path: root commits cannot have rename sources. Ordinary commit budget/rename behavior unchanged.
 - Added native regression with >MAX_FILES unrelated initial entries, literal bracket-path disambiguation, expected two-entry history/root patch and unchanged index. Native compilation/test execution deferred to CI, no local build. Installed fix acceptance remains TODO.
+
+- Installedafb3bfe unchecking View all files returned to changed-file list with toggle off. AX did not confirm restored checkbox focus; subsequent Tab reported HTML content focus. Keep keyboard restoration gate open rather than claiming success.
+- Consolidated current frontend TypeScript and269 tests/76 files passed after scrolling/root-history source changes; Rust test remains unexecuted locally by policy. Check47604250306 macOS passed; Windows final no-bundle build remains running.
