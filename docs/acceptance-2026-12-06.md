@@ -134,3 +134,5 @@ Production RebaseResolutionDialog and modal focus helper with two synthetic conf
 ## Installed850a96a branch rename
 
 External merge synthetic repository: branch actions → Rename branch → acceptance/renamed. Native Cancel retained entered name and form; retry/native OK updated toolbar and sidebar. CLI confirmed current branch acceptance/renamed, absent old ref, unchanged HEAD185f5f5f and clean worktree. No personal repository modified.
+
+Installed850a96a rename collision: acceptance/renamed → existing main, native OK returned REF_EXISTS and retained entered main. Both branch refs remained (renamed185f5f5f, mainc3326999). Follow-up source preflights exact/path-prefix local name collisions with explanatory text and disabled submission; TypeScript and 2 focused tests passed. Native remains authoritative for races/platform restrictions; source change not installed.
