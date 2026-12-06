@@ -44,3 +44,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 ## Local commit-file toolbar batch
 - Direct View all files calls existing commitTree for the selected commit from CommitFileList, including empty diffs. Empty lists hide filters/layout controls. Reference live007 inspected. 420px themed component fixture verified Tree mode and all-files callback; actual native browsing/focus return remains TODO.
 - TypeScript and focused tests passed; consolidated256 tests/74 files passed after batch. Local HEADf14f6ca before this checkpoint. No new package dispatched. Mac lock rechecked and still locked; prior unlock request pending.
+
+- Fidelity gap identified in full-file entry: View all files currently opens the existing CommitTreeDialog; it does not yet reproduce the reference inline checkbox/list mode. Keep this explicitly incomplete. Existing dialog combines search, directory paging, file content, history and blame; inline reuse must preserve these read boundaries and selection/navigation state, not fabricate a list or mark the shortcut as parity.
