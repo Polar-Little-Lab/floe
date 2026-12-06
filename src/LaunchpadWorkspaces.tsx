@@ -1,3 +1,4 @@
+import {DiscardDraftDialog} from './ui/DiscardDraftDialog';
 import {WorkspaceLocalLinks} from './WorkspaceLocalLinks';
 import {FilterSelect} from './ui/FilterSelect';
 import {Settings,Folder} from './OriginalIcons';
@@ -5,7 +6,7 @@ import {useProviderNavigation} from './ProviderNavigation';
 import {WorkspaceIcon,type WorkspaceIconName} from './ui/WorkspaceIcon';
 import {WorkspaceEditorDialog} from './WorkspaceEditorDialog';
 import {useLaunchpadRepositoryScope} from './launchpadRepositoryScope';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {workspaceAppearance,workspaceColors,workspaceDraft,type NamedWorkspace,type NamedWorkspaceState,type NamedWorkspaceGroup} from './namedWorkspaces';
 export function LaunchpadWorkspaces({manageRequest=0,editorRequest=0,onFilterHost,compact=false,disabled=false,onSelection,externalState,onState,onBusy}:{manageRequest?:number;editorRequest?:number;onFilterHost?:(element:HTMLSpanElement|null)=>void;compact?:boolean;disabled?:boolean;onSelection?:(group:NamedWorkspaceGroup|null)=>void;externalState?:NamedWorkspaceState|null;onState?:(state:NamedWorkspaceState|null)=>void;onBusy?:(busy:boolean)=>void}){
@@ -47,7 +48,14 @@ export function LaunchpadWorkspaces({manageRequest=0,editorRequest=0,onFilterHos
   setRepositories([...lines,repository].join('\n'));setRepositoryNotice('Repository added to the draft. Save the workspace to apply it.');
  };
  const submit=async()=>{try{const original=current.groups.find(g=>g.id===editing);if(editing&&!original)throw Error('This workspace was removed. Start a new workspace to save these values.');if(!editing&&current.groups.length>=50)throw Error('Up to 50 workspaces are supported.');const values=workspaceDraft(name,repositories,original?.repositories);const group={...original,id:editing??crypto.randomUUID(),...values,...workspaceAppearance(description,color,icon)};const next={...current,groups:editing?current.groups.map(g=>g.id===editing?group:g):[...current.groups,group],selected:group.id};if(await save(next)){reset();setEditorOpen(false);}}catch(e){setError(String(e).replace(/^Error: /,''));}};
+ const navigationId=useRef(Symbol('workspace-draft'));
+ const pendingNavigation=useRef<(()=>void)|null>(null);
+ const [confirmLeave,setConfirmLeave]=useState(false);
+ const original=current.groups.find(group=>group.id===editing);
+ const draftDirty=editing?(!original||name!==original.name||description!==(original.description??'')||color!==(original.color??0)||icon!==(original.icon??'')||repositories!==original.repositories.map(r=>r.owner+'/'+r.repo).join('\n')):!!(name||description||repositories||color||icon);
+ useLayoutEffect(()=>navigation?.register(navigationId.current,proceed=>{if(working.current||disabled)return;if(draftDirty){pendingNavigation.current=proceed;setConfirmLeave(true);}else proceed();}),[navigation,draftDirty,disabled]);
  return <section aria-label="Named workspaces">
+  {confirmLeave&&<DiscardDraftDialog title="Discard workspace draft?" description="Unsaved workspace edits will be discarded. The saved workspace stays unchanged." onCancel={()=>{pendingNavigation.current=null;setConfirmLeave(false);}} onDiscard={()=>{if(working.current||disabled)return;const proceed=pendingNavigation.current;pendingNavigation.current=null;setConfirmLeave(false);reset();setEditorOpen(false);proceed?.();}}/>}
   {!compact&&<h3>Workspaces</h3>}{(!compact||manage)&&<p className="history-base">Organize repositories into a workspace. Workspaces are saved on this device.</p>}
   {busy&&<p role="status">Loading or saving workspaces…</p>}{error&&<p role="alert">{error}</p>}{state?.warning&&<p role="alert">{state.warning}</p>}
   <div className="setting-row">

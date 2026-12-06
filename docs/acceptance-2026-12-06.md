@@ -204,3 +204,9 @@ Repository Management → New Workspace opened shared editor in Launchpad. Enter
 ### Installed workspace restart acceptance
 
 Quit0ede05c through CmdQ, then next app observation reached startup Restore repository tabs. Restored both synthetic rebase/sequence repositories through separate native read confirmations. Opened Launchpad: FLOE acceptance workspace remained selected; expanding management showed exact saved description Synthetic local workspace navigation check. Normal restart only; crash/storage-failure behavior remains unverified.
+
+## Workspace draft loss found in installed0ede05c
+
+Edited only synthetic workspace description to Edited draft must survive cancelled navigation. Closing editor → Repository Management → New Workspace preserved exact edited draft. But closing editor then selecting repository sequence left Launchpad without warning; reopening showed Create workspace and original saved description, confirming unsaved draft loss. Saved workspace remained intact.
+
+Source fix: LaunchpadWorkspaces now registers a ProviderNavigation guard for actual field differences (including missing edited original), preserving unmodified edit navigation. Keep editing cancels pending navigation; confirmed discard resets draft then proceeds; working/disabled state refuses navigation. TypeScript passed; namedWorkspaces/workspacePersistence tests5 passed. Attempted nonexistent LaunchpadWorkspaces.test.tsx reported no tests; no UI behavior claim from these tests. Browser/native guard acceptance remains TODO.

@@ -50,3 +50,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Current CI47602147380 @69225c5 is live in synthetic repository tests on macOS and Windows. Do not push while live. Preserve unrelated native residue.
 
 - Installed0ede05c: Repository Management → New Workspace; close/Continue draft retains exact name/description; empty FLOE acceptance workspace saved, auto-selected, retained after Reload workspaces. Local test workspace left for follow-up; no provider writes. Normal restart restored workspace selection/name/description and both synthetic repository tabs. Failure/revision/crash gates remain open.
+
+- Installed0ede05c discovered workspace draft loss on leaving Launchpad for repository tab; internal Repository Management → New Workspace preserved it. Source LaunchpadWorkspaces now registers dirty-field navigation guard with discard/keep dialog and busy refusal. TypeScript plus5 workspace data/persistence tests passed; browser/native guard acceptance TODO. Test workspace saved description remains original.
