@@ -91,3 +91,5 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 ## Repository activation guard
 - activate() now refuses changing repositories while any conflict editor has unsaved text and displays the same foreground notice with navigation-specific copy. This also stops closeRepositoryTabs before any session closes when the active tab must change. Existing background-tab closing is unaffected.
 - TypeScript passed; 5 focused tab-close/presence tests passed, including activation refusal preserving all sessions. Actual tab-switch/close-native-menu behavior remains a packaged-app TODO.
+
+- Styled browser fixture rendered SequenceProgressPanel with the actual shared theme; unresolved/resolved counts, paths and saved-choice labels were visible. Evidence: design/reports/fidelity-2026-12-06/sequence-conflict-groups.png. Native layout/operation acceptance remains pending. Temporary preview sources removed.
