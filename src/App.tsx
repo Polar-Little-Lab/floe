@@ -1,3 +1,4 @@
+import {reloadSavedResolution} from './savedResolutionRecovery';
 import {ResolutionRecoveryDialog} from './ui/ResolutionRecoveryDialog';
 import {UnsavedResolutionExitDialog} from './ui/UnsavedResolutionExitDialog';
 import {hasUnsavedResolution} from './resolutionDraftPresence';
@@ -492,10 +493,7 @@ export default function App(){
  const compareImages=()=>run(async()=>{if(!file||isDemo)return;const id=history?.selected?history.fileId:file.change.id;const before=await api.content(repo,id,fileContentSource(true));const after=await api.content(repo,id,fileContentSource(false));if(!before.image&&!after.image)throw new Error('변경 전후에 지원되는 이미지 미리보기가 없습니다. PNG/JPEG/GIF/WebP와 파일 크기 제한을 확인하세요.');setImageComparison({before,after});});
  const mutateHunk=(hunk:number)=>run(async()=>{try{if(!file||!stagingWritable||file.commitOid||file.stashArea||history?.selected)return;const id=file.change.id;const next=await api.mutate(repo,{kind:'stageHunk',file_id:id,hunk,unstage:file.staged});const wasStaged=file.staged;apply(next);setNotice(`${wasStaged?'Unstaged':'Staged'} hunk ${hunk+1} in ${file.change.path}.`);const change=next.changes.find(c=>c.id===id);if(change){const staged=wasStaged?change.staged:!change.unstaged;setFile({change,staged});setDiff(await api.diff(next,id,staged));}}catch(e){if(!String(e).startsWith('CANCELLED')){try{apply(await api.refresh(repo.repoId));}catch{/* Preserve original failure. */}}throw e;}});
  const mutateLines=(lines:{hunk:number;line:number}[])=>run(async()=>{try{if(!file||!stagingWritable||file.commitOid||file.stashArea||history?.selected)return;const id=file.change.id;const next=await api.mutate(repo,{kind:'stageLines',file_id:id,lines,unstage:file.staged});const wasStaged=file.staged;apply(next);setNotice(`${wasStaged?'Unstaged':'Staged'} ${lines.length} selected lines in ${file.change.path}.`);const change=next.changes.find(c=>c.id===id);if(change){const staged=wasStaged?change.staged:!change.unstaged;setFile({change,staged});setDiff(await api.diff(next,id,staged));}}catch(e){if(!String(e).startsWith('CANCELLED')){try{apply(await api.refresh(repo.repoId));}catch{/* Preserve original failure. */}}throw e;}});
- const refreshSavedResolution=async(load:()=>Promise<void>)=>{
-  const retry=async()=>{await load();setResolutionRecovery(null);};
-  try{await retry();}catch(error){setResolutionRecovery({retry});throw error;}
- };
+ const refreshSavedResolution=(load:()=>Promise<void>)=>reloadSavedResolution(load,setResolutionRecovery);
  const saveSequenceResolution=(action:Extract<Action,{kind:'resolveSequence'}>)=>run(async()=>{
   const next=await api.mutate(repo,action);const step=next.sequenceProgress?.current;
   if(!step){apply(next);return;}
