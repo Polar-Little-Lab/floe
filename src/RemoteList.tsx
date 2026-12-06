@@ -1,10 +1,11 @@
+import {DialogHeader} from './ui/DialogChrome';
 import type {CommitMenuItem} from './CommitContextMenu';
 import {ReferenceTree} from './ui/ReferenceTree';
 import {useState} from 'react';
 import {referenceMatcher} from './referenceFilter';
 import type {RemoteInfo} from './types';
 import {ReferenceRow} from './ui/ReferenceRow';
-import {ChevronDown,ChevronRight,GitBranch,X} from './OriginalIcons';
+import {ChevronDown,ChevronRight,GitBranch} from './OriginalIcons';
 export function RemoteList({remotes,commitActions,allowUnloaded=false,visibleOids=[],busy=false,filter='',onCreateBranch,onForgetCredential,onPushPreview,onRebase,onMerge,onCompare,onCopy,currentBranch='current branch',onHead,onPrune,onTagPolicy,onPull,onFetch,onInspect,onSelect,onEdit,onRemove,onRename}:{remotes:RemoteInfo[];commitActions?:(oid:string|null)=>CommitMenuItem[];currentBranch?:string;onMerge?:(upstream:string)=>void;onCompare?:(oid:string)=>void;onCopy?:(text:string)=>void;onCreateBranch?:(remote:string,branch:string,oid:string)=>void;allowUnloaded?:boolean;onForgetCredential?:(name:string,push:boolean,index:number)=>void;onPushPreview?:(name:string)=>void;onRebase?:(upstream:string)=>void;onHead?:(name:string)=>void;onPrune?:(name:string)=>void;onTagPolicy?:(name:string)=>void;visibleOids?:string[];busy?:boolean;filter?:string;onPull?:(name:string)=>void;onFetch?:(name:string)=>void;onInspect?:(name:string)=>void;onSelect?:(oid:string)=>void;onEdit?:(name:string)=>void;onRemove?:(name:string)=>void;onRename?:(name:string)=>void}) {
 
  const [collapsed,setCollapsed]=useState<string[]>([]),[details,setDetails]=useState<string|null>(null);
@@ -35,7 +36,7 @@ export function RemoteList({remotes,commitActions,allowUnloaded=false,visibleOid
    ]}/>}/>}</div>}
   </section>;
  })}
- {detail&&<div className="modal-backdrop"><section className="modal remote-details" role="dialog" aria-modal="true" aria-label={`Remote details ${detail.name}`}><header className="modal-header"><h2>{detail.name}</h2><button data-modal-close aria-label="Close remote details" disabled={busy} onClick={()=>setDetails(null)}><X size={18}/></button></header>
+ {detail&&<div className="modal-backdrop"><section className="modal reference-dialog remote-details" role="dialog" aria-modal="true" aria-label={`Remote details ${detail.name}`}><DialogHeader busy={busy} onClose={()=>setDetails(null)} closeLabel="Close remote details">{detail.name}</DialogHeader>
   {detail.fetchUrls.map((url,index)=><p key={'f'+index}>Fetch: {url}{onForgetCredential&&<button disabled={busy} aria-label={`Forget saved fetch login ${detail.name} URL ${index+1}`} onClick={()=>onForgetCredential(detail.name,false,index)}>Forget saved login</button>}</p>)}
   {(detail.pushUrls.length?detail.pushUrls:detail.fetchUrls).map((url,index)=><p key={'p'+index}>Push: {url}{!detail.pushUrls.length&&' (same as fetch)'}{onForgetCredential&&detail.pushUrls.length>0&&<button disabled={busy} aria-label={`Forget saved push login ${detail.name} URL ${index+1}`} onClick={()=>onForgetCredential(detail.name,true,index)}>Forget saved login</button>}</p>)}
   <p>Pull fetches the current upstream and opens merge or rebase preview according to repository settings. Push preview supports confirmed single-branch HTTPS transfers. On macOS, authentication is selected in the native confirmation.</p>

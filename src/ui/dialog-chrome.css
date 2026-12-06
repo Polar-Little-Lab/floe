@@ -1,0 +1,44 @@
+/* Shared header/input/footer hierarchy from live/028 and live/029.
+   FLOE-only inspection and recovery dialogs retain their actual decision content. */
+.modal.reference-dialog{width:min(620px,94vw);padding:0 24px 20px;border-radius:2px;overflow:auto;max-height:88vh;background:var(--panel)}
+.reference-dialog>.reference-dialog-header{position:sticky;top:0;z-index:2;margin:0 -24px 22px;padding:14px 20px;background:var(--toolbar);border-bottom:1px solid var(--line);gap:16px}
+.reference-dialog-header>h2{font-size:18px;font-weight:400;line-height:1.4;margin:0;min-width:0;overflow-wrap:anywhere;flex:1}
+.reference-dialog-header>button[data-modal-close]{flex-shrink:0;width:26px;height:26px;padding:3px;border:0}
+.reference-dialog>label:not(.setting-row){display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center;margin:18px 0;font-size:13px}
+.reference-dialog>label:not(.setting-row)>input,.reference-dialog>label:not(.setting-row)>select{width:100%;min-width:0;margin:0;padding:8px 10px;min-height:35px;background:var(--input);border:1px solid var(--line)}
+.reference-dialog>p{font-size:12px;line-height:1.6;overflow-wrap:anywhere;margin:14px 0;color:var(--muted)}
+.reference-dialog>p[role=alert]{color:var(--red)}
+.reference-dialog>h3{font-size:13px;font-weight:600;margin:20px 0 8px}
+.reference-dialog>ul{font-size:12px;line-height:1.6;max-height:200px;overflow:auto;padding-left:20px;overflow-wrap:anywhere}
+.reference-dialog>code,.reference-dialog .tag-message{display:block;overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px;background:var(--input);padding:10px}
+.reference-dialog-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.reference-dialog-actions>button{min-height:32px;padding:6px 12px;font-size:12px;border:1px solid var(--line);border-radius:2px}
+.reference-dialog-actions>button.primary{background:color-mix(in srgb,var(--green) 16%,transparent);border-color:var(--green);margin:0}
+.reference-dialog-actions>button:disabled{opacity:.45}
+@media(max-width:580px){.reference-dialog>label:not(.setting-row){grid-template-columns:1fr;gap:6px}.reference-dialog-actions>button{flex:1}}
+
+.modal.reference-dialog.image-comparison-dialog{width:min(1100px,94vw)}
+.modal.reference-dialog.commit-search-results{width:min(840px,94vw)}
+.modal.reference-dialog.lfs-object-dialog{width:min(900px,94vw)}
+.reference-dialog .selected-file-review{border:1px solid var(--line);background:var(--canvas);max-height:220px;overflow:auto;margin:12px 0}
+.reference-dialog .selected-file-review .branch-item{width:100%;text-align:left;justify-content:flex-start;min-height:30px;font-size:12px;padding:6px 10px;overflow-wrap:anywhere}
+.reference-dialog .selected-file-review .branch-item[aria-pressed=true]{background:var(--selected)}
+.lfs-object-dialog>section,.lfs-object-dialog>details{margin:20px 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;line-height:1.6}
+.lfs-object-dialog h3{font-size:14px;font-weight:500;margin:8px 0 12px;overflow-wrap:anywhere}
+.lfs-object-dialog label{display:block;font-size:12px;margin:12px 0}
+.lfs-object-dialog input:not([type=checkbox]),.lfs-object-dialog select,.recovery-checkpoints>.wide-input{padding:8px 10px;min-width:0;max-width:100%;min-height:34px}
+.lfs-object-dialog .setting-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.lfs-object-dialog button:not(.reference-dialog-header button):not(.branch-item){padding:5px 10px;border:1px solid var(--line);border-radius:2px;font-size:12px}
+.lfs-object-dialog>p[role=status]{color:var(--text)}
+.reference-dialog>.checkpoint-list{width:100%;margin:12px 0;background:var(--canvas);border:1px solid var(--line);padding:6px;font-size:12px}
+.checkpoint-list>option{padding:8px}
+.reference-dialog-header>button:not([data-modal-close]){width:auto;height:28px;font-size:12px;padding:4px 8px;border:1px solid var(--line)}
+.reference-dialog>label.setting-row{display:flex;align-items:center;gap:8px;margin:14px 0;font-size:12px}
+.reference-dialog>label.setting-row>input[type=checkbox]{width:auto;min-height:0}
+.reference-dialog>.wide-input{min-height:35px;padding:8px 10px}
+.activity-dialog .activity-events article{padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent}
+.activity-dialog .activity-events article>header{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.activity-dialog .activity-events article>p{font-size:12px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+.activity-dialog .activity-events time{font-size:11px;color:var(--muted)}
+.remote-details>p>button{display:block;width:auto;padding:4px 8px;margin-top:6px;font-size:11px;border:1px solid var(--line)}
+.reference-dialog .selected-file-review>p{padding:6px 10px;margin:0;font-size:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}

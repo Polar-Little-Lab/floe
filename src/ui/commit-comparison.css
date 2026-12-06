@@ -16,3 +16,15 @@
 .comparison-range,.comparison-scope{margin:10px 0;color:var(--muted);font-size:11px}.comparison-range summary,.comparison-scope summary{cursor:pointer}.comparison-range .compare-selectors{margin-top:8px;gap:8px}.comparison-range .compare-selectors label{flex-basis:100%;min-width:0}.comparison-range select{padding:5px;font-size:11px}.comparison-range button{padding:4px 10px}.comparison-range button[type=submit],.comparison-range button:not([type]){background:var(--selected)}
 .comparison-file-count{margin:16px 0 7px}.comparison-details>nav>.commit-file-tools{padding-left:0;padding-right:0}.comparison-details .diff-file-navigation{border:0;border-top:1px solid var(--line);margin-top:10px;padding:6px 0}.comparison-details .comparison-history{gap:6px}.comparison-details .comparison-copy-revisions button{padding:4px;border:1px solid var(--line);font-size:10px}
 @media(max-width:850px){.commit-comparison-layout{grid-template-columns:minmax(0,1fr) 280px}}
+
+.comparison-editor.patch-editor{flex-direction:column}
+.patch-editor>.diff-file-navigation{margin:0;flex-shrink:0;padding:6px 10px;border-bottom:1px solid var(--line);font-size:11px;background:var(--panel)}
+.patch-editor>.patch-rename{font-size:11px;color:var(--muted);padding:6px 10px;margin:0;overflow-wrap:anywhere}
+.patch-preview-screen .comparison-details>h3{overflow-wrap:anywhere}
+.patch-apply-controls{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.patch-apply-controls>label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.patch-apply-controls select{min-width:0;max-width:65%;padding:5px 8px}
+.patch-apply-controls>button{padding:6px 10px;border:1px solid var(--line);border-radius:2px;font-size:12px}
+.patch-apply-controls>button.primary{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,transparent)}
+.patch-entire{margin:4px 0 8px;font-size:12px;padding:5px 8px;width:100%;justify-content:flex-start;border:1px solid var(--line)}
+.patch-entire[aria-pressed=true]{background:var(--selected)}

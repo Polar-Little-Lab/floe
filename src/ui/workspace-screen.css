@@ -275,3 +275,11 @@
 .launchpad-screen:not(.repository-management-screen) .task-group>h3>button{font-size:13px;gap:9px;padding:5px 0}
 .launchpad-screen:not(.repository-management-screen) .task-group .provider-table-scroll{margin:0 0 18px;border-radius:3px}
 @media(max-width:850px){.launchpad-screen:not(.repository-management-screen) .launchpad-navigation-bar{flex-wrap:wrap}.launchpad-screen .launchpad-scope{margin-left:auto}.launchpad-screen .launchpad-task-toolbar{flex-wrap:wrap}.launchpad-screen .launchpad-task-toolbar>.provider-search{flex-basis:55%}}
+
+.settings-help{font-size:12px;line-height:1.6;color:var(--muted);max-width:680px}
+.settings-help>summary{cursor:pointer;padding:5px 0;color:var(--text)}
+.preferences-screen .settings-control-row>.settings-browse{border-color:var(--accent);background:var(--selected);border-radius:2px;align-self:stretch;white-space:nowrap}
+.preferences-screen .activity-events article{padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent}
+.preferences-screen .activity-events article>header{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px}
+.preferences-screen .activity-events article>p{font-size:12px;line-height:1.6;overflow-wrap:anywhere;margin:8px 0}
+.preferences-screen .activity-events time{color:var(--muted);font-size:11px}

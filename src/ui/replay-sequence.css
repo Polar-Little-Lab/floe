@@ -6,3 +6,18 @@
 .sequence-rows{list-style:none;padding:0;margin:0}.sequence-row{display:grid;grid-template-columns:130px 44px minmax(160px,1fr) auto;gap:12px;align-items:center;margin:8px 0;min-height:52px}.sequence-row label{min-width:0}.sequence-row select{max-width:100%;width:100%;padding:9px;font-size:13px}.sequence-operation select{border:1px solid var(--green);color:var(--text);background:var(--canvas)}.sequence-row.revert .sequence-operation select{border-color:var(--red)}.sequence-node{border:2px solid #12b7c6;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--accent)}.sequence-commit{background:var(--selected);padding:3px 9px}.sequence-commit select{border:0;background:transparent;padding:6px 0}.sequence-commit small{display:block;color:var(--muted);font-size:10px}.sequence-mainline{grid-column:3;font-size:11px}.sequence-mainline select{margin-top:4px}.sequence-row-actions{grid-column:4;grid-row:auto;display:flex;gap:2px}.sequence-row:has(.sequence-mainline) .sequence-row-actions{grid-row:1 / span 2}.sequence-row-actions button{width:27px;height:27px;color:var(--muted)}.sequence-row-actions button:disabled{opacity:.3}.sequence-footer{display:flex;justify-content:flex-end;gap:10px;margin:20px 0;position:sticky;bottom:0;padding:12px 0;background:var(--canvas);z-index:1}.sequence-footer>button{padding:7px 14px;border:1px solid var(--line)}.sequence-footer>button:last-child{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--canvas))}.sequence-footer>button:first-child{margin-right:auto}.replay-sequence-screen section[aria-label="Sequence result"]{border-top:1px solid var(--line);margin-top:20px;padding-top:10px;font-size:12px}.replay-sequence-screen section[aria-label="Sequence result"]>details{margin:10px 0;border:1px solid var(--line);padding:8px}.replay-sequence-screen section[aria-label="Sequence result"]>details>summary{cursor:pointer}.replay-sequence-screen .diff-workspace{height:45vh;min-height:200px;margin-top:10px}
 .replay-sequence-screen .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .sequence-footer>button:disabled{opacity:.4}
+
+/* Author nodes and continuous commit bands from the interactive cherry-pick capture. */
+.sequence-node{position:relative;z-index:1;width:32px;height:32px;border-color:var(--accent);overflow:hidden}
+.sequence-node>.provider-avatar{width:28px;height:28px;border-radius:50%;font-size:10px}
+.sequence-row{column-gap:12px;row-gap:5px;margin:6px 0;min-height:44px}
+.sequence-row>.sequence-commit{position:relative;min-height:40px;padding:1px 10px}
+.sequence-row>.sequence-commit:before{content:'';position:absolute;right:100%;top:0;bottom:0;width:40px;background:var(--selected);border-left:3px solid var(--accent);pointer-events:none}
+.sequence-row.revert>.sequence-commit:before{border-left-color:var(--red)}
+.sequence-commit>small{line-height:13px}
+.sequence-row-actions{align-items:center}
+.replay-sequence-screen .screen-actions{flex:1}
+.replay-sequence-screen .screen-actions>span{margin-right:auto}
+.sequence-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px}
+.sequence-controls>.sequence-tools{margin:0;flex-shrink:0}
+.sequence-controls>.sequence-scope{flex:1;min-width:0}

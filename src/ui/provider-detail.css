@@ -17,3 +17,15 @@
 .provider-review-navigation>button{height:30px;border:1px solid var(--accent);background:color-mix(in srgb,var(--selected) 70%,transparent);font-size:12px;border-radius:2px}.provider-review-navigation>button:nth-child(2){border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,transparent)}
 .provider-reviewed-commit{font-size:10px;color:var(--muted);margin:8px 0}.provider-reviewed-commit code{overflow-wrap:anywhere}
 .provider-detail-columns .provider-metadata-section{border-top:0;margin-top:0;padding:14px 0}.provider-summary-line>.provider-state{margin-right:0}.provider-detail-columns .provider-metadata-section h3{margin:0}.provider-detail-columns .provider-metadata-section>ul,.provider-detail-columns .provider-metadata-section>p{margin:6px 0 0}.provider-item-screen .provider-detail-columns .inline-edit-button{padding:4px}
+
+/* Original PR detail uses an icon at the far right, keeping the title band one row. */
+.detail-workspace-screen .screen-actions{gap:6px;flex-shrink:0}
+.detail-workspace-screen .screen-actions>.detail-layout-toggle{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:4px;color:var(--muted)}
+.detail-workspace-screen .screen-heading h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-workspace-screen .screen-heading{flex-wrap:nowrap}
+.provider-item-screen .provider-summary{padding-top:0}
+.provider-item-screen .provider-summary>h2{line-height:1.35;font-weight:400}
+.provider-item-screen .provider-detail-main>[aria-label="Item description"]{font-size:13px;line-height:1.6}
+.provider-item-screen .provider-review-navigation{gap:5px;margin:8px 0 20px}
+.provider-item-screen .provider-metadata-section>h3{font-weight:500}
+@media(max-width:850px){.detail-workspace-screen .screen-actions>.detail-layout-toggle{display:none}}

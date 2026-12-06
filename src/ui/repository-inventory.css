@@ -1,0 +1,16 @@
+/* Repository rows reuse the same reference menu as branches and worktrees. */
+.modal.reference-dialog.repository-inventory{width:min(760px,94vw)}
+.inventory-help{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 0}
+.inventory-help>summary,.inventory-details>summary{cursor:pointer}
+.repository-inventory>.wide-input{width:calc(100% - 145px);min-height:34px;padding:7px 10px;margin:0 10px 12px 0}
+.repository-inventory>.wide-input+button{font-size:12px;padding:7px 10px;border:1px solid var(--line)}
+.repository-inventory .worktree-entry{border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 0;margin:0}
+.repository-inventory .reference-item{height:34px}
+.repository-inventory .worktree-entry>span,.repository-inventory .worktree-entry>code{display:block;margin:4px 0 4px 26px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.inventory-details{font-size:11px;color:var(--muted);margin:6px 0 6px 26px}
+.inventory-details>code{display:block;padding:4px 0;overflow-wrap:anywhere}
+.repository-inventory .submodule-checkout{margin:10px 0 10px 26px;padding:12px;border:1px solid var(--line);font-size:12px}
+.repository-inventory .submodule-checkout>strong,.repository-inventory .submodule-checkout>code,.repository-inventory .submodule-checkout>span{display:block;margin-bottom:5px}
+.inventory-declarations{margin-top:20px;font-size:12px;color:var(--muted)}
+.inventory-declarations>summary{cursor:pointer;padding:8px 0}
+.inventory-declarations .worktree-entry>button{width:auto;display:inline-flex;justify-content:flex-start;padding:4px 8px;font-size:11px}

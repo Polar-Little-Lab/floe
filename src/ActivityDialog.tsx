@@ -1,6 +1,6 @@
 import {useUIPreferences,formatUIDate} from './uiPreferences';
 import {useCallback,useRef,useState} from 'react';
-import {X} from './OriginalIcons';
+import {DialogHeader} from './ui/DialogChrome';
 export type Activity={id:number;time:number;kind:'notice'|'error';message:string};
 export function useActivityFeedback(){
  const [notice,noticeState]=useState('샘플 미리보기 · 저장소를 열어 로컬 작업 시작');const [error,errorState]=useState('');const [events,setEvents]=useState<Activity[]>([]);const sequence=useRef(0);
@@ -17,5 +17,5 @@ export function ActivityMessages({events,onClear,showMessages=true}:{events:Acti
  return <><p className="history-base">Recent messages from this session. Restarting the app clears this list.</p><div className="setting-row"><input className="wide-input" aria-label="Filter activity messages" placeholder="Search messages…" maxLength={200} value={query} onChange={event=>setQuery(event.target.value)}/><select aria-label="Activity type" value={!showMessages?'error':kind} disabled={!showMessages} onChange={event=>setKind(event.target.value)}><option value="all">All</option><option value="error">Errors</option><option value="notice">Messages</option></select><button disabled={!events.length} onClick={onClear}>Clear</button></div><div className="activity-events">{filtered.map(event=><article key={event.id} className={event.kind}><header><strong>{event.kind==='error'?'Error':'Message'}</strong><time dateTime={new Date(event.time).toISOString()}>{formatUIDate(event.time,preferences)}</time></header><p>{event.message}</p></article>)}{!filtered.length&&<p>No matching messages.</p>}</div></>;
 }
 export function ActivityDialog({events,onClose,onClear,showMessages=true,onSettings}:{events:Activity[];onClose:()=>void;onClear:()=>void;showMessages?:boolean;onSettings?:()=>void}){
- return <div className="modal-backdrop"><section className="modal activity-dialog" role="dialog" aria-modal="true" aria-label="Activity notifications"><div className="modal-header"><h2>Activity</h2>{onSettings&&<button onClick={onSettings}>Notification settings</button>}<button data-modal-close aria-label="Close activity" onClick={onClose}><X size={18}/></button></div><ActivityMessages events={events} onClear={onClear} showMessages={showMessages}/></section></div>;
+ return <div className="modal-backdrop"><section className="modal reference-dialog activity-dialog" role="dialog" aria-modal="true" aria-label="Activity notifications"><DialogHeader onClose={onClose} closeLabel="Close activity" actions={onSettings&&<button onClick={onSettings}>Notification settings</button>}>Activity</DialogHeader><ActivityMessages events={events} onClear={onClear} showMessages={showMessages}/></section></div>;
 }

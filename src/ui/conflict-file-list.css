@@ -14,3 +14,29 @@
 .conflict-file-options pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .conflict-file-options textarea{display:block;width:100%;min-height:100px;margin:8px 0;padding:8px}
 .conflict-file-options button{padding:4px 8px;border:1px solid var(--line);margin:3px 6px 3px 0}
+
+/* The repository graph remains full height while an active operation occupies details. */
+.normal-detail-surface:not([hidden]){display:contents}
+.operation-detail-surface[hidden],.normal-detail-surface[hidden]{display:none}
+.operation-detail-surface{display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto;background:var(--panel)}
+.operation-detail-surface .external-merge-panel,.operation-detail-surface .sequence-progress{max-height:none;flex:1;overflow:visible;padding:0 12px 16px;background:var(--panel);border:0;font-size:12px}
+.operation-detail-surface .external-merge-panel>details>summary{font-size:14px;padding:12px;margin:0 -12px 16px;border-bottom:1px solid var(--line);background:var(--toolbar);cursor:pointer}
+.operation-detail-surface .external-merge-panel>details>p{font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:var(--muted)}
+.operation-detail-surface .sequence-progress>p[role=status],.operation-detail-surface .sequence-progress>p[role=alert]{padding:12px;margin:0 -12px 14px;background:var(--toolbar);border-bottom:1px solid var(--line);font-size:13px}
+.operation-detail-surface .conflict-file-list{margin:18px -12px;border-left:0;border-right:0}
+.operation-detail-surface form{display:flex;flex-direction:column;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.operation-detail-surface form>label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:12px;margin:0}
+.operation-detail-surface form input:not([type=checkbox]),.operation-detail-surface form textarea{width:100%;padding:8px 10px;min-width:0;background:var(--input);border:1px solid var(--line)}
+.operation-detail-surface form textarea{min-height:100px;resize:vertical}
+.operation-detail-surface form>button[type=submit]{min-height:36px;border:1px solid var(--green);background:color-mix(in srgb,var(--green) 15%,transparent);margin:8px 0 0}
+.operation-detail-surface .sequence-progress>button,.operation-detail-surface .external-merge-panel>details>button{border:1px solid var(--line);padding:6px 9px;font-size:12px;border-radius:2px;margin:6px 5px 6px 0}
+.operation-detail-surface .file-content-view{max-height:260px;overflow:auto}
+.operation-detail-surface form>label:has(>input[type=checkbox]){flex-direction:row;align-items:center}
+.operation-detail-surface .operation-help{margin:10px 0 16px;color:var(--muted);font-size:11px;line-height:1.6}
+.operation-detail-surface .operation-help>summary,.operation-detail-surface .operation-identity>summary{cursor:pointer}
+.operation-detail-surface .operation-identity{font-size:12px;margin:8px 0;color:var(--muted)}
+.operation-detail-surface .operation-identity>label{display:block;margin:10px 0}
+.operation-detail-surface .operation-identity>label>input{margin-top:6px}
+.operation-detail-surface .operation-footer{display:flex;gap:8px;margin-top:8px}
+.operation-detail-surface .operation-footer>button{flex:1;padding:8px 10px;margin:0;border:1px solid var(--red);border-radius:2px;font-size:12px;min-height:36px}
+.operation-detail-surface .operation-footer>button[type=submit]{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,transparent)}

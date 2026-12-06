@@ -6,7 +6,7 @@ import {LfsObjectPaths} from './LfsObjectPaths';
 import {LfsBatchCheckoutPanel} from './LfsBatchCheckoutPanel';
 import {LfsBatchTransferPanel} from './LfsBatchTransferPanel';
 import {api} from './api';
-import {X} from './OriginalIcons';
+import {DialogHeader,DialogActions} from './ui/DialogChrome';
 import {LfsUploadRecordView} from './LfsUploadRecordView';
 import {LfsTransferForm} from './LfsTransferForm';
 import {LfsPointerNotice} from './LfsPointerNotice';
@@ -71,7 +71,7 @@ export function LfsRecoveryPanel({snapshot,busy,onRun,onClose,initialTransfer,on
  const blocked=busy||pending;
  const matchingObjects=catalog?.objects.filter(object=>object.paths.some(path=>path.toLocaleLowerCase().includes(query.toLocaleLowerCase())))??[];
  const entries=page?.entries.filter(entry=>entry.path.toLocaleLowerCase().includes(query.toLocaleLowerCase()))??[];
- return <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-label="LFS objects and recovery"><header className="modal-header"><h2>LFS · {snapshot.name}</h2><button disabled={blocked} data-modal-close aria-label="Close LFS" onClick={onClose}><X size={18}/></button></header>
+ return <div className="modal-backdrop"><section className="modal reference-dialog lfs-object-dialog" role="dialog" aria-modal="true" aria-label="LFS objects and recovery"><DialogHeader busy={blocked} onClose={onClose} closeLabel="Close LFS">LFS · {snapshot.name}</DialogHeader>
   <p>Objects below come from regular stage-zero files in the current index. Unstaged files, conflict stages and other revisions are not included.</p>
   {snapshot.recoveryPending&&<section aria-label="Interrupted repository operation"><p>A write was interrupted. Recover it before starting another checkout.</p><button disabled={blocked} onClick={()=>void execute(async()=>{try{const next=await api.mutate(snapshot,{kind:'recoverCheckout'});onSnapshot(next);setSelected(null);setMessage('Interrupted operation recovered. Reload objects before continuing.');}finally{try{onSnapshot(await api.refresh(snapshot.repoId));}catch{}}})}>Recover interrupted operation</button></section>}
   <input className="wide-input" aria-label={catalog?"Filter all indexed LFS paths":"Filter LFS paths on this page"} placeholder={catalog?"Filter indexed LFS paths":"Filter paths on this page"} value={query} disabled={blocked} onChange={event=>{setQuery(event.target.value);setObjectOffset(0);}}/>
@@ -88,6 +88,6 @@ export function LfsRecoveryPanel({snapshot,busy,onRun,onClose,initialTransfer,on
   {loaded&&!record&&!recordError&&<p>No saved LFS upload record.</p>}
   {!loaded&&!error&&<p role="status">Loading upload record…</p>}
   {error&&<p role="alert">{error} Displayed data may be stale. For a stale repository revision, close this window and refresh the repository.</p>}{message&&<p role="status">{message}</p>}
-  <div className="setting-row"><button disabled={blocked} onClick={()=>void execute(async()=>{await readRecord();await readPage(0);})}>Reload objects and record</button><button disabled={blocked} data-modal-close onClick={onClose}>Close</button></div>
+  <DialogActions><button disabled={blocked} onClick={()=>void execute(async()=>{await readRecord();await readPage(0);})}>Reload objects and record</button><button disabled={blocked} data-modal-close onClick={onClose}>Close</button></DialogActions>
  </section></div>;
 }

@@ -18,3 +18,22 @@
 .provider-review-layout>section>p{padding:0 12px;font-size:11px;color:var(--muted)}
 .provider-review-layout nav .commit-file-tools{padding-left:0;padding-right:0}
 @media(max-width:900px){.provider-review-layout{grid-template-columns:190px minmax(0,1fr);gap:10px}.provider-review-screen .screen-content{padding:12px}}
+
+/* Compact review title row keeps the diff at the top of the available workspace. */
+.provider-review-screen .provider-summary-compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 14px;margin:0 0 12px!important}
+.provider-summary-compact>.provider-summary-line{display:contents}
+.provider-review-screen .provider-summary-compact>.provider-summary-line>.provider-state{order:1;background:transparent!important;border:1px solid var(--green);color:var(--text);line-height:18px}
+.provider-summary-compact .provider-state.closed{border-color:var(--red)}
+.provider-summary-compact .provider-state.merged{border-color:var(--accent)}
+.provider-summary-compact .provider-state.draft{border-color:var(--muted)}
+.provider-review-screen .provider-summary-compact>h2{order:2;flex:1;min-width:160px;font-size:16px;line-height:24px;margin:0}
+.provider-summary-compact>small{order:3;color:var(--accent);font-size:11px;background:var(--panel);padding:4px 7px}
+.provider-summary-compact .provider-avatar{order:4}
+.provider-summary-compact .provider-branch-summary{order:5;font-size:12px}
+.provider-summary-compact .provider-summary-actions{order:6;margin-left:auto;gap:8px}
+.provider-review-screen .provider-review-layout{gap:16px;grid-template-columns:240px minmax(0,1fr)}
+.provider-review-screen .provider-review-layout>section{border-radius:8px}
+.provider-review-screen .provider-file-heading{min-height:42px}
+.provider-review-screen .provider-review-heading{padding-bottom:8px}
+.provider-review-screen .markdown-format-toolbar{padding:4px 7px;gap:2px}
+@media(max-width:900px){.provider-review-screen .provider-review-layout{grid-template-columns:190px minmax(0,1fr)}.provider-summary-compact .provider-summary-actions{flex-basis:100%;justify-content:flex-end}}

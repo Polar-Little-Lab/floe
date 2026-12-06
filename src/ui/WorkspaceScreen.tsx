@@ -23,3 +23,4 @@ export function SettingField({label,children,hint,inlineHint=false}:{label:strin
 
 export function SettingsActions({children}:{children:ReactNode}){return <div className="settings-actions">{children}</div>;}
 export function SettingsControlRow({children}:{children:ReactNode}){return <div className="settings-control-row">{children}</div>;}
+export function SettingsHelp({title,children}:{title:string;children:ReactNode}){return <details className="settings-help"><summary>{title}</summary>{children}</details>;}
