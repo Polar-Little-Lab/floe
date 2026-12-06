@@ -8,14 +8,14 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Use synthetic repositories for mutations. No provider writes or credential use in this session.
 
 ## Authoritative versions and live work
-- Remote main: 729cba2fd5cf8a927a559a9f02eb723333019f22. Live Check desktop run **47594197132**: macOS succeeded; Windows passed native tests/Clippy and is building. Poll this ID; do not restart a live run.
-- Watcher session 98482 writes /tmp/floe-729cba2-check-watch.log; verify handle if needed.
-- Local source through **04ea9e8** contains subsequent batched conflict-editor changes, not pushed yet. Push after the current run finishes to avoid cancellation.
+- Remote main: **850a96a483580c04003a2786ef38b01f36451c04**. All pending conflict-editor changes below have been pushed.
+- Live Check desktop **47595753173 @850a96a** and artifact-only developer package **47595778285 @850a96a** (`publish=false`) are running. Poll these IDs; do not restart them while live. No watcher started for these runs yet.
+- Previous Check desktop **47594197132 @729cba2** succeeded on both platforms; its watcher 98482 completed successfully.
 - Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
 - Prior check **47592532751 @36711e9** succeeded on both platforms.
-- Installed app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. New local protections are NOT installed acceptance.
+- Installed app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. Latest source protections are NOT installed acceptance.
 
-## Pending batch
+## Latest source batch
 - Shared Sequence conflict grouping; global dirty-resolution presence and foreground quit/navigation refusal.
 - Manual refresh refuses while resolution text is dirty; focus refresh keeps its pending request until edits are saved/discarded. Runtime refresh/queued-focus acceptance remains TODO.
 - Merge/replay Continue confirms unsaved edits; inline close/abort/skip guards preserve editing on cancellation.
