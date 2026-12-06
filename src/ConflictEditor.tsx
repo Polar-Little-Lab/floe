@@ -1,3 +1,4 @@
+import {useResolutionDraftPresence} from './useResolutionDraftPresence';
 import {resolutionTextError} from './resolutionText';
 import {useEffect,useRef,useState} from 'react';
 import {X} from './OriginalIcons';
@@ -12,6 +13,7 @@ export function ConflictEditor({conflict,currentLabel,incomingLabel,value,busy,o
  const [contents,setContents]=useState<Partial<Record<Side,FileContent>>>(initialContents??{});
  const [reading,setReading]=useState<Side|null>(null);const [error,setError]=useState('');
  const [text,setText]=useState(value?.kind==='text'?value.text:'');const [dirty,setDirty]=useState(false);const [confirmClose,setConfirmClose]=useState(false);const [base,setBase]=useState(false);
+ useResolutionDraftPresence(dirty);
  const output=useRef<HTMLTextAreaElement>(null);
  const pendingSave=useRef<{before:MergeResolution|undefined;resolution:MergeResolution}|null>(null);
  useEffect(()=>{const pending=pendingSave.current;if(!pending||value===pending.before||!value)return;const matches=value.kind===pending.resolution.kind&&(value.kind!=='text'||pending.resolution.kind==='text'&&value.text===pending.resolution.text);if(matches){pendingSave.current=null;setDirty(false);setConfirmClose(false);setText(value.kind==='text'?value.text:'');}},[value]);

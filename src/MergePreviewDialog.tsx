@@ -1,3 +1,4 @@
+import {useResolutionDraftPresence} from './useResolutionDraftPresence';
 import {useResolutionCloseGuard} from './ui/useResolutionCloseGuard';
 import {useDraftPresence,type DraftPresence} from './useDraftPresence';
 import {resolutionTextError} from './resolutionText';
@@ -18,6 +19,7 @@ function Version({label,value,onRead,busy}:{label:string;value:ConflictVersion|n
 export function ResolutionEditor({value,onSave,busy,onDirty}:{onDirty?:DraftPresence;value?:MergeResolution;onSave:(resolution:MergeResolution)=>void;busy:boolean}) {
  const [text,setText]=useState(value?.kind==='text'?value.text:'');
  const [dirty,setDirty]=useState(false);
+ useResolutionDraftPresence(dirty);
  const draftId=useId();
  useDraftPresence(draftId,dirty,onDirty);
  const pending=useRef<{before:MergeResolution|undefined;resolution:MergeResolution}|null>(null);

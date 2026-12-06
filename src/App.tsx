@@ -1,3 +1,5 @@
+import {UnsavedResolutionExitDialog} from './ui/UnsavedResolutionExitDialog';
+import {hasUnsavedResolution} from './resolutionDraftPresence';
 import {useSidebarRead} from './useSidebarRead';
 import {SupportDialog} from './SupportDialog';
 import './ui/support-dialog.css';
@@ -226,6 +228,7 @@ export default function App(){
  const draftStore=useRef(new DraftPersistence({load:api.loadDraft,save:api.saveDraft}));
  const [draftStatus,setDraftStatus]=useState('');
  const [quitting,setQuitting]=useState(false);
+ const [resolutionQuitBlocked,setResolutionQuitBlocked]=useState(false);
  const shutdownHandler=useRef<(id:string)=>Promise<void>>(async()=>{});
  const [discardDraft,setDiscardDraft]=useState(false);
  const [reloadDraft,setReloadDraft]=useState(false);
@@ -357,6 +360,7 @@ export default function App(){
  useEffect(()=>{if(!native||!workspaceReady||!generalPreferences.rememberTabs)return;void workspaceStore.current.save(tabs.map(t=>t.repoId),isDemo?null:repo.repoId,()=>readGeneralPreferences().rememberTabs).then(()=>setWorkspaceWarning('')).catch(e=>setWorkspaceWarning(`Tabs not saved: ${String(e)}`));},[tabs,repo.repoId,workspaceReady,isDemo,generalPreferences.rememberTabs]);
  const saveCurrentDraft=async()=>{if(!isDemo){const draft=currentDraft();drafts.current.set(repo.repoId,draft);await draftStore.current.save(repo.repoId,draft);}};
  shutdownHandler.current=async(id:string)=>{
+  if(hasUnsavedResolution()){setResolutionQuitBlocked(true);await api.finishShutdown(id,false);return;}
   if(operation.current){setError('Finish the current operation before quitting.');await api.finishShutdown(id,false);return;}
   await new Promise<void>((resolve,reject)=>{
    const proceed=async()=>{
@@ -765,6 +769,7 @@ export default function App(){
   {branchDialog&&<InlineBranchForm target={branchTarget??repo.headOid} name={branchName} busy={busy} error={error} enabled={branchReferenceWritable} onName={setBranchName} onClose={()=>setBranchDialog(false)} onSubmit={e=>{e.preventDefault();if(!branchReferenceWritable)return;void run(async()=>{const action:Action=branchTarget?{kind:'createBranchAt',name:branchName,oid:branchTarget}:{kind:'createBranch',name:branchName};try{apply(await api.mutate(repo,action));setBranchDialog(false);setBranchName('');setNotice('브랜치를 생성했습니다. 현재 체크아웃은 유지됩니다.');}catch(e){if(!String(e).startsWith('CANCELLED:')){try{apply(await api.refresh(repo.repoId));}catch{/* Preserve mutation failure. */}}throw e;}});}}/>}
   {patchPreview&&<PatchPreviewDialog onApplyIndex={writable?()=>void run(async()=>{try{const next=await api.mutate(repo,{kind:'applyPatchIndex',text:patchPreview.text});apply(next);setPatchPreview({...patchPreview,check:undefined,appliedTo:next.name});setNotice('패치를 인덱스에 적용했습니다. 작업 파일은 유지됩니다. 스테이징 변경을 검토하세요.');}catch(e){setPatchPreview({...patchPreview,check:undefined});if(!String(e).startsWith('CANCELLED')){try{apply(await api.refresh(repo.repoId));}catch{}}throw e;}}):undefined} error={error} check={patchPreview.check?.repoId===repo.repoId&&patchPreview.check.revision===repo.revision?patchPreview.check:undefined} onCheck={writable?target=>void run(async()=>{setPatchPreview({...patchPreview,check:undefined});const check=await api.checkPatch(repo,patchPreview.text,target);setPatchPreview({...patchPreview,check});}):undefined} key={patchPreview.name+patchPreview.bytes} patch={patchPreview} busy={busy} onClose={()=>setPatchPreview(null)}/>}
   {imageComparison&&<ImageCompareDialog before={imageComparison.before} after={imageComparison.after} onClose={()=>setImageComparison(null)}/> }
+  {resolutionQuitBlocked&&<UnsavedResolutionExitDialog onClose={()=>setResolutionQuitBlocked(false)}/>}
  </div>;
 }
 

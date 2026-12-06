@@ -79,3 +79,9 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - Inspected GitKraken reference `design/reference/screenshots/live/026-merge-conflicts.jpg`. SequenceProgressPanel now reuses ConflictFileList for unresolved/resolved groups, paths and saved-choice labels, retaining version reads, ordinal-scoped saves and dirty guard. No native/API changes.
 - TypeScript and 243 frontend tests passed (existing sequence rendering test now checks saved-choice grouping). Rendered browser/native layout acceptance remains TODO; no full visual-parity claim.
 - Current remote/main code 729cba2 is checked by live run 47594197132. Sequence grouping is a later local change; do not restart this live run for it.
+
+## App quit with unsaved resolution text
+- Added transient presence tokens (no text/paths stored) for full and inline resolution editors. Native shutdown handshake now refuses exit while any editor is dirty, retaining existing commit/workspace flush behavior once clean. Cleanup removes tokens on save/unmount.
+- TypeScript and 244 frontend tests passed, including multiple independent registrations/idempotent cleanup. Native Cmd+Q/close with dirty resolution and visible warning still require new packaged-app acceptance.
+
+- Exit refusal now displays a dedicated foreground dialog with Return to editing instead of only an error banner behind the conflict panel. Uses existing modal styles/focus handling, no forced discard or security-setting changes. TypeScript passed; native visual/focus acceptance remains pending.
