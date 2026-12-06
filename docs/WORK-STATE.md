@@ -44,3 +44,7 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - CI-4dd419f: on synthetic acceptance/rebase-abort at d754f863, canceling the Abort native approval retained the unresolved draft. Approving Abort closed it; HEAD stayed d754f863d7ac582010d9cdf0e0bc2354de8ca8fb and git status remained clean.
 - Found and corrected misleading completion notice after Abort: source now explicitly says the draft was canceled and current files retained. This wording is not in the installed package yet. Restart recovery remains unverified.
 - Check desktop run 47592532751 covers 36711e9; observe that run before pushing another code batch.
+
+## Rebase recovery evidence scope
+- Existing native tests in `src-tauri/src/repository/rebase.rs` cover session reopen after GC (`conflict_draft_resumes_resolutions_and_final_commit_matches_git`), killed draft saves/finalization without duplicate commits (`rebase_draft_actual_save_and_completion_kills_resume_without_duplicate_commits`), and killed checkout rollback/resumption (`resolved_rebase_checkout_kills_roll_back_then_resume_saved_draft`). These are substantive process-interruption tests, not UI mocks.
+- The outstanding restart item is installed desktop quit/relaunch → restore tabs → Resume rebase → retained resolution and completion. Native automated coverage must not be described as absent, nor substituted for this UI gate. Current run 47592532751 remains in progress; no new pass claimed for it.
