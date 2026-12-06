@@ -176,3 +176,7 @@ Reviewed original live007. CommitFileList checkbox now loads existing commitTree
 ### Inline navigation controls
 
 Grouped whole-commit search and folder-path forms in shared PanelTools for inline mode; modal mode retains visible forms. Search results stay visible outside the tool disclosure. Added regression coverage for region/checked-toggle versus modal/backdrop semantics and preserved navigation controls. TypeScript and four targeted tests passed. Visual and native callback acceptance of this follow-up remain TODO. Current check47602147380 targets pushed69225c5; these changes are local pending completion.
+
+### Inline browser interaction fixture
+
+Mounted production CommitTreeDialog at420px with synthetic folder/search callbacks. Opened docs, selected README.md (callback status updated), expanded tools, submitted README search with Enter, collapsed tools, and selected the still-visible result. Search results remained outside the closed disclosure. Screenshot /tmp/floe-inline-tree-search.png. This proves component interactions only, not native reads or actual history/blame. Fixture removed. Tool AX output omitted labels inside the open disclosure despite visible labels; investigate against native/browser accessibility before claiming accessibility acceptance.
