@@ -93,3 +93,7 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 - Consolidated local validation at e49e5b6: TypeScript and all 245 frontend tests across 70 files passed, including activation refusal preserving all sessions. Actual tab-switch/close-native-menu behavior remains a packaged-app TODO.
 
 - Styled browser fixture rendered SequenceProgressPanel with the actual shared theme; unresolved/resolved counts, paths and saved-choice labels were visible. Evidence: design/reports/fidelity-2026-12-06/sequence-conflict-groups.png. Native layout/operation acceptance remains pending. Temporary preview sources removed.
+
+## Continue after editing a saved resolution
+- Merge and single cherry-pick/revert Continue now use the shared unsaved-text confirmation. Previously a user could save a side, type replacement text, then inadvertently apply the previous saved choice. Keep editing retains text; discard confirmation proceeds with saved resolutions and the existing native approval. Rebase Continue is already disabled while a pending conflict exists.
+- TypeScript and 245 existing frontend tests passed. TODO browser/native acceptance: save a side → type replacement → Continue → Keep editing retains text/no IPC; repeat → discard → native Cancel retains text; save replacement → Continue applies replacement. Existing tests do not establish these new interaction paths.
