@@ -17,6 +17,7 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 
 ## Pending batch
 - Shared Sequence conflict grouping; global dirty-resolution presence and foreground quit/navigation refusal.
+- Manual refresh refuses while resolution text is dirty; focus refresh keeps its pending request until edits are saved/discarded. Runtime refresh/queued-focus acceptance remains TODO.
 - Merge/replay Continue confirms unsaved edits; inline close/abort/skip guards preserve editing on cancellation.
 - Successful merge/replay resolution save updates snapshot/preview without resetting other editors; merge identity is repository/target rather than revision.
 - Browser fixtures: merge/revert Continue keep/discard callback gating; two-file merge preserves B textarea/text/dirty guard when A is saved; nested modal Escape/focus and simulated exit refusal. These are component evidence, not native approval/IPC.
