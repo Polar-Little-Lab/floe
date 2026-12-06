@@ -5,13 +5,15 @@ import {useIdentityFields} from './useIdentityFields';
 import type {CommitIdentity} from './commitIdentity';
 import {ResolutionEditor} from './MergePreviewDialog';
 import {FileContentView} from './FileContentView';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import type {Action,SequenceProgress,ReplayPlan,FileContent} from './types';
 export function SequenceProgressPanel({defaultIdentity,progress,error,disabled,onAction,plan,content,onInspect,onRead,onReadVersion}:{defaultIdentity?:CommitIdentity|null;progress?:SequenceProgress|null;error?:string|null;disabled:boolean;onAction:(action:Action)=>void;plan?:ReplayPlan|null;content?:FileContent|null;onInspect?:()=>void;onRead?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>void;onReadVersion?:(id:string,conflict:number,side:'ancestor'|'ours'|'theirs')=>Promise<FileContent|null>}) {
  const [editor,setEditor]=useState<{target:string;ordinal:number;id:string}|null>(null);
  const guard=useResolutionCloseGuard(()=>{},disabled);
  const requestAction=(action:Action)=>guard.request(()=>onAction(action),'The requested sequence action will use saved resolutions only. Unsaved resolution text will not be included. Native confirmation still applies before repository changes.');
  const [message,setMessage]=useState(''); const {author,email,setAuthor,setEmail}=useIdentityFields(defaultIdentity); const [allowEmpty,setAllowEmpty]=useState(false);
+ // Keep edits during refresh/recovery of the same step, but never reuse them for another commit.
+ useEffect(()=>{setMessage('');setAllowEmpty(false);setEditor(null);},[progress?.id,progress?.completed]);
  if(!progress&&!error)return null;
  const editorIndex=plan&&progress&&!progress.aborting&&!progress.pending&&plan.target===progress.current?.oid&&editor?.target===plan.target&&editor.ordinal===progress.completed?plan.conflicts.findIndex(c=>(c.ours??c.theirs??c.ancestor)?.id===editor.id):-1;
  const editing=editorIndex>=0?plan!.conflicts[editorIndex]:null;

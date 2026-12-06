@@ -148,3 +148,11 @@ Reference live007 shows View all files beside Path/Tree. Added direct action to 
 - Saved second file, saved first file, then Continue/native OK completed. UI reported completion with zero changes.
 - Independent Git inspection: HEAD d60917d45de1e90298fba2a1bc02b2773563c905, parent016915ad4c721001f33f437dac765bb67ea1035a; first file.txt=current newline; 두번째.txt=미저장 내용 유지 확인 newline. Working tree clean.
 - Scope: normal inline save/final-step dirty guard and final result only. Sequence/full-editor/restart/native cancellation and injected preview failure remain pending. Check47600734917 still in progress; no push or new build.
+
+## Installed 0ede05c sequence acceptance
+
+- Isolated floe-step-acceptance-xnxxxi0g/sequence: selected source5ce505f2 and1c1befd3; preview ordered them correctly, first conflicts and second deferred.
+- Full conflict editor read Current=current newline and Incoming=incoming newline. Saved custom first-file text and Incoming choice for second file. Applied first and second steps then Finish sequence, all through native confirmations.
+- Git: final f4dbff8e1f6e19e9d9bbc7e5a31d5bc716dc7d36 parent953de891336292ef28d4fc3fa8cba019375c624e parent016915ad4c721001f33f437dac765bb67ea1035a. Exact files: first file.txt=sequence resolved first newline; 두번째.txt=incoming newline; next-step.txt=clean second sequence step newline. Clean working tree.
+- Found previous step message retained on advancing. Source fix resets message, allow-empty and selected editor only on sequence ID/ordinal change, preserving same-step refresh/recovery edits. Native acceptance of this fix and dynamic rerender regression remain TODO.
+- Remaining: sibling unsaved sequence edit protection, cancellation/restart and injected read failure; no claim of complete sequence failure-path acceptance.
