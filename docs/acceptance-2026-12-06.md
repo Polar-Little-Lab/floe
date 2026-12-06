@@ -192,3 +192,7 @@ Production component fixture: first Escape closed the expanded PanelTools and ke
 ### Inline focus restoration implementation
 
 CommitFileList exposes the all-files checkbox ref. Closing inline browsing records the repository/commit target and consumes it when that checkbox remounts, focusing without scrolling. Selection/repository changes clear the pending focus target; independent modal browsing does not set it. TypeScript and four targeted component render tests passed; actual App focus restoration remains TODO (render tests do not prove focus).
+
+### Consolidated inline browser regression
+
+At d8943fc, all258 tests/75 files passed. Check47602147380 at pushed69225c5 remains live in synthetic repository tests on both platforms; not proof for local follow-ups. Consolidated current work checkpoint and native acceptance itinerary. No duplicate build or public release created.

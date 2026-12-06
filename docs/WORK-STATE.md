@@ -41,14 +41,10 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Prior checkpoint archived in docs/agent-context/checkpoint-2026-12-06-pre-package-acceptance.md; historical states are superseded here.
 - Vite1421 remains available; temporary fixtures removed. Screenshot /tmp/floe-rebase-final-save-guard.png and /tmp/floe-branch-valid-input.png are component evidence only.
 
-## Local commit-file toolbar batch
-- Direct View all files calls existing commitTree for the selected commit from CommitFileList, including empty diffs. Empty lists hide filters/layout controls. Reference live007 inspected. 420px themed component fixture verified Tree mode and all-files callback; actual native browsing/focus return remains TODO.
-- TypeScript and focused tests passed; consolidated256 tests/74 files passed atfc17b97 including sequence state fixes. Toolbar/sequence/inline batch pushed through69225c5. Further commits wait for check47602147380. No new package dispatched. Mac unlocked and native acceptance resumed.
-
-- View all files now opens the existing commit-tree content inline under commit metadata through a checkbox; modal callers share the same component/callbacks. Folder/search/history/blame reads preserved. Browser fixture verified check/uncheck navigation; actual repository/native inline acceptance remains TODO. Reference live007 reviewed. Still incomplete fidelity: inline navigation controls are denser than reference and Path/Tree full-tree display is not yet matched. TypeScript and256 tests passed after this batch.
-
-- Inline file search/path controls now use shared PanelTools; search results remain outside the disclosure. New component tests cover inline region versus modal semantics and retained navigation. TypeScript and four targeted tests passed; 420px browser fixture verified folder/file callbacks, Enter search and results staying visible after tools close. Native reads/history/blame and accessibility remain TODO.
-
-- Inline lifecycle follow-up clears tree state on commit/WIP selection changes and supports Escape inside region (nested tools first; busy/IME guarded). TypeScript and targeted render tests passed; Browser fixture verified nested-tools-first Escape, second Escape close, and busy refusal. Actual App selection-effect/native focus and IME remain TODO.
-
-- Inline close now restores focus to the all-files checkbox via ref, scoped to the same repository/commit and cleared on selection changes. TypeScript/four render tests passed; actual App/native focus acceptance remains TODO.
+## Current inline file-browser batch
+- Remote69225c5 includes checkbox entry and inline CommitTreeDialog region beside the graph. Existing modal callers and all folder/search/content/history/blame callbacks retained. Full GitKraken fidelity remains incomplete: Path/Tree full-list parity and control density still differ.
+- Local follow-ups throughd8943fc: shared PanelTools for search/path controls; search results outside disclosure; clear inline state on selected commit/WIP/repository change; Escape respects nested tools, busy and IME; closing restores checkbox focus only for matching repo/commit.
+- Browser component fixtures verified folder/file callbacks, search results retained after tool close, two-stage Escape and busy refusal. Actual App selection-effect, focus restoration, native reads/history/blame and IME remain TODO. All temporary fixtures removed.
+- TypeScript passed. Consolidated258 tests/75 files passed atd8943fc. These include render semantics tests, not native integration proof. No new package dispatched; installed0ede05c cannot validate this batch.
+- Next installed acceptance after a batched CI package: open a real synthetic commit, enable all files, navigate folder/back/forward/search, read text/history/blame, uncheck/Escape and verify focus, select another commit/WIP, switch repositories, test failed reads without applying stale content. Keep modal entry points working.
+- Current CI47602147380 @69225c5 is live in synthetic repository tests on macOS and Windows. Do not push while live. Preserve unrelated native residue.
