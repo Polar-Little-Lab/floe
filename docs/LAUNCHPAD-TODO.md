@@ -6,7 +6,7 @@ Reference inspected: `screenshots/official/e8631c247363-add-new-workspace-2025_2
 
 ## Deferred verification
 - [ ] Browse / Clone / Init still open their existing dialogs.
-- [ ] New Workspace opens the shared editor; saving persists and selects the workspace.
+- [x] New Workspace opens the shared editor; saving persists and selects the workspace. Installed0ede05c: empty synthetic workspace created and retained after Reload workspaces (2026-12-06); restart/failure remain separate gates.
 - [ ] Canceling a provider draft navigation prompt leaves the repository screen unchanged.
 - [ ] An existing workspace editor draft is retained when reopening it from repository management.
 - [ ] Loading, save failure, revision conflict and unavailable workspace settings prevent unsafe duplicate writes and keep errors visible.
@@ -546,3 +546,5 @@ Browser preview verified + and Cmd+T → New Tab, Connect Integrations → corre
 ### 2026-12-06 developer preview startup
 - Installed developer-test builds opened Web Inspector on every launch, covering the app until manually dismissed. Developer-test now keeps it closed on launch and adds Help → Toggle Developer Tools (Cmd+Option+I on macOS, Ctrl+Shift+I on Windows). Production builds do not gain the developer menu or devtools feature. Updated developer-test instructions.
 - No local native build; both normal and developer-feature compilation are delegated to CI. Installed startup/toggle/shortcut acceptance remains TODO while the Mac is locked.
+
+Installed0ede05c additionally verified closing the workspace editor and Continue workspace draft preserves name/description. Reopening via Repository Management with an existing draft remains a distinct unverified route.

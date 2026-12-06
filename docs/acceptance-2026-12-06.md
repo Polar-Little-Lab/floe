@@ -196,3 +196,7 @@ CommitFileList exposes the all-files checkbox ref. Closing inline browsing recor
 ### Consolidated inline browser regression
 
 At d8943fc, all258 tests/75 files passed. Check47602147380 at pushed69225c5 remains live in synthetic repository tests on both platforms; not proof for local follow-ups. Consolidated current work checkpoint and native acceptance itinerary. No duplicate build or public release created.
+
+## Installed 0ede05c workspace navigation
+
+Repository Management → New Workspace opened shared editor in Launchpad. Entered FLOE acceptance workspace and Synthetic local workspace navigation check; closed editor, opened management and Continue workspace draft: exact name/description retained. Created empty local workspace; selected workspace and description appeared, then Reload workspaces preserved both. No provider repository added and no remote write. Test workspace remains saved locally for follow-up acceptance. Failure/revision conflict and restart not exercised.
