@@ -234,3 +234,7 @@ Production ProviderNavigation/LaunchpadWorkspaces fixture with mocked load: dirt
 ### Full-file API scope audit
 
 Inspected tree_browser.rs read/search. Directory pages preserve fresh-revision authorization and commit allowlist, path bounds, no symlink/submodule following. Search cannot back a complete all-files Path mode: nonempty terms required,200 hit cap,50000 scanned cap and64 depth limit. Existing native test verifies2001-file folder second-page hit and index immutability. A complete recursive Path/Tree implementation needs a separate bounded cursor contract, explicit partial results and tests for wide/deep trees, stale revisions, unsupported names and symlink/gitlink entries. Current inline directory browser is not claimed to satisfy that requirement.
+
+## Whole commit Path/Tree integration
+
+CommitTreePager reuses existing revision-authorized directory API; no new native privilege or unbounded recursive request. Inline browser keeps cursor/batches, displays full paths or hierarchy with collapse, and reports incomplete/depth-limited enumeration. Selection rereads the entry folder/page and checks ID/path/kind before content; this maintains existing history/blame read routes. Browser synthetic fixture verified More→complete, Tree collapse and selected file, symlink disabled. Screenshot /tmp/floe-whole-commit-tree.png. TypeScript and7 targeted tests passed. Native full traversal/content/history and malformed/depth/concurrency cases still TODO; no overall visual-parity claim.

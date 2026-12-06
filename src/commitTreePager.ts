@@ -1,5 +1,6 @@
 import type {CommitTree} from './api';
-type Entry=CommitTree['entries'][number];
+export type WholeCommitEntry=CommitTree['entries'][number]&{folder:string;offset:number};
+type Entry=WholeCommitEntry;
 type Frame={path:string;offset:number;index:number;page:CommitTree|null};
 export type CommitTreeBatch={entries:Entry[];done:boolean;depthLimited:number};
 /** Bounded depth-first enumeration using the existing authorized directory reads.
@@ -28,7 +29,7 @@ export class CommitTreePager {
      if(page.nextOffset!==null){frame.offset=page.nextOffset;frame.index=0;frame.page=null;}else frames.pop();
      continue;
     }
-    const entry=page.entries[frame.index++];entries.push(entry);
+    const entry=page.entries[frame.index++];entries.push({...entry,folder:frame.path,offset:frame.offset});
     if(entry.kind==='folder'){
      if(frames.length>=64){depthLimited++;continue;}
      if(!entry.path.startsWith(frame.path?frame.path+'/':'')||entry.path===frame.path)throw new Error('INVALID_TREE_PATH');
