@@ -15,7 +15,7 @@ export function GitLabWorkspace({disabled=false}:{disabled?:boolean}){
  const [editing,setEditing]=useState(false),[creating,setCreating]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState(''),[source,setSource]=useState(''),[target,setTarget]=useState('main'),[comment,setComment]=useState(''),[squash,setSquash]=useState(false);
  const [threads,setThreads]=useState<GitLabDiscussion[]>([]),[threadNext,setThreadNext]=useState<number|null>(null),[diffs,setDiffs]=useState<GitLabDiff[]>([]),[diffNext,setDiffNext]=useState<number|null>(null);
  const [pending,setPending]=useState<(()=>void)|null>(null),working=useRef(false);
- const dirty=!!comment||((editing||creating)&&!!(title||body||source));
+ const dirty=!!comment||(creating&&!!(title||body||source))||(editing&&(title!==detail?.title||body!==(detail?.description??'')));
  usePreferencesDraft(dirty,busy);
  const leave=(action:()=>void)=>{if(busy||disabled)return;if(dirty)setPending(()=>action);else action();};
  const reset=()=>{setEditing(false);setCreating(false);setTitle('');setBody('');setComment('');setSource('');setThreads([]);setDiffs([]);setThreadNext(null);setDiffNext(null);setSquash(false);};
