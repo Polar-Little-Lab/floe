@@ -43,11 +43,11 @@ Updated 2026-12-06. Installed acceptance, source changes and CI below have diffe
 ## Installed rebase abort follow-up
 - CI-4dd419f: on synthetic acceptance/rebase-abort at d754f863, canceling the Abort native approval retained the unresolved draft. Approving Abort closed it; HEAD stayed d754f863d7ac582010d9cdf0e0bc2354de8ca8fb and git status remained clean.
 - Found and corrected misleading completion notice after Abort: source now explicitly says the draft was canceled and current files retained. This wording is not in the installed package yet. Restart recovery remains unverified.
-- Check desktop run 47592532751 covers remote main 36711e9. macOS passed; Windows is in final build at latest observation. Watcher session 83003 is live; observe it before pushing the pending code batch. Pending local source: Abort notice, inline resolution synchronization, shared close guard.
+- Check desktop run 47592532751 covers remote main 36711e9. Both macOS and Windows completed successfully; watcher session 83003 exited 0. Follow-up source batch to be checked: Abort notice, inline resolution synchronization, shared close guard.
 
 ## Rebase recovery evidence scope
 - Existing native tests in `src-tauri/src/repository/rebase.rs` cover session reopen after GC (`conflict_draft_resumes_resolutions_and_final_commit_matches_git`), killed draft saves/finalization without duplicate commits (`rebase_draft_actual_save_and_completion_kills_resume_without_duplicate_commits`), and killed checkout rollback/resumption (`resolved_rebase_checkout_kills_roll_back_then_resume_saved_draft`). These are substantive process-interruption tests, not UI mocks.
-- The outstanding restart item is installed desktop quit/relaunch → restore tabs → Resume rebase → retained resolution and completion. Native automated coverage must not be described as absent, nor substituted for this UI gate. Current run 47592532751 remains in progress; no new pass claimed for it.
+- The outstanding restart item is installed desktop quit/relaunch → restore tabs → Resume rebase → retained resolution and completion. Native automated coverage must not be described as absent, nor substituted for this UI gate. Run 47592532751 has now passed both platforms at 36711e9; later source changes need their own check.
 
 ## Installed desktop restart acceptance — CI-4dd419f
 - Synthetic acceptance/rebase-abort: saved manual resolution `Resolved after desktop restart\n`, quit via Cmd+Q, relaunched exact installed app, restored four tabs through native confirmations, selected Resume rebase, then Continue with native approval.
