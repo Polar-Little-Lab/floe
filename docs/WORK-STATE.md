@@ -48,3 +48,8 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 ## Rebase recovery evidence scope
 - Existing native tests in `src-tauri/src/repository/rebase.rs` cover session reopen after GC (`conflict_draft_resumes_resolutions_and_final_commit_matches_git`), killed draft saves/finalization without duplicate commits (`rebase_draft_actual_save_and_completion_kills_resume_without_duplicate_commits`), and killed checkout rollback/resumption (`resolved_rebase_checkout_kills_roll_back_then_resume_saved_draft`). These are substantive process-interruption tests, not UI mocks.
 - The outstanding restart item is installed desktop quit/relaunch → restore tabs → Resume rebase → retained resolution and completion. Native automated coverage must not be described as absent, nor substituted for this UI gate. Current run 47592532751 remains in progress; no new pass claimed for it.
+
+## Installed desktop restart acceptance — CI-4dd419f
+- Synthetic acceptance/rebase-abort: saved manual resolution `Resolved after desktop restart\n`, quit via Cmd+Q, relaunched exact installed app, restored four tabs through native confirmations, selected Resume rebase, then Continue with native approval.
+- Result HEAD `d9e5c1865dce0b4b00ac5dc2ccb62e18fc3fd26d`, parent `55e213022f5e1ed11e599c48e2770f62ae2d0f51`; file.txt exactly retained the saved text and git status was clean.
+- This supersedes the normal desktop quit/relaunch Resume TODO above. It does not prove desktop crash recovery, Windows installed acceptance or every conflict type.
