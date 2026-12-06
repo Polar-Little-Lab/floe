@@ -1,1 +1,3 @@
 export function validGitBranchName(value:string){return value.length>0&&value.length<=200&&!value.startsWith('-')&&!value.startsWith('/')&&!value.endsWith('/')&&!value.endsWith('.')&&!/[\s~^:?*\[\\\x00-\x1f\x7f]/.test(value)&&!value.includes('..')&&!value.includes('@{')&&!value.includes('//')&&value!=='@'&&value.split('/').every(p=>!p.startsWith('.')&&!p.endsWith('.lock'));}
+
+export function conflictingLocalBranch(value:string,names:readonly string[],renaming?:string):string|undefined{return names.find(other=>other!==renaming&&(other===value||other.startsWith(value+'/')||value.startsWith(other+'/')));}
