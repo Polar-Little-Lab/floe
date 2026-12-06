@@ -126,3 +126,7 @@ After user unlocked Mac, opened isolated floe-external-merge-cj64sw0w. Two confl
 ## Saved preview recovery component fixture
 
 Used production ConflictEditor, ResolutionRecoveryDialog, reloadSavedResolution and installModalFocus with a synthetic preview loader. Entered Korean/English multiline text, save triggered injected read failure1; Escape retained recovery dialog; Retry produced failure2; Other recovery options → Keep text → Retry succeeded. Editor retained exact text and unsaved marker, controls re-enabled. Screenshot /tmp/floe-recovery-retained-text.png. This is component/focus evidence, not native mutation, sibling editor, actual App wiring or IPC acceptance. Temporary fixture removed.
+
+## Rebase final-resolution guard component check
+
+Production RebaseResolutionDialog and modal focus helper with two synthetic conflicts: A unresolved, B saved text. Edited B inline to `추가 미저장 Bsaved B`; A Use current opened final-conflict advance warning. Keep editing restored focus to A Use current and retained exact B text. Screenshot /tmp/floe-rebase-final-save-guard.png. Native save/Cancel, callback invocation counts and actual step advance not verified. Temporary fixture removed.
