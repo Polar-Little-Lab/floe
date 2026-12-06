@@ -353,3 +353,7 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - After screen unlock, opened the isolated floe-ui-acceptance-20261206-v_aswrmj/repository through New Tab recent repositories. Branch picker marked acceptance-worktree and flow-after-create as Open worktree, while feature/conflict remained Checkout.
 - Selected acceptance-worktree and accepted the local repository read prompt. A separate linked-worktree tab opened and selected, repository/branch both acceptance-worktree, WIP0. Parent repository tab remained present. No checkout or Git write was requested.
 - Linked-worktree limitations remain explicit: Pull/Push and worktree management are disabled; this verifies navigation only, not unsupported writes. Current Check47605966908 macOS succeeded; Windows remains running, so pending source commits were not pushed.
+
+## Mounted changed-file browser acceptance
+- Browser fixture used production CommitFileList and the current App hidden-wrapper/deferred-ref lifecycle. Applied button filter (1/2), opened all-files, focused its input, Escape returned to filtered changed files with View all files focused. Space reopened all-files. Temporary fixture and browser tab removed.
+- This proves component state retention and keyboard restoration in that fixture, not App integration or installed macOS WKWebView behavior. Installed7acca81 failure remains open until the mounted-view source is packaged and accepted.
