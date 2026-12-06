@@ -226,3 +226,7 @@ Navigation requests can explicitly preserve a workspace draft when opening its e
 ### Workspace/shutdown batch regression
 
 At ecf4e8e, all258 tests in75 files passed. This is regression evidence only; new cancellation propagation and native quit handshake need behavioral acceptance. Current CI47602147380 at69225c5 has macOS success and Windows still running. No cancellation/restart/new package.
+
+### Workspace quit callback behavior
+
+Production ProviderNavigation/LaunchpadWorkspaces fixture with mocked load: dirty draft → request with proceed/cancel callbacks → Keep editing produced Proceed0/Cancel1 and retained draft. Second request → discard produced Proceed1/Cancel1 and reset draft. Screenshot /tmp/floe-workspace-quit-callbacks.png. This proves callback routing in component composition; native finishShutdown handshake and provider-panel cancellation remain unverified. Fixture removed.

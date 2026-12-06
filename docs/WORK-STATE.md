@@ -58,3 +58,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - New Workspace re-entry explicitly preserves the mounted workspace draft while other provider guards run; ordinary exit/shutdown remains guarded. TypeScript passed; composed post-fix route acceptance TODO.
 
 - Consolidated frontend regression at ecf4e8e:258 tests/75 files passed after workspace/navigation/shutdown batch. CI47602147380 remains live on Windows; macOS successful. No push/package until terminal CI result.
+
+- Workspace cancellation composition verified in browser: Keep→cancel1/proceed0 with retained draft; retry/discard→proceed1/cancel1 and draft reset. Native shutdown and provider-panel cancellation remain TODO.
