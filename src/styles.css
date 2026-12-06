@@ -116,3 +116,4 @@
 .commit-whole-footer{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
 .commit-whole-footer p{font-size:11px;line-height:1.4;margin:0;min-width:0}
 .commit-whole-footer button{flex:0 0 auto}
+.commit-whole-rows>.file-folder-row{justify-content:flex-start}
