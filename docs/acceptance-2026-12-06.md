@@ -222,3 +222,7 @@ Source inspection found native shutdown only invoked preferences leave guard, by
 ### Preserve workspace editor re-entry
 
 Navigation requests can explicitly preserve a workspace draft when opening its existing editor. Only Repository Management New Workspace passes this option; other provider guards still run and busy checks remain. Workspace guard proceeds without discard for this non-destructive re-entry. Ordinary exit/shutdown uses default protection. This preserves the native route previously verified at0ede05c after adding the new guard. TypeScript passed; post-fix composed route acceptance remains TODO.
+
+### Workspace/shutdown batch regression
+
+At ecf4e8e, all258 tests in75 files passed. This is regression evidence only; new cancellation propagation and native quit handshake need behavioral acceptance. Current CI47602147380 at69225c5 has macOS success and Windows still running. No cancellation/restart/new package.

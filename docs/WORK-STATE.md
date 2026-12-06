@@ -56,3 +56,5 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 - Local shutdown follow-up: preferences → Launchpad guards → existing exit flush; optional cancellation propagated through ProviderNavigation/useProviderPanel/ProviderItemPanel/LaunchpadWorkspaces so Keep editing cancels native quit. TypeScript and258 tests passed; native handshake and repeat-quit acceptance TODO.
 
 - New Workspace re-entry explicitly preserves the mounted workspace draft while other provider guards run; ordinary exit/shutdown remains guarded. TypeScript passed; composed post-fix route acceptance TODO.
+
+- Consolidated frontend regression at ecf4e8e:258 tests/75 files passed after workspace/navigation/shutdown batch. CI47602147380 remains live on Windows; macOS successful. No push/package until terminal CI result.
