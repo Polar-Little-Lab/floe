@@ -60,3 +60,7 @@ Updated 2026-12-06 02:16 KST. Implementation and CI for the current batch are co
 - Remaining known gap: inline manual edits still need parent navigation/close protection across merge, replay, sequence and rebase; full ConflictEditor has its own close guard.
 
 - Inline editor browser fixture acceptance at d605335: external saved text updated clean input; canceled save retained manual text; acknowledged side save cleared stale manual text; late text-save acknowledgement retained newer edits. Temporary fixture files and tab removed. Native approval integration remains separate. Evidence: /tmp/floe-resolution-sync.png.
+
+## Inline close guard implementation
+- Shared useResolutionCloseGuard now protects inline manual text on Close/Escape-close buttons in merge, rebase and single cherry-pick/revert panels, reusing DiscardDraftDialog and useDraftPresence. Discard closes only the UI and does not delete saved native resolutions. Busy state prevents leaving.
+- TypeScript and existing 243 frontend tests passed. TODO interaction: type → Close → Keep editing preserves text; Close → discard closes UI; clean/successfully-saved editor closes directly; Escape targets the nested confirmation first. Sequence panel, Abort/Skip and process quit remain separate paths to audit. Not included in installed CI-4dd419f.
