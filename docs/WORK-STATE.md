@@ -10,7 +10,7 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 
 ## Authoritative versions
 - Remote main: e12f3ee91d8be73dd22654a92fe3dcddd06bec31 (branch-input batch included).
-- Check desktop47599468595 @0ede05c completed success on both platforms. Current check47600734917 @e12f3ee is running native tests on both platforms. Do not push while live (push cancels it).
+- Check desktop47599468595 @0ede05c completed success on both platforms. Current check47600734917 @e12f3ee: macOS success; Windows synthetic tests/clippy/audit success and final native build still running. Do not push while live (push cancels it).
 - Artifact-only developer package47599479226 @0ede05c: BOTH platforms success; publish skipped.
 - Mac ZIP /tmp/floe-ci-0ede05c/FLOE-Dev-Test-macos-arm64.zip SHA2562b0d9bcd17dce5c0caa4e4303780301b4e7f754e6bcbf207b4527a4f655ee8ec verified. Extracted /Users/polar/Applications/FLOE Preview/CI-0ede05c/FLOE Dev Test.app; codesign deep/strict, stapler and Gatekeeper accepted Notarized Developer ID. Launched successfully after unlock; synthetic rebase acceptance passed.
 - Running CUA newFloe is CI-0ede05c. Old850a96a closed. Current tab is synthetic rebase repository after successful rebase; no pending modal.
@@ -43,6 +43,6 @@ Updated 2026-12-06. Full non-AI objective remains active; no overall completion/
 
 ## Local commit-file toolbar batch
 - Direct View all files calls existing commitTree for the selected commit from CommitFileList, including empty diffs. Empty lists hide filters/layout controls. Reference live007 inspected. 420px themed component fixture verified Tree mode and all-files callback; actual native browsing/focus return remains TODO.
-- TypeScript and focused tests passed; consolidated256 tests/74 files passed after batch. Local toolbar batch through6c34dc3 remains unpushed while check47600734917 is live. No new package dispatched. Mac unlocked and native acceptance resumed.
+- TypeScript and focused tests passed; consolidated256 tests/74 files passed atfc17b97 including sequence state fixes. Local toolbar batch through6c34dc3 remains unpushed while check47600734917 is live. No new package dispatched. Mac unlocked and native acceptance resumed.
 
 - Fidelity gap identified in full-file entry: View all files currently opens the existing CommitTreeDialog; it does not yet reproduce the reference inline checkbox/list mode. Keep this explicitly incomplete. Existing dialog combines search, directory paging, file content, history and blame; inline reuse must preserve these read boundaries and selection/navigation state, not fabricate a list or mark the shortcut as parity.

@@ -164,3 +164,7 @@ Production SequenceProgressPanel mounted in a temporary Vite fixture: message an
 ### Repeated sequence source isolation
 
 Conflict row React keys now include sequence ID and ordinal, not only source/file IDs; full editor identity also includes sequence ID. Production component fixture advanced ordinal with identical source/file IDs: prior inline text was absent in the new step. This bypassed the normal guarded action deliberately to exercise identity isolation; it does not prove native skip/apply guards. Screenshot /tmp/floe-repeated-step-isolation.png; temporary fixture removed. TypeScript and five SequenceProgressPanel tests passed. Native same-source repetition remains TODO.
+
+### Consolidated frontend regression at fc17b97
+
+All 256 tests in 74 files passed after sequence message/reset and conflict identity fixes. TypeScript passed in the preceding code batch. Existing check47600734917 at e12f3ee has macOS complete success; Windows synthetic repository tests, clippy and audit passed, final native build still live. These CI results do not include unpushed local changes. No new native build/package dispatched.
