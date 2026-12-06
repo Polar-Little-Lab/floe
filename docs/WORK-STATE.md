@@ -13,8 +13,8 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - Previous Check desktop **47594197132 @729cba2** succeeded on both platforms; its watcher 98482 completed successfully.
 - Latest consolidated local validation: TypeScript and **245 tests / 70 files passed** after save-preservation changes. No local native build.
 - Prior check **47592532751 @36711e9** succeeded on both platforms.
-- New 850a96a macOS artifact downloaded to /tmp/floe-ci-850a96a and extracted to /Users/polar/Applications/FLOE Preview/CI-850a96a/FLOE Dev Test.app. SHA256 55271489726c3311cc85786e3fe598eb10f00090b3d529c1aa37eae1b161887d verified; codesign/stapler passed. Not launched yet.
-- Running app is still **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. Latest source protections are NOT installed acceptance.
+- New 850a96a macOS artifact downloaded to /tmp/floe-ci-850a96a and extracted to /Users/polar/Applications/FLOE Preview/CI-850a96a/FLOE Dev Test.app. SHA256 55271489726c3311cc85786e3fe598eb10f00090b3d529c1aa37eae1b161887d verified; codesign/stapler passed. Gatekeeper also accepted Notarized Developer ID. Launched normally as CUA guardedFloe; older latestFloe quit.
+- Earlier running app was **4dd419f**, from successful artifact-only package run **47544649663**; local signature/notarization/checksum verified. Latest source protections are NOT installed acceptance.
 
 ## Latest source batch
 - Shared Sequence conflict grouping; global dirty-resolution presence and foreground quit/navigation refusal.
@@ -27,11 +27,11 @@ Updated 2026-12-06. Full objective remains active; no product-parity/completion 
 - TODO native new package: dirty editor → Cmd+Q/tab change/tab close; save A while editing B; Continue keep/discard/native Cancel; preview refresh failure after save. Group migration still remounts the saved row; no full concurrent-save claim.
 
 ## Installed evidence / next acceptance
-- App: /Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app. CUA binding latestFloe, Mac unlocked at last observation. Always read fresh AX state.
+- App: /Users/polar/Applications/FLOE Preview/CI-4dd419f/FLOE Dev Test.app. Current CUA binding guardedFloe is CI-850a96a; older latestFloe quit. Mac unlocked at last observation. Always read fresh AX state.
 - Synthetic root: /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-ui-acceptance-20261206-v_aswrmj.
 - Verified: init/stage/commit; Worktree isolation/create/open/lock/remove/restore; merge resolution; rebase completion/abort and normal quit/restart/resume; saved tabs; Preferences tab navigation; Worktree picker/group order; Help Inspector toggle.
 - Latest native read-only check: feature/topic branch action → cherry-pick preview, correct target95a8ba52/HEADd9e5c18, one conflict; close returned focus. No replay write performed.
-- Prepared two-conflict fixture: /tmp/floe-multi-conflict-fixture.json records path/base/main/topic and two paths (space + Korean). git merge-tree confirmed exactly two content conflicts; working tree clean. Use new packaged app for B edit → save A → verify B retained → quit/tab/refresh refusal → save B → Continue. Preparation is not app acceptance.
+- Prepared two-conflict fixture: /tmp/floe-multi-conflict-fixture.json records path/base/main/topic and two paths (space + Korean). git merge-tree confirmed exactly two content conflicts; working tree clean. Opened this fixture in CI-850a96a (sole current tab). Removed fixture-only explicit core.autocrlf=false and commit.gpgsign=false because current conservative policy treats their presence as read-only; refreshed and writes enabled. App policy unchanged. Use new packaged app for B edit → save A → verify B retained → quit/tab/refresh refusal → save B → Continue. Preparation is not app acceptance.
 - Installed 4dd419f cherry-pick start/Abort: native Cancel retained unresolved draft; native OK archived it. HEAD d9e5c18, clean status and file content unchanged. See detailed evidence.
 - Open: broader replay writes, off-page/remote/tag routes, desktop crash cases, real authenticated provider writes, Windows installed acceptance. Other providers, SSH settings, embedded terminal, full LFS and advanced signing limits remain in FEATURE-COMPLETION.md.
 
