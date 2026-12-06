@@ -6,7 +6,7 @@ Current summary updated 2026-12-06; dated historical findings below retain their
 
 - Current priority is existing non-AI behavior → GitKraken-reference screens, shared components and guarded navigation, integrated directly into main.
 - Installed macOS CI artifact **09bf3f4** exercised synthetic-repository stage/commit, Init/first commit, linked-worktree create/open/isolated commit, lock/unlock, removal/restore and successful conflict-resolved merge. These results are scoped to those scenarios, not all failure boundaries.
-- Later preferences navigation, operation side panels, shared reference menus, Worktree tab groups and branch-picker routing have source/browser evidence; final installed acceptance is pending while the Mac is locked.
+- Later preferences navigation, operation side panels, shared reference menus, Worktree tab groups and branch-picker routing have source/browser evidence; scoped installed acceptance at 4dd419f now covers Worktree picker/grouping, Preferences tab navigation and conflict-resolved rebase; remaining paths retain their TODOs.
 - **e8e68f0** passed both-platform Check desktop and artifact-only packaging. **4dd419f** also passed both-platform checks and artifact-only packaging (macOS 622 native tests passed, Windows 569 passed; ignored tests remain excluded). See `WORK-STATE.md` for exact scope and installed paths.
 - This session creates test artifacts only. It does not replace a public release.
 
