@@ -72,6 +72,12 @@
       "file": "worktree-branch-picker.png",
       "kind": "synthetic-component-fixture",
       "scope": "Worktree open vs ordinary checkout callbacks, invalid entry disabled, manager entry; no native Git writes."
+    },
+    {
+      "file": "native-rebase-complete.png",
+      "kind": "installed-ci-app",
+      "sha": "4dd419f5b353ae27b8d3326498db6b714233367a",
+      "scope": "Branch menu rebase preview → conflict draft → incoming resolution → Continue; result 95a8ba52 has upstream parent 55e21302 and clean worktree. Does not establish abort/restart coverage."
     }
   ]
 }
