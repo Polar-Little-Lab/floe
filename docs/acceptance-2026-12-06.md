@@ -264,3 +264,10 @@ Rendered production inline CommitTreeDialog with whole-file mode at420px. Found 
 - Synthetic loader covers2105 root files plus2003 nested files, crossing2000-entry pages. A one-time failure on the nested second page occurs after prior256-entry batches were committed. Retry produced the exact expected ordered list, no duplicate/missing paths, and retained each entry's correct source page for subsequent native selection.
 -150 empty sibling directories verified the64-directory-read per-batch bound and eventual complete traversal.
 - TypeScript and269 tests/76 files passed including latest initial-open invalidation changes. These are client pagination tests; real native large-tree acceptance remains open.
+
+## Installed whole-tree fixture prepared
+- Reproducible offline generator: scripts/create-tree-acceptance-fixture.py. Creates a new temp repository, isolates Git global/system configuration, disables hooks/signing for synthetic commits, and never touches existing repositories.
+- Current manifest: /var/folders/1l/n9qbcf450y3gxq37689zqgnc0000gn/T/floe-tree-acceptance-tkod9hxr/manifest.json.
+- HEAD fac78f960e2923bc408e00d2649da8fce6c31e90; baseline fa0f20075f7eaaa2fa16656f725764aa753de4ea. Git reports clean and4104 leaves including one symlink. Root and Korean-named directory each exceed2000 entries; two versions of a Korean-path history file, added/removed files, and65-level depth sentinel included.
+- Acceptance TODO: finish More pagination; expect4103 listed leaves and explicit partial-depth warning (one leaf below depth limit excluded); link disabled/not followed; exact history contents and two commits; select baseline/HEAD and verify added/removed files; search/read/blame; close/reopen and repository switch without stale results.
+- Fixture generation and Git oracle counts succeeded. No installed application result claimed yet. Package47604268313 still building on both platforms.
