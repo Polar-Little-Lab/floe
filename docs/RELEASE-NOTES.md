@@ -1,6 +1,6 @@
-# FLOE — 첫 공개 배포 기능 안내
+# FLOE — 데스크톱 Git 클라이언트
 
-FLOE는 저장소 그래프, 변경 파일, 커밋, 원격 작업, 코드 리뷰를 한 앱에서 다루는 데스크톱 Git 클라이언트입니다. 이번 릴리즈는 현재 구현을 모은 **개발 프리뷰**입니다. 아래는 이전 버전 대비 변경 목록이 아니라 이 배포에 포함된 전체 기능 안내입니다. GitKraken의 모든 기능 또는 화면과 완전히 동일한 제품이라는 의미는 아닙니다. AI 기능은 포함하지 않습니다.
+FLOE는 저장소 그래프, 변경 파일, 커밋, 원격 작업, 코드 리뷰를 한 앱에서 다루는 데스크톱 Git 클라이언트입니다. macOS와 Windows용 **개발 프리뷰**이며, 아래에서 이 배포에 포함된 기능과 남은 작업을 확인할 수 있습니다. AI 기능은 포함하지 않습니다.
 
 ## 다운로드·설치
 
@@ -10,18 +10,16 @@ FLOE는 저장소 그래프, 변경 파일, 커밋, 원격 작업, 코드 리뷰
 - macOS 패키지는 Developer ID 서명, Apple 공증, 티켓 부착 및 배포 ZIP 재검사를 통과한 뒤 공개됩니다. Windows 설치 파일은 코드 서명이 없어 게시자 경고가 나올 수 있습니다.
 - 파일별 SHA256 체크섬과 `manifest-<platform>.json`에 실제 소스 커밋·빌드 정보가 포함됩니다. 앱의 개발 도구는 기본 닫힘이며 Help → Toggle Developer Tools로 열 수 있습니다.
 
-## 이번 배포에 추가한 세 기능
-
-### 앱 내장 터미널
+## 앱 내장 터미널
 
 - 저장소 툴바의 Terminal 또는 명령 팔레트의 Open terminal here에서 앱 안에 셸을 엽니다.
 - macOS PTY / Windows ConPTY 기반으로 입력, Ctrl-C, 방향키, ANSI 출력, 대화형 프로그램, 창 크기 변경과 스크롤백을 처리합니다.
 - 시작한 저장소에 세션을 고정하며 다른 탭으로 이동해도 실행 폴더가 몰래 바뀌지 않습니다.
-- Clear, Refresh repository, Close session을 제공합니다. Close session과 앱 종료 시 셸을 종료합니다.
+- Clear, Refresh repository, Close session을 제공합니다. Close session과 앱 종료 시 셸 종료를 요청합니다. 종료 실패 시 세션을 유지하고 재시도할 수 있습니다.
 - macOS는 로그인 셸, Windows는 시스템 명령 처리기를 사용합니다. 셸에서 실행하는 프로그램은 해당 컴퓨터에 설치되어 있어야 합니다.
 - 현재 한 개의 표시 세션을 제공하며 재시작 후 세션 복원은 없습니다. 터미널 명령은 사용자의 일반 셸 작업으로, FLOE의 Git 복구 저널을 거치지 않습니다.
 
-### GitLab.com 연동
+## GitLab.com 연동
 
 - Settings → Integrations → GitLab에서 `group/project` 또는 `group/subgroup/project`를 입력해 연결합니다. Launchpad의 GitLab 서비스 항목에서도 연결 화면에 접근합니다.
 - 공개 프로젝트 읽기와 macOS 네이티브 자격 증명 창을 이용한 인증 프로젝트 접근을 제공합니다. 토큰은 웹 UI에 입력하거나 표시하지 않습니다.
@@ -31,7 +29,7 @@ FLOE는 저장소 그래프, 변경 파일, 커밋, 원격 작업, 코드 리뷰
 - 이번 범위는 **GitLab.com**입니다. Self-Managed, OAuth 계정 탐색, reviewer/label 편집, inline diff 댓글 생성 및 resolve/unresolve 쓰기까지 제공하는 것은 아닙니다.
 - 기존 네이티브 인증 입력이 macOS 전용이므로 **Windows GitLab은 공개 프로젝트 익명 읽기만 제공**합니다. Windows 인증 쓰기를 구현 완료로 표시하지 않습니다.
 
-### GitHub PR 리뷰 스레드 해결 상태
+## GitHub PR 리뷰 스레드 해결 상태
 
 - PR의 Code comments에서 **Load thread status / Refresh thread status**로 GitHub GraphQL의 실제 상태를 읽습니다.
 - Resolved / Unresolved, 해결한 사용자, Outdated를 표시하고 추가 페이지를 불러올 수 있습니다.
@@ -110,10 +108,43 @@ FLOE는 저장소 그래프, 변경 파일, 커밋, 원격 작업, 코드 리뷰
 - GPG 실행 파일·키 지문 설정, 명시적 commit/amend/tag·merge 서명, 서명 존재와 실제 검증 결과 구분, 취소 경로.
 - OpenPGP 지원 정책 범위이며 SSH/X.509, rebase/replay 자동 서명, 다중 프로필, Auto-Fetch는 포함하지 않습니다.
 
-## 사용 전 알아둘 현재 제한
+## 화면·탐색 동작
 
-- GitKraken 전체 기능·화면 일치가 완료된 릴리즈가 아닙니다.
-- include/includeIf/extensions, hooks, 줄바꿈·임의 filter·symlink 등 일부 Git 설정/파일 구조에서 쓰기가 제한됩니다. 지원되지 않는 저장소를 강제로 쓰게 하지 않습니다.
-- CI 빌드·서명·공증 통과와 실제 계정/설치 앱의 모든 동작 검증은 다릅니다. 신규 터미널·GitLab·스레드 상태의 실환경 검증과 모든 데이터 쓰기의 디스크 부족/강제 종료 검증은 아직 완료되지 않았습니다.
-- 먼저 테스트 저장소에서 사용해 주세요. 원격 변경 결과가 불확실하다고 표시되면 서버 상태를 확인하고 새로고침한 후 판단합니다.
-- 자세한 수동 확인 항목은 동봉 `TESTING-<platform>.md`와 저장소 `docs/SCOPED-IMPLEMENTATION-TODO.md`에 있습니다.
+- X / Escape / macOS Cmd+W는 현재 열린 대화상자·상세 화면·탭의 계층에 따라 닫습니다. 진행 중인 작업과 저장하지 않은 입력은 닫기 보호를 적용합니다.
+- 저장소 탭을 닫으면 남은 탭으로 키보드 포커스를 이동합니다. 설정 검색 결과, 브랜치 검색, 저장된 View 편집과 Markdown 서식 입력의 포커스를 관리합니다.
+- 설정·Launchpad를 열 때 터미널을 숨기고 입력을 차단하며, 복귀하면 기존 세션을 표시합니다.
+- 밝은 테마의 입력란, 활성/비활성 버튼 색상, 통합 설정의 여백, 비어 있는 변경 파일 목록의 높이를 정리했습니다.
+- 구현되지 않은 Upgrade·AI·Cloud Patch·Team 서비스 등의 진입점은 표시하지 않습니다.
+
+## 남은 구현 작업
+
+| 영역 | 현재 남은 작업·지원 제한 |
+| --- | --- |
+| 원격 Git | SSH 인증·설정 및 SSH 원격 작업, 자동 Fetch. 현재 원격 작업은 HTTPS 중심입니다. |
+| Interactive rebase | reword/squash/fixup 등을 조합하는 전체 편집기. 현재 기본 rebase 및 충돌 처리 경로를 제공합니다. 일부 merge topology는 평탄화됩니다. |
+| Gitflow | Finish 전체의 원자적 실행과 앱 재시작을 넘는 통합 진행 저널. 부분 진행 결과는 개별 확인이 필요합니다. |
+| Worktree | Linked worktree의 checkout/stash/merge/rebase/replay 및 LFS·특수 설정 조합의 지원 확대. 등록 복원과 checkout 복원은 각각의 archive 조건을 충족해야 합니다. |
+| Submodule | init/update, 중첩 저장소 편집. 현재 상태 조회·로컬 저장소 열기를 제공합니다. |
+| LFS | 일반 push 시 자동 객체 업로드·lock 검사, 전체 attributes/filter/hooks 호환, hunk/행 staging, linked worktree LFS 쓰기, 저장소 전체 cache prune. 현재-index 전송과 checkout은 전체 Git history 동기화가 아닙니다. |
+| 서명 | SSH/X.509 서명, rebase/replay 자동 서명. 현재 지원되는 OpenPGP 작업과 실제 검증 경로를 제공합니다. |
+| GitLab | Windows 인증·쓰기, Self-Managed, OAuth 및 계정/프로젝트 탐색, reviewer/label 편집, inline diff 댓글 생성, resolve/unresolve 변경. 현재 GitLab.com 프로젝트 경로를 직접 입력합니다. |
+| GitHub | Enterprise 연결, 리뷰 스레드 resolve/unresolve 변경. 현재 스레드 해결 상태는 읽기 전용입니다. |
+| 기타 서비스 | Bitbucket·Azure·Jira·Trello, Team 계정과 공유 Workspace, Cloud Patches. |
+| 설정·외부 도구 | 다중 프로필과 외부 diff/merge 도구 실행. 현재 VS Code·시스템 터미널 열기를 제공합니다. |
+| 터미널 | 다중 동시 표시 세션과 앱 재시작 후 세션 복원. 일반 셸 명령은 FLOE 복구 저널에 기록되지 않습니다. |
+| 패키지 | Intel Mac·Windows ARM 패키지, Windows 코드 서명. 현재 macOS arm64와 Windows x64를 배포합니다. |
+| 화면 | 사이드바 hover 아이콘, 설정·Launchpad의 세부 배치 및 작은 창/긴 문구에서의 레이아웃을 추가 조정해야 합니다. |
+
+## 아직 실제 환경 확인이 남은 항목
+
+다음은 구현된 경로 중 추가 검증이 필요한 항목입니다. 미구현 기능과 구분해 기재합니다.
+
+- **GitHub/GitLab 실제 계정:** private 저장소, 권한 부족·읽기 전용 토큰, API 제한, pagination, 삭제된 댓글, 변경된 PR/MR head, 리뷰·승인·merge의 정상/실패/취소 흐름. GitLab 수정 전 시각 확인은 원자적 서버 조건부 갱신을 보장하지 않습니다.
+- **쓰기 결과가 불확실한 경우:** 원격 상태를 읽어 확인한 후 재시도 여부를 판단해야 합니다. 자동 재전송하지 않습니다. GitLab 잘못된 응답에 대한 목록·입력 보존은 로컬 fixture로 확인했으며 실제 서버 응답 변형의 추가 확인이 남았습니다.
+- **터미널:** Windows ConPTY, OS IME·붙여넣기, 장시간/대량 출력, 실제 자식 프로세스 전체 종료, 종료 중 오류와 앱 재시작. macOS의 종료 실패 재시도·막힌 입력 상황은 제한된 테스트로 확인했습니다.
+- **Worktree·Gitflow·서명·LFS:** 실제 저장소/원격/GPG 키를 사용한 정상 작업, stale 상태, 사용자 취소와 중단 후 복구. 구체적인 조합별 조건은 저장소의 영역별 TODO 문서에 남아 있습니다.
+- **파일 쓰기 장애:** 모든 쓰기 경로에 대한 디스크 부족, 권한 오류, 강제 종료, 전원 손실, Windows 디렉터리 동기화 및 동시 외부 변경. 일부 합성 저장소 검증을 모든 경로의 보장으로 확대하지 않습니다.
+- **화면 상호작용:** graph 키보드 이동, Preview에서 Go to Line 전환, terminal 반복 활성화, 중첩 commit files 복귀 및 Windows의 탭/대화상자 포커스. macOS 탭 X → 남은 탭 포커스는 설치된 로컬 빌드에서 확인했습니다.
+- **배포 앱:** CI의 컴파일·테스트·패키지·macOS 공증 검사는 공개 조건입니다. 모든 실제 계정과 OS 설치 환경의 수동 동작 검증을 대신하지 않습니다.
+
+include/includeIf/extensions, hooks, 줄바꿈·임의 filter·symlink 등 지원 정책 밖의 Git 설정/파일 구조에서는 쓰기를 제한할 수 있습니다. 상세 수동 확인 항목은 함께 배포하는 `TESTING-<platform>.md` 및 저장소의 `docs/SCOPED-IMPLEMENTATION-TODO.md`, `WORKTREE-TODO.md`, `LFS-TODO.md`, `SIGNING-TODO.md`, `GITFLOW-TODO.md`를 참고하세요.

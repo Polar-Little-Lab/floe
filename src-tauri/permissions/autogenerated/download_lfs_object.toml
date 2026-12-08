@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-download-lfs-object"
+description = "Enables the download_lfs_object command without any pre-configured scope."
+commands.allow = ["download_lfs_object"]
+
+[[permission]]
+identifier = "deny-download-lfs-object"
+description = "Denies the download_lfs_object command without any pre-configured scope."
+commands.deny = ["download_lfs_object"]

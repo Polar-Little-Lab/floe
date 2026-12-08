@@ -1,3 +1,4 @@
+import {WipControls} from './ui/WipControls';
 import {TaskGroup} from './ui/TaskGroup';
 import {useReportTaskCount} from './ui/LaunchpadCounts';
 import {useInitialVisibleRead} from './useInitialVisibleRead';
@@ -18,8 +19,7 @@ export function WorkspaceWips({countScope,group,query,filtered,disabled,onSelect
  const entries=(listing?.entries??[]).filter(e=>(showClean||e.state!=='clean'||!!e.warning)&&terms.every(t=>[e.repository,e.localPath,e.branch].filter(Boolean).join(' ').toLowerCase().includes(t)));
  useReportTaskCount(countScope,'wips',listing?{value:filtered?0:entries.filter(entry=>entry.state==='changes').length,partial:listing.entries.some(entry=>entry.state!=='clean'&&entry.state!=='changes'),stale:!!error||busy}:undefined);
  return <TaskGroup id={`workspace:${group.id}:wips`} title="WIPs · Local changes" count={filtered?0:entries.filter(entry=>entry.state==='changes').length} warning={!!error||listing?.entries.some(entry=>entry.state==='error')}>
-  <label><input type="checkbox" checked={showClean} onChange={event=>setShowClean(event.target.checked)}/>Show clean repositories</label>
-  <button disabled={disabled||busy} onClick={()=>void refresh()}>Refresh WIPs</button>
+  <WipControls showClean={showClean} onShowClean={setShowClean} disabled={disabled||busy} onRefresh={()=>void refresh()}/>
   {busy&&<p role="status">Reading open repositories…</p>}
   {error&&<p role="alert">{error}{listing?' · Previous results retained; refresh required.':''}</p>}
   {!listing&&!busy&&<p>Only linked, already-open repositories can be checked. Use Refresh WIPs to retry a failed read.</p>}

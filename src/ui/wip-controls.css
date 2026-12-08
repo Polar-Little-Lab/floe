@@ -1,0 +1,11 @@
+/* Compact, theme-aware Launchpad controls; retain native checkbox semantics. */
+.wip-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:8px 12px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.wip-controls>input{min-width:160px;max-width:280px;padding:5px 8px;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:3px}
+.wip-controls .wip-clean-toggle{display:inline-flex;align-items:center;gap:7px;position:relative;cursor:pointer;font-size:12px;line-height:20px}
+.wip-clean-toggle>input{position:absolute;width:14px;height:14px;margin:0;opacity:0}
+.wip-checkbox-mark{display:flex;align-items:center;justify-content:center;flex:0 0 14px;width:14px;height:14px;box-sizing:border-box;border:1px solid var(--muted);border-radius:2px;background:var(--input);color:var(--text)}
+.wip-clean-toggle>input:checked+.wip-checkbox-mark{border-color:var(--green);color:var(--green)}
+.wip-clean-toggle>input:focus-visible+.wip-checkbox-mark{outline:2px solid var(--text-accent,#93a9ec);outline-offset:3px}
+.wip-controls .wip-refresh{margin-left:auto;padding:4px 9px;font-size:12px;line-height:20px;border:1px solid var(--line);border-radius:3px;color:var(--text);background:transparent}
+.wip-controls .wip-refresh:hover:not(:disabled){background:var(--selected)}
+.wip-controls .wip-refresh:disabled{opacity:.45}

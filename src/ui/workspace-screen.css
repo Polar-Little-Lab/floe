@@ -76,7 +76,7 @@
 
 .launchpad-screen .provider-feed-header form{flex-wrap:wrap}.provider-feed-header select{max-width:min(340px,100%);border-radius:18px}.provider-feed-header input{max-width:100%}
 
-.workspace-editor-backdrop{z-index:80}.workspace-editor-dialog{width:min(600px,94vw);max-height:90vh;overflow:auto}.workspace-editor-dialog .modal-header{border-bottom:1px solid var(--line);margin-bottom:18px}.workspace-editor-dialog form>label{display:block;margin:18px 0 8px}.workspace-editor-dialog form>label>.wide-input{display:block;width:100%;margin-top:7px}.workspace-editor-dialog footer{margin-top:24px;display:flex;gap:10px}.workspace-editor-dialog select{max-width:100%}
+.workspace-editor-backdrop{z-index:100}.workspace-editor-dialog{width:min(600px,94vw);max-height:90vh;overflow:auto}.workspace-editor-dialog .modal-header{border-bottom:1px solid var(--line);margin-bottom:18px}.workspace-editor-dialog form>label{display:block;margin:18px 0 8px}.workspace-editor-dialog form>label>.wide-input{display:block;width:100%;margin-top:7px}.workspace-editor-dialog footer{margin-top:24px;display:flex;gap:10px}.workspace-editor-dialog select{max-width:100%}
 
 .workspace-color-swatch{display:inline-block;width:14px;height:14px;border:1px solid var(--line);border-radius:3px;margin:0 8px;vertical-align:middle}.workspace-selected-summary{margin:12px 0;color:var(--muted)}.workspace-selected-summary p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 22px}.workspace-editor-dialog label>select{margin-left:12px}
 
@@ -193,11 +193,11 @@
 .preferences-screen .integrations-preferences{grid-template-columns:240px minmax(0,1fr);gap:0;min-height:100%}
 .preferences-screen .integrations-preferences>nav{align-self:stretch;background:var(--toolbar);border-right:1px solid var(--line);padding-top:0}
 .preferences-screen .integrations-preferences>.screen-navigation.vertical>button{padding:12px 16px;gap:10px;font-size:14px;min-height:46px}
-.preferences-screen .integrations-preferences>section{padding:22px 32px 40px}
+.preferences-screen .integrations-preferences>.integration-provider-content{padding:22px 32px 40px}
 .preferences-screen .integrations-preferences .settings-field{grid-template-columns:140px minmax(160px,1fr);gap:20px;font-size:14px}
 .provider-service-icon{width:18px;height:18px;object-fit:contain;flex-shrink:0;filter:grayscale(1);display:inline-flex;align-items:center;justify-content:center}
 .preferences-screen .integrations-preferences .settings-field-control p{font-size:13px}
-@media(max-width:1100px){.preferences-screen .integrations-preferences{grid-template-columns:190px minmax(0,1fr)}.preferences-screen .integrations-preferences>section{padding:24px}.preferences-screen .integrations-preferences .settings-field{grid-template-columns:110px minmax(140px,1fr);gap:14px}}
+@media(max-width:1100px){.preferences-screen .integrations-preferences{grid-template-columns:190px minmax(0,1fr)}.preferences-screen .integrations-preferences>.integration-provider-content{padding:24px}.preferences-screen .integrations-preferences .settings-field{grid-template-columns:110px minmax(140px,1fr);gap:14px}}
 
 /* External Tools groups: live/016-preferences-external-tools.jpg. */
 .preferences-screen .external-tools-preferences>.settings-section{margin:22px 0 36px}
@@ -283,3 +283,12 @@
 .preferences-screen .activity-events article>header{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px}
 .preferences-screen .activity-events article>p{font-size:12px;line-height:1.6;overflow-wrap:anywhere;margin:8px 0}
 .preferences-screen .activity-events time{color:var(--muted);font-size:11px}
+
+/* Modal workspace surfaces must sit above ordinary workspaces and conflict editors. */
+.workspace-screen[aria-modal="true"],.workspace-screen.provider-item-screen[aria-modal="true"]{z-index:100}
+
+/* Provider pages share the same content inset and allow long descriptions to wrap. */
+.integration-provider-content{min-width:0;overflow-wrap:anywhere}
+.integration-provider-content .settings-field-control{min-width:0}
+.integration-provider-content .settings-field-control>button{margin:4px 6px 4px 0;max-width:100%;white-space:normal}
+.integration-provider-content .settings-field-control>.filter-select{max-width:100%}

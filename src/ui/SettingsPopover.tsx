@@ -15,7 +15,7 @@ export function SettingsPopover({label,icon,disabled=false,children}:{label:stri
   document.addEventListener('pointerdown',outside);
   return()=>document.removeEventListener('pointerdown',outside);
  },[open]);
- return <div ref={root} className="settings-popover" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}} onKeyDown={event=>{
+ return <div ref={root} className="settings-popover" data-local-escape={open?true:undefined} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}} onKeyDown={event=>{if(event.nativeEvent.isComposing)return;
   if(open&&event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true);}
  }}>
   <button ref={trigger} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?id:undefined} onClick={()=>setOpen(value=>!value)}>{icon}{label}</button>

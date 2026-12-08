@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acknowledge-lfs-lock-write"
+description = "Enables the acknowledge_lfs_lock_write command without any pre-configured scope."
+commands.allow = ["acknowledge_lfs_lock_write"]
+
+[[permission]]
+identifier = "deny-acknowledge-lfs-lock-write"
+description = "Denies the acknowledge_lfs_lock_write command without any pre-configured scope."
+commands.deny = ["acknowledge_lfs_lock_write"]

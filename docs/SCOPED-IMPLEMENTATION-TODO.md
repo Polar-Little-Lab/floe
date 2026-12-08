@@ -28,3 +28,13 @@ Scope requested 2026-12-06: only these three features, then main push and CI rel
 - https://docs.gitlab.com/api/discussions/
 - https://docs.rs/portable-pty/0.9.0/portable_pty/
 - https://github.com/xtermjs/xterm.js
+
+## 2026-12-08 terminal close responsiveness
+Input writes now release the global session-registry mutex before locking the per-session writer. Native targeted test `embedded_terminal::tests::blocked_input_does_not_block_session_close` passed on macOS: a deliberately blocked writer leaves registry access available and close reaches the test child before input is released. No shell/startup file runs in that test. Windows runtime and real child-process-tree cleanup remain unverified.
+
+Native close now retains the session and reports TERMINAL_CLOSE_FAILED if child status/termination fails. Injected first-kill failure followed by successful retry passed on macOS alongside blocked-input close (2 tests). Process-tree termination and Windows runtime remain TODO.
+
+### Dec 8 navigation follow-up
+- [x] Preferences search: select result, close search area, focus mounted destination; cancel deferred focus when leaving. Browser Enter → Editor font size checked without saving settings.
+- [x] Native branch-filter readiness: direct shortcut and dirty preferences → Discard both accept typing in build 6.
+- [x] Native Preferences-search destination focus (build 7) and surviving-tab X close focus (index-DQwr4124.js, Dec 8).

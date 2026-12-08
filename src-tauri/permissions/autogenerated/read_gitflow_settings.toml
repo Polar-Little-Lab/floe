@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-gitflow-settings"
+description = "Enables the read_gitflow_settings command without any pre-configured scope."
+commands.allow = ["read_gitflow_settings"]
+
+[[permission]]
+identifier = "deny-read-gitflow-settings"
+description = "Denies the read_gitflow_settings command without any pre-configured scope."
+commands.deny = ["read_gitflow_settings"]

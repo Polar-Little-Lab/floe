@@ -4,3 +4,7 @@
 
 .changes-body>.file-group.is-collapsed{height:auto;flex:0 0 auto;min-height:min-content}
 .file-folder-entry>.folder-stage{opacity:0}.file-folder-entry:hover>.folder-stage,.file-folder-entry:focus-within>.folder-stage{opacity:1}
+
+/* Empty groups retain their heading without reserving a blank file viewport. */
+.changes-body>.file-group.is-empty{height:auto;flex:0 0 auto}
+.changes-body>.file-group.is-empty>.file-group-list{min-height:0;contain:none;flex:0 0 auto}

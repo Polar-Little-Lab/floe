@@ -6,16 +6,12 @@ import type {Snapshot} from './types';
 
 afterEach(() => vi.unstubAllGlobals());
 
-test('all retained AI and Agents controls are disabled and explain the exclusion', () => {
+test('unimplemented AI and Agents controls are absent', () => {
   vi.stubGlobal('localStorage', { getItem: () => null });
   const html = renderToStaticMarkup(<App/>);
   const buttons = html.match(/<button\b[\s\S]*?<\/button>/g) ?? [];
   const aiControls = buttons.filter(button => /class="ai-button\b|>Agents<\/button>/.test(button));
-  expect(aiControls).toHaveLength(4);
-  for (const button of aiControls) {
-    expect(button).toContain('disabled=""');
-    expect(button).toContain('AI 기능은 구현 대상에서 제외되었습니다.');
-  }
+  expect(aiControls).toHaveLength(0);
 });
 
 test('reference fixture tags resolve to the graph commit carrying the same label', () => {

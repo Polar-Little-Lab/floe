@@ -66,6 +66,22 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             0,
         )?;
     }
+    // Keep native window controls but reserve Cmd/Ctrl+W for the active tab.
+    let close_window_text = P::close_window(app, None)?.text()?;
+    for entry in menu.items()? {
+        if let MenuItemKind::Submenu(submenu) = entry {
+            if submenu.text()? == "Window" {
+                for (index, child) in submenu.items()?.iter().enumerate().rev() {
+                    if let MenuItemKind::Predefined(item) = child {
+                        if item.text()? == close_window_text {
+                            submenu.remove_at(index)?;
+                        }
+                    }
+                }
+                submenu.append(&item(app, "close-window", "Close Window", Some("CmdOrCtrl+Shift+W"))?)?;
+            }
+        }
+    }
     // Replace only the default File submenu, preserving standard text-edit commands.
     let mut position = 0;
     for (index, entry) in menu.items()?.iter().enumerate() {
@@ -84,8 +100,8 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         true,
         &[
             &item(app, "new-tab", "New Tab", Some("CmdOrCtrl+T"))?,
-            // Cmd+W remains the standard Window > Close shortcut; closing a tab is separate.
-            &item(app, "close-tab", "Close Tab", None)?,
+            // Close the active surface/tab; window shutdown has a distinct shortcut.
+            &item(app, "close-tab", "Close Tab", Some("CmdOrCtrl+W"))?,
             &P::separator(app)?,
             &item(app, "clone", "Clone Repo…", None)?,
             &item(app, "init", "Init Repo…", None)?,
@@ -93,7 +109,7 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             &item(app, "repositories", "Open Repo Management", None)?,
             &P::separator(app)?,
             &item(app, "editor", "Open Repo in External Editor", None)?,
-            &item(app, "terminal", "Open External Terminal", None)?,
+            &item(app, "terminal", "Open Terminal", None)?,
             &item(app, "reveal", "Open in File Manager", None)?,
             #[cfg(not(target_os = "macos"))]
             &P::separator(app)?,

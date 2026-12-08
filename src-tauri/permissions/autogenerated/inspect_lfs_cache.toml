@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-inspect-lfs-cache"
+description = "Enables the inspect_lfs_cache command without any pre-configured scope."
+commands.allow = ["inspect_lfs_cache"]
+
+[[permission]]
+identifier = "deny-inspect-lfs-cache"
+description = "Denies the inspect_lfs_cache command without any pre-configured scope."
+commands.deny = ["inspect_lfs_cache"]

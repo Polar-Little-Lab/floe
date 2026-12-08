@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-lfs-index"
+description = "Enables the read_lfs_index command without any pre-configured scope."
+commands.allow = ["read_lfs_index"]
+
+[[permission]]
+identifier = "deny-read-lfs-index"
+description = "Denies the read_lfs_index command without any pre-configured scope."
+commands.deny = ["read_lfs_index"]

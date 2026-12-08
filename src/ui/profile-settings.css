@@ -9,7 +9,7 @@
 .profile-settings-table .current-profile td:first-child{border-left:1px solid #5a87c8}.profile-settings-table .current-profile td:last-child{border-right:1px solid #5a87c8}
 .profile-settings-table td:first-child>.pixel-avatar{width:24px;height:24px;vertical-align:middle;margin-right:8px}
 .profile-edit-shortcut{margin-top:12px;padding:5px 12px;border:1px solid var(--line);border-radius:3px;font-size:12px}
-.modal-backdrop.profile-editor-backdrop{z-index:70}
+.modal-backdrop.profile-editor-backdrop{z-index:100}
 .modal.profile-editor{width:min(580px,90vw);padding:0;background:var(--toolbar)}
 .profile-editor>.modal-header{padding:12px 16px;border-bottom:1px solid var(--line);margin:0 0 20px}.profile-editor>.modal-header>h2{font-size:16px}
 .profile-editor>label{display:block;margin:16px 18px;font-size:13px}

@@ -3,6 +3,8 @@ import {referenceMatcher} from './referenceFilter';
 export function ShortcutHelp(){
  const [query,setQuery]=useState('');const mac=typeof navigator!=='undefined'&&navigator.platform.includes('Mac');const mod=mac?'⌘':'Ctrl';const alt=mac?'Option':'Alt';
  const shortcuts=[
+  {action:'Close active dialog, view or tab',keys:`${mod} W`,scope:'Desktop File menu; unsaved drafts are confirmed'},
+  {action:'Close window',keys:`${mod} Shift W`,scope:'Desktop Window menu; normal shutdown guard applies'},
   {action:'New repository tab',keys:`${mod} T`,scope:'Main window; idle and no modal open'},
   {action:'Open repository',keys:`${mod} O`,scope:'Desktop File menu; idle and no blocking dialog'},
   {action:'Preferences',keys:`${mod} ,`,scope:'Desktop menu; preserves unsaved settings drafts'},

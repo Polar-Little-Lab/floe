@@ -1,7 +1,7 @@
 # FLOE development
 
 ## Priorities
-- Current user focus (2026-12-02): connect already implemented functionality to GitKraken-based screens/menus. Defer new backend feature expansion; prioritize Settings, Launchpad and repository navigation.
+- Current scope and evidence live in docs/WORK-STATE.md. Prioritize the latest explicit user request; do not resume older feature expansion automatically.
 - User workflow: implement feature batches directly on main without opening PRs. Defer test execution until the implementation batch is complete; keep outstanding validation in TODO documents. Do not trigger repeated builds for small edits.
 - Match observed GitKraken screen composition, navigation and entry points, including Settings and Launchpad. Reuse shared components and existing button styling. AI features are excluded.
 - Inspect a relevant original capture before changing a screen; do not claim visual fidelity without comparison. Keep reference provenance.
@@ -23,10 +23,18 @@ Analysis engines are developer-only tools. Never add REA, Ghidra, their MCP serv
 
 ## Start cheaply
 - Work from this repository root, not the user's home. Start with `git status --short` and `docs/WORK-STATE.md`; verify only the live facts relevant to the task.
+- Use docs/CODE-MAP.md to choose feature entry points. Do not read all mapped files.
 - Use targeted `rg` and bounded file reads. Do not reread the full chat, every TODO, all skills, or historical reports on every turn.
 - Keep this file for stable instructions. Replace the compact current checkpoint in `docs/WORK-STATE.md` after meaningful batches; do not append a running transcript there.
 - Finish a complete feature/screen flow before a consolidated check. Do not turn every button, assertion or documentation edit into a separate build/report cycle. Preserve required checks; defer and label unexecuted checks honestly.
 - Poll an existing CI run by ID; do not launch another while it is live merely because observation is slow. Cite the tested SHA when reporting results.
+
+- Do not expose unimplemented features as disabled placeholder controls. Only show connected features; retain disabled states for real operations awaiting prerequisites. Do not copy GitKraken commercial/AI/provider entries without implementation.
+
+## Shared UI ownership
+- Repository sidebar headers use src/ui/ReferenceGroupHeading.tsx; rows/trees use ReferenceRow/ReferenceTree/ReferenceFolder. Keep operation callbacks in feature owners. Do not duplicate inline heading markup in App.tsx.
+- Component extraction alone does not prove visual fidelity. Check the actual expanded/collapsed/hover/focus state against a named original capture. Never infer that blank space is a bug from a crop alone.
+- Avoid repeated build/test/report cycles. For a scoped refactor, run a single relevant static check; record runtime checks as pending unless executed. Explicit build requests do not authorize repeated builds in later turns.
 
 ## Source map and commands
 - UI: `src/App.tsx`, `src/PreferencesScreen.tsx`, `src/Launchpad*.tsx`; share presentation components, keep Git/provider operations in feature logic.

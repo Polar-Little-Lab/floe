@@ -61,8 +61,14 @@ export function installModalFocus(root:HTMLElement,canDismiss:()=>boolean=()=>tr
     }else {while(stack.length)restore=stack.pop()!.returnTo;}
     active=next;mask(active);
     const restorable=restore&&restore.matches(CONTROLS)&&available(restore);
-    if(restore&&restorable&&(!active||active.contains(restore)))restore.focus({preventScroll:true});
-    if(!active&&!restorable)modalTabStops(root)[0]?.focus({preventScroll:true});
+    // A destination may autofocus during the same commit that removes a modal.
+    // Preserve that deliberate focus; restore the invoker only if focus was lost.
+    const current=doc.activeElement;
+    const destinationFocused=current instanceof HTMLElement&&current!==doc.body&&available(current)&&(!active||active.contains(current));
+    if(!destinationFocused){
+     if(restore&&restorable&&(!active||active.contains(restore)))restore.focus({preventScroll:true});
+     if(!active&&!restorable)modalTabStops(root)[0]?.focus({preventScroll:true});
+    }
    }else mask(active);
    if(active&&!canDismiss()&&!busyRestore&&lastFocus&&active.contains(lastFocus)&&visible(lastFocus)&&lastFocus.matches(':disabled')){
     busyRestore={modal:active,control:lastFocus};
@@ -97,12 +103,23 @@ export function installModalFocus(root:HTMLElement,canDismiss:()=>boolean=()=>tr
    event.preventDefault();event.stopImmediatePropagation();
    const controls=modalTabStops(active),index=controls.indexOf(doc.activeElement as HTMLElement);
    if(!controls.length){focusInside(active);return;}
-   const next=index<0?(event.shiftKey?controls.length-1:0):(index+(event.shiftKey?-1:1)+controls.length)%controls.length;
+   let next=(index+(event.shiftKey?-1:1)+controls.length)%controls.length;
+   if(index<0){
+    // Programmatically focused listboxes/headings are not tab stops. Continue
+    // beside their DOM position instead of jumping to the start of the dialog.
+    const focused=doc.activeElement;
+    const adjacent=focused?(event.shiftKey
+     ?controls.reduce((found,control,index)=>(focused.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_PRECEDING)?index:found,-1)
+     :controls.findIndex(control=>!!(focused.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_FOLLOWING))):-1;
+    next=adjacent<0?(event.shiftKey?controls.length-1:0):adjacent;
+   }
    controls[next].focus();
   }else if(event.key==='Escape'){
    // Nested context menus own their back/close stack; keep the shared focus trap.
    const escapeTarget=event.target instanceof Element?event.target:null;
    if(canDismiss()&&escapeTarget?.closest('[data-modal-escape-owner]')===active)return;
+   // Expanded controls handle Escape before their containing dialog closes.
+   if(escapeTarget?.closest('[data-local-escape]'))return;
    event.preventDefault();event.stopImmediatePropagation();
    // Secondary menus belong to the active dialog; Escape closes the menu first.
    const target=event.target instanceof Element?event.target:null;
@@ -122,4 +139,23 @@ export function installModalFocus(root:HTMLElement,canDismiss:()=>boolean=()=>tr
  observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden','style','class','tabindex','open','aria-disabled','role','aria-modal']});
  reconcile();
  return()=>{disposed=true;observer.disconnect();doc.removeEventListener('focusin',focus,true);doc.removeEventListener('keydown',key,true);doc.removeEventListener('pointerdown',pointer,true);mask(null);for(const modal of addedTabIndex)if(modal.getAttribute('tabindex')==='-1')modal.removeAttribute('tabindex');};
+}
+
+/** Native Close Tab must dismiss the top dialog before any underlying workspace. */
+export function closeActiveModal(root:HTMLElement):boolean {
+ const modal=Array.from(root.querySelectorAll<HTMLElement>(MODAL)).filter(element=>visible(element)&&!element.closest('[inert]')).at(-1);
+ if(!modal)return false;
+ Array.from(modal.querySelectorAll<HTMLElement>('[data-modal-close]')).find(available)?.click();
+ return true;
+}
+
+/** Docked detail screens also own Close Tab, even though they are not modal. */
+export function closeActiveWorkspace(root:HTMLElement):boolean {
+ const workspace=Array.from(root.querySelectorAll<HTMLElement>('.workspace-screen')).filter(element=>visible(element)&&!element.closest('[inert]')).at(-1);
+ if(!workspace)return false;
+ const close=workspace.querySelector<HTMLElement>('[data-modal-close]');
+ if(!close)return false;
+ // Consume Close Tab while busy instead of closing the parent repository.
+ if(available(close))close.click();
+ return true;
 }

@@ -160,12 +160,27 @@ jobs:
         if: always() && runner.os == 'macOS'
         run: bash scripts/cleanup-apple-signing.sh
   publish:
+    timeout-minutes: 60
     if: github.ref == 'refs/heads/main' && inputs.publish
     needs: [release, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
+      - name: Require successful desktop checks for this source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for attempt in $(seq 1 110); do
+            run=$(gh run list --workflow check.yml --commit "$GITHUB_SHA" --event push --limit 1 --json status,conclusion --jq '.[0] | [.status, .conclusion] | @tsv')
+            if [[ "$run" == $'completed\tsuccess' ]]; then exit 0; fi
+            if [[ "$run" == completed* ]]; then echo "Desktop checks failed: $run"; exit 1; fi
+            sleep 30
+          done
+          echo "Desktop checks did not finish successfully in time"
+          exit 1
       - name: Publish completed preview
         env:
           GH_TOKEN: ${{ github.token }}

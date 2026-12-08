@@ -2059,6 +2059,10 @@ fn main() {
             }
             if event.id().as_ref() == "branchdesk.quit" {
                 app.exit(0);
+            } else if event.id().as_ref() == "floe.menu.close-window" {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.close();
+                }
             } else if let Some(action) = desktop_menu::action(event.id().as_ref()) {
                 let _ = app.emit_to("main", "floe://menu-action", action);
             }

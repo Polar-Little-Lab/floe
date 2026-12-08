@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-lfs-locks"
+description = "Enables the list_lfs_locks command without any pre-configured scope."
+commands.allow = ["list_lfs_locks"]
+
+[[permission]]
+identifier = "deny-list-lfs-locks"
+description = "Denies the list_lfs_locks command without any pre-configured scope."
+commands.deny = ["list_lfs_locks"]

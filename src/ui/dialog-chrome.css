@@ -42,3 +42,7 @@
 .activity-dialog .activity-events time{font-size:11px;color:var(--muted)}
 .remote-details>p>button{display:block;width:auto;padding:4px 8px;margin-top:6px;font-size:11px;border:1px solid var(--line)}
 .reference-dialog .selected-file-review>p{padding:6px 10px;margin:0;font-size:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+
+/* Flex buttons need a shrinkable text child for long repository paths. */
+.recent-repository>button:first-child{justify-content:flex-start}
+.recent-repository-path{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

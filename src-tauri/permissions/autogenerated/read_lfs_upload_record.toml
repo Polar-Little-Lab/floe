@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-lfs-upload-record"
+description = "Enables the read_lfs_upload_record command without any pre-configured scope."
+commands.allow = ["read_lfs_upload_record"]
+
+[[permission]]
+identifier = "deny-read-lfs-upload-record"
+description = "Denies the read_lfs_upload_record command without any pre-configured scope."
+commands.deny = ["read_lfs_upload_record"]

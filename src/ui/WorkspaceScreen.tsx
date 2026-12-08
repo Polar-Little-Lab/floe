@@ -1,9 +1,24 @@
-import type {ReactNode} from 'react';
+import {useEffect,useRef,type ReactNode} from 'react';
 import {X} from '../OriginalIcons';
 import './workspace-screen.css';
 /** Full workspace surface under the native tab bar; nested dialogs stay above it. */
 export function WorkspaceScreen({label,title,icon,sidebar,actions,children,busy=false,onClose,className='',modal=true,closeLabel}:{label:string;title?:string;icon?:ReactNode;sidebar?:ReactNode;actions?:ReactNode;children:ReactNode;busy?:boolean;onClose:()=>void;className?:string;modal?:boolean;closeLabel?:string}){
- return <section className={`workspace-screen ${className}`} role={modal?'dialog':'region'} aria-modal={modal?true:undefined} aria-label={label}>
+ const invoker=useRef(typeof document!=='undefined'&&document.activeElement instanceof HTMLElement?document.activeElement:null);
+ const modalRef=useRef(modal);modalRef.current=modal;
+ useEffect(()=>()=>{
+  if(modalRef.current)return; // Modal focus restoration belongs to installModalFocus.
+  const target=invoker.current;
+  queueMicrotask(()=>{
+   if(document.activeElement!==document.body||!target?.isConnected||target.closest('[hidden],[inert]')||target.matches(':disabled')||!target.getClientRects().length)return;
+   target.focus({preventScroll:true});
+  });
+ },[]);
+ return <section className={`workspace-screen ${className}`} role={modal?'dialog':'region'} aria-modal={modal?true:undefined} aria-label={label} onKeyDown={event=>{
+  // Close the nearest workspace/detail first; do not let Escape also close its parent.
+  if(event.key==='Escape'&&!event.defaultPrevented&&!event.nativeEvent.isComposing){
+   event.preventDefault();event.stopPropagation();if(!busy)onClose();
+  }
+ }}>
   {sidebar&&<aside className="screen-sidebar">{sidebar}</aside>}
   <div className="screen-main">
    {title&&<header className="screen-heading"><h1>{icon}{title}</h1><div className="screen-actions">{actions}<button data-modal-close disabled={busy} aria-label={closeLabel??`Close ${label}`} onClick={onClose}><X size={20}/></button></div></header>}

@@ -20,7 +20,7 @@ export function PreferencesDrafts({onClose,children,leaveGuard}:{onClose:()=>voi
  useEffect(()=>()=>{gate.current.keep();},[]);
  const close=()=>request(onClose);
  const discard=()=>{if(gate.current.busy)setNotice('Wait for the settings operation to finish before leaving.');setConfirm(false);gate.current.discard();};
- const keep=()=>{gate.current.keep();setConfirm(false);requestAnimationFrame(()=>returnFocus.current?.isConnected&&returnFocus.current.focus());};
+ const keep=()=>{gate.current.keep();setConfirm(false);queueMicrotask(()=>{const target=returnFocus.current;if(target?.isConnected&&!target.closest('[inert],[hidden]')&&!target.matches(':disabled'))target.focus({preventScroll:true});});};
  return <DraftContext.Provider value={register}><div onKeyDown={event=>{
   if(event.key==='Escape'&&!event.defaultPrevented&&!event.nativeEvent.isComposing){event.preventDefault();event.stopPropagation();if(confirm)keep();else close();}
  }}>{children(close,notice)}{confirm&&<DiscardDraftDialog title="Discard unsaved preferences?" description="Changes that have not been saved in Preferences will be lost. Saved settings stay applied." onCancel={keep} onDiscard={discard}/>}</div></DraftContext.Provider>;

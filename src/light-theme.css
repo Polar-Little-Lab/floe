@@ -60,3 +60,16 @@
 
 /* The checked-in GitHub mark is white; keep it readable on light surfaces. */
 :root[data-theme=light] .provider-service-icon[data-monochrome=true]{filter:brightness(.25)}
+
+/* Editable surfaces must be distinct from disabled controls in the light palette. */
+:root[data-theme=light]{--input:#fff;--input__bg:#fff;--success-border:#38803d;--danger-border:#b43b40}
+[data-theme=light] input:not(:disabled):not([type=checkbox]):not([type=radio]),
+[data-theme=light] textarea:not(:disabled),[data-theme=light] select:not(:disabled){background-color:#fff;color:#24272d}
+[data-theme=light] .commit-message-input.message-box{background:#fff;border-color:#adb4bf}
+[data-theme=light] input:disabled,[data-theme=light] textarea:disabled,[data-theme=light] select:disabled{background:#e7e9ed;color:#737984}
+[data-theme=light] .btn-success:enabled,[data-theme=light] .stage-all:enabled,[data-theme=light] .commit-submit:enabled{color:#235c2b;background:#dceede}
+[data-theme=light] .btn-danger:enabled,[data-theme=light] .unstage-all:enabled{color:#872d32;background:#f6e0e1}
+[data-theme=light] .btn-success:disabled,[data-theme=light] .btn-danger:disabled,[data-theme=light] .commit-submit:disabled{color:#747a83;background:#e7e9ed;border-color:#c6cad1}
+[data-theme=light] .message-box:focus-within{border-color:#496bab;box-shadow:0 0 0 1px #496bab}
+
+[data-theme=light] .stage-all:disabled,[data-theme=light] .unstage-all:disabled{border-color:#c6cad1!important}

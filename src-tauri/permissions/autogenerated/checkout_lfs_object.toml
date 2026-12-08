@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-checkout-lfs-object"
+description = "Enables the checkout_lfs_object command without any pre-configured scope."
+commands.allow = ["checkout_lfs_object"]
+
+[[permission]]
+identifier = "deny-checkout-lfs-object"
+description = "Denies the checkout_lfs_object command without any pre-configured scope."
+commands.deny = ["checkout_lfs_object"]

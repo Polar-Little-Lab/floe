@@ -8,7 +8,7 @@ import {repositoryScope} from './providerPullRequests';
 import {FilterSelect} from './ui/FilterSelect';
 import type {RepositorySuggestion} from './launchpadRepositoryScope';
 import type {MetadataOptionsPage} from './ui/MetadataOptions';
-const providers=['GitHub','GitHub Enterprise Server','GitLab','GitLab Self-Managed','Bitbucket','Bitbucket Server','Azure DevOps','Jira Cloud','Jira Server','Trello'];
+const providers=['GitHub','GitLab'];
 export function IntegrationsPreferencesPanel({initialProvider='GitHub',suggestions,disabled,navigationDisabled=disabled,onCheck,onForget,onLaunchpad,launchpadOpen=false}:{initialProvider?:'GitHub'|'GitLab';suggestions:RepositorySuggestion[];disabled:boolean;navigationDisabled?:boolean;launchpadOpen?:boolean;onLaunchpad?:(repository:string,view?:'pulls'|'issues'|'repositories')=>void;onForget?:(owner:string,repo:string)=>Promise<boolean>;onCheck:(owner:string,repo:string)=>Promise<MetadataOptionsPage|null>}){
  const [provider,setProvider]=useState<string>(initialProvider);
  useEffect(()=>setProvider(initialProvider),[initialProvider]);
@@ -21,9 +21,9 @@ export function IntegrationsPreferencesPanel({initialProvider='GitHub',suggestio
  const check=async()=>{if(disabled||working.current||!parsed)return;const [owner,repo]=parsed;working.current=true;setBusy(true);setMessage('');setError('');try{const result=await onCheck(owner,repo);if(mounted.current)setMessage(result?`Access confirmed for ${owner}/${repo}. Read ${result.items.length} branches${result.nextPage?' on the first page':''}. This does not verify permission to create or merge pull requests.`:'Access check cancelled. No connection status was changed.');}catch(reason){if(mounted.current)setError(String(reason));}finally{working.current=false;if(mounted.current)setBusy(false);}};
  const forget=async()=>{if(disabled||working.current||!parsed||!onForget)return;const [owner,repo]=parsed;working.current=true;setBusy(true);setMessage('');setError('');try{const removed=await onForget(owner,repo);if(mounted.current)setMessage(removed?`No saved credential remains for ${owner}/${repo}. The token was not revoked on GitHub.`:'Credential removal cancelled.');}catch(reason){if(mounted.current)setError(String(reason));}finally{working.current=false;if(mounted.current)setBusy(false);}};
  return <div className="integrations-preferences">
-  <ScreenNavigation label="Integration providers" vertical value={provider} items={providers.map(label=>({id:label,label,icon:<ProviderIcon name={label}/>,disabled:label!=='GitHub'&&label!=='GitLab',unavailableReason:label!=='GitHub'&&label!=='GitLab'?'This provider integration is not implemented.':undefined}))} onChange={setProvider} disabled={disabled||busy}/>
- <div hidden={provider!=='GitLab'}><GitLabWorkspace disabled={disabled||busy}/></div>
- <section hidden={provider!=='GitHub'} aria-label="GitHub integration">
+  <ScreenNavigation label="Integration providers" vertical value={provider} items={providers.map(label=>({id:label,label,icon:<ProviderIcon name={label}/>}))} onChange={setProvider} disabled={disabled||busy}/>
+ <div className="integration-provider-content" hidden={provider!=='GitLab'}><GitLabWorkspace disabled={disabled||busy}/></div>
+ <section className="integration-provider-content" hidden={provider!=='GitHub'} aria-label="GitHub integration">
  <h2>GitHub</h2>
  <p>Check access to a GitHub.com repository used by Launchpad pull requests and issues.</p>{suggestions.length>0&&<SettingField label="Repository remote">
  <FilterSelect label="GitHub repository remote" searchable placeholder="Choose a repository" value={repository} options={suggestions.map(item=>({value:item.repository,label:`${item.repository} (${item.remote})`}))} disabled={disabled||busy} onChange={change}/>

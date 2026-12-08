@@ -9,3 +9,5 @@
 .repository-tab>button:last-child{min-width:20px;justify-content:center}
 .repository-tab:not(.active)>button:last-child{opacity:0}
 .repository-tab:hover>button:last-child,.repository-tab:focus-within>button:last-child{opacity:1}
+
+.repository-tab>button[aria-disabled=true]{cursor:default;opacity:.55}

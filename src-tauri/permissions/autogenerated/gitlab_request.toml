@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gitlab-request"
+description = "Enables the gitlab_request command without any pre-configured scope."
+commands.allow = ["gitlab_request"]
+
+[[permission]]
+identifier = "deny-gitlab-request"
+description = "Denies the gitlab_request command without any pre-configured scope."
+commands.deny = ["gitlab_request"]
